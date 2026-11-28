@@ -4,81 +4,63 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Integration;
 
+use KaririCode\Contract\Resilience\RateLimiter;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 
 /**
- * Per-listener rate limiting delegated to kariricode/rate-limiter.
+ * Listener middleware that takes one rate-limit attempt per invocation, so
+ * a listener runs no more often than its bucket allows.
  *
- * Before each invocation the bridge calls
- * `$rateLimiter->attempt("{keyPrefix}:{listener}", $cost)` and reads
- * `allowed` (bool) and `retryAfter` (int seconds) from the result — the
- * shape of KaririCode\RateLimiter's RateLimitResult. The dependency is
- * duck-typed: the limiter is validated on construction and each result
- * is validated before use.
+ * Preconditions: a kariricode/contract `RateLimiter`, such as the one of
+ * kariricode/rate-limiter; `cost` ≥ 1 (MiddlewareException ED_8130).
  *
- * The listener name is URL-encoded in the key, which keeps distinct
- * listeners on distinct buckets (the 4.0.x sanitiser mapped both
- * "A\B::c" and "A_B::c" to the same key).
+ * Thread-safety: holds no state; the limiter keeps the buckets.
  *
- * Denied: the listener is skipped (default) or, with
- * `silentOnLimit: false`, IntegrationException::rateLimitExceeded()
- * (8151) is thrown.
+ * Side effects: calls `attempt("{keyPrefix}:{listener}", cost)` before
+ * each invocation, which consumes from the bucket. The listener name is
+ * URL-encoded in the key, so "A\B::c" and "A_B::c" keep separate buckets.
+ * A denied attempt skips the listener, or throws
+ * IntegrationException::rateLimitExceeded() (ED_8151) with `silentOnLimit:
+ * false`.
  *
- * ARFA 1.3 P3 (Adaptive Context Awareness). Spec V4.0: integration
- * without duplication, Fail Fast.
+ * Example:
+ *
+ *     $dispatcher->addMiddleware(new RateLimiterBridge($limiter, keyPrefix: 'mail', silentOnLimit: false));
+ *
+ * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
+ * `Resilience\RateLimiter`. ARFA 1.3 P4: the dispatcher depends on the
+ * contract, never on a limiter implementation.
  *
  * @see https://www.rfc-editor.org/rfc/rfc6585#section-4
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class RateLimiterBridge implements ListenerMiddleware
 {
     public function __construct(
-        private object $rateLimiter,
+        private RateLimiter $rateLimiter,
         private string $keyPrefix = 'evt_listener',
         private int $cost = 1,
         private bool $silentOnLimit = true,
     ) {
-        if (!method_exists($rateLimiter, 'attempt')) {
-            throw IntegrationException::incompatibleCollaborator(
-                self::class,
-                'rate limiter',
-                'attempt(string $key, int $cost)',
-            );
-        }
         if ($cost < 1) {
             throw MiddlewareException::invalidArgument(self::class, 'cost', $cost, '>= 1');
         }
     }
 
+    #[\Override]
     public function process(object $event, string $listener, \Closure $next): void
     {
-        $limiter = $this->rateLimiter;
-        assert(method_exists($limiter, 'attempt'), 'validated in the constructor');
+        $decision = $this->rateLimiter->attempt($this->keyPrefix . ':' . rawurlencode($listener), $this->cost);
 
-        $result = $limiter->attempt($this->keyPrefix . ':' . rawurlencode($listener), $this->cost);
-
-        if (!is_object($result) || !isset($result->allowed) || !is_bool($result->allowed)) {
-            throw IntegrationException::unexpectedResult(self::class, 'an object with bool $allowed');
-        }
-
-        if ($result->allowed) {
+        if ($decision->allowed) {
             $next($event);
 
             return;
         }
 
-        if ($this->silentOnLimit) {
-            return;
+        if (!$this->silentOnLimit) {
+            throw IntegrationException::rateLimitExceeded($listener, $decision->retryAfter);
         }
-
-        $retryAfter = isset($result->retryAfter) && is_int($result->retryAfter) ? $result->retryAfter : 0;
-
-        throw IntegrationException::rateLimitExceeded($listener, $retryAfter);
     }
 }

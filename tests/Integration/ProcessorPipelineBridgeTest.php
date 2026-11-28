@@ -6,23 +6,18 @@ namespace KaririCode\EventDispatcher\Tests\Integration;
 
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
+use KaririCode\EventDispatcher\Tests\Fixtures\CallbackProcessor;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(ProcessorPipelineBridge::class)]
 final class ProcessorPipelineBridgeTest extends TestCase
 {
-    private function createMockPipeline(callable $processor): object
+    /** @param \Closure(mixed): mixed $processor */
+    private function createMockPipeline(\Closure $processor): CallbackProcessor
     {
-        return new class ($processor) {
-            public function __construct(private readonly \Closure $processor)
-            {
-            }
-
-            public function process(mixed $input): mixed
-            {
-                return ($this->processor)($input);
-            }
-        };
+        return new CallbackProcessor($processor);
     }
 
     public function testPreProcessTransformsEventBeforeListener(): void
@@ -112,14 +107,6 @@ final class ProcessorPipelineBridgeTest extends TestCase
         });
 
         self::assertSame(2, $runs);
-    }
-
-    public function testPipelineWithoutProcessMethodIsRejected(): void
-    {
-        $this->expectException(IntegrationException::class);
-        $this->expectExceptionCode(IntegrationException::INCOMPATIBLE_COLLABORATOR);
-
-        new ProcessorPipelineBridge(new \stdClass());
     }
 
     public function testPreProcessingIsTheDefault(): void

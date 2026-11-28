@@ -4,68 +4,62 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Integration;
 
+use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 
 /**
- * Per-listener circuit breaking delegated to kariricode/circuit-breaker.
+ * Listener middleware that runs each listener inside the circuit breaker
+ * its name resolves to, so a failing listener stops being called until
+ * its circuit recovers.
  *
- * The resolver maps a listener name to a circuit. Any object exposing
- * `isAvailable(): bool` and `call(callable): mixed` works — the API of
- * KaririCode\CircuitBreaker\CircuitBreaker — so the package stays an
- * optional dependency (duck typing, validated on every resolution).
+ * Preconditions: the resolver returns a kariricode/contract
+ * `CircuitBreaker` for every listener name; kariricode/circuit-breaker
+ * provides one per name through its registry. Anything else fails with
+ * IntegrationException::incompatibleCollaborator() (ED_8153).
  *
- * ```php
- * $dispatcher->addMiddleware(new CircuitBreakerBridge(
- *     static fn (string $listener) => $registry->circuit('listener:' . $listener),
- * ));
- * ```
+ * Thread-safety: holds no state; the circuits keep their own.
  *
- * Open circuit: the listener is skipped (default) or, with
- * `silentOnOpen: false`, IntegrationException::circuitOpen() (8150) is
- * thrown. Listener failures propagate unchanged after the breaker has
- * recorded them (PSR-14). In HALF_OPEN the breaker may still reject a
- * call admitted by isAvailable() once its probe quota is used up; that
- * rejection surfaces as the breaker's own exception.
+ * Side effects: calls the resolver once per invocation and the circuit's
+ * isOpen() and execute(). An open circuit skips the listener, or throws
+ * IntegrationException::circuitOpen() (ED_8150) with `silentOnOpen:
+ * false`. A listener's own throwable propagates unchanged after the
+ * circuit has recorded it (PSR-14). A half-open circuit may still reject
+ * a call once its trial quota is used; that rejection is the circuit's
+ * own exception.
  *
- * Since 4.1.0 this bridge is the only circuit breaker in the package:
- * the built-in CircuitBreakerMiddleware duplicated the ecosystem library
- * and was removed.
+ * Example:
  *
- * ARFA 1.3 P3 (Adaptive Context Awareness). Spec V4.0: integration
- * without duplication.
+ *     $dispatcher->addMiddleware(new CircuitBreakerBridge(
+ *         static fn(string $listener): CircuitBreaker => $registry->get('listener:' . $listener),
+ *     ));
+ *
+ * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
+ * `Resilience\CircuitBreaker`. ARFA 1.3 P4: the dispatcher depends on the
+ * contract, never on a circuit implementation.
  *
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class CircuitBreakerBridge implements ListenerMiddleware
 {
     /**
-     * @param \Closure(string): mixed $circuitResolver listener name → circuit
+     * @param \Closure(string): CircuitBreaker $circuitResolver listener name → circuit
      */
     public function __construct(
         private \Closure $circuitResolver,
         private bool $silentOnOpen = true,
-    ) {
-    }
+    ) {}
 
+    #[\Override]
     public function process(object $event, string $listener, \Closure $next): void
     {
         $circuit = ($this->circuitResolver)($listener);
 
-        if (!is_object($circuit) || !method_exists($circuit, 'isAvailable') || !method_exists($circuit, 'call')) {
-            throw IntegrationException::incompatibleCollaborator(
-                self::class,
-                'circuit',
-                'isAvailable(): bool and call(callable): mixed',
-            );
+        if (!$circuit instanceof CircuitBreaker) {
+            throw IntegrationException::incompatibleCollaborator(self::class, 'circuit', CircuitBreaker::class);
         }
 
-        if ($circuit->isAvailable() !== true) {
+        if ($circuit->isOpen()) {
             if ($this->silentOnOpen) {
                 return;
             }
@@ -73,7 +67,7 @@ final readonly class CircuitBreakerBridge implements ListenerMiddleware
             throw IntegrationException::circuitOpen($listener);
         }
 
-        $circuit->call(static function () use ($event, $next): void {
+        $circuit->execute(static function () use ($event, $next): void {
             $next($event);
         });
     }

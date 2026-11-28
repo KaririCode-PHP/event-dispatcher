@@ -24,6 +24,7 @@
     "homepage": "https://kariricode.org",
     "require": {
         "php": ">=8.4",
+        "kariricode/contract": "^2.11",
         "psr/event-dispatcher": "^1.0"
     },
     "require-dev": {
@@ -40,10 +41,10 @@
         "psr/log": "Required by LoggingMiddleware (PSR-3)",
         "kariricode/class-discovery": "Supplies the class lists consumed by ClassDiscoveryBridge (#[EventListener], #[OnEvent])",
         "kariricode/configurator": "Loads the listener configuration consumed by ConfiguratorBridge",
-        "kariricode/circuit-breaker": "Per-listener circuit breaking through CircuitBreakerBridge",
-        "kariricode/rate-limiter": "Per-listener rate limiting through RateLimiterBridge",
+        "kariricode/circuit-breaker": "Per-listener circuit breaking through CircuitBreakerBridge (any kariricode/contract CircuitBreaker)",
+        "kariricode/rate-limiter": "Per-listener rate limiting through RateLimiterBridge (any kariricode/contract RateLimiter)",
         "kariricode/observability": "Listener spans and metrics through ObservabilityBridge",
-        "kariricode/processor-pipeline": "In-place event enrichment/validation through ProcessorPipelineBridge"
+        "kariricode/processor-pipeline": "In-place event enrichment or validation through ProcessorPipelineBridge (any kariricode/contract Processor)"
     },
     "autoload": {
         "psr-4": {

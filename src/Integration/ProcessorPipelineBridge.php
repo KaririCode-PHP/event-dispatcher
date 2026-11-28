@@ -4,78 +4,71 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Integration;
 
+use KaririCode\Contract\Processor\Processor;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 
 /**
- * Runs a kariricode/processor-pipeline over events around listeners.
+ * Listener middleware that runs a processor over the event, once before
+ * its first listener or after every listener, to enrich or validate it in
+ * place.
  *
- * Pre-process mode (default): the pipeline runs once per event instance,
- * before its first listener. Post-process mode: it runs after each
- * listener. Any object exposing `process(object $event): mixed` works
- * (duck typing, validated on construction).
+ * Preconditions: a kariricode/contract `Processor`, such as a
+ * kariricode/processor-pipeline pipeline. PSR-14 gives every listener the
+ * dispatched instance, so the processor may change the event but must not
+ * replace it: returning another object throws
+ * IntegrationException::eventSubstituted() (ED_8152). Other results are
+ * ignored; to turn an event into a new one, process it before dispatch().
  *
- * PSR-14 requires every listener to receive the dispatched instance, so
- * the pipeline may enrich or validate the event in place but must not
- * replace it: returning a different object raises
- * IntegrationException::eventSubstituted() (8152). Non-object results
- * are ignored. To transform an event into a new one, run the pipeline
- * before calling dispatch().
+ * Thread-safety: not safe to share across concurrent dispatches of the
+ * same event; it remembers the events already processed, weakly, so they
+ * are freed with the event.
  *
- * ARFA 1.3 P2 (Reactive Flow Composition). Spec V4.0: integration
- * without duplication.
+ * Side effects: runs the processor; in pre-process mode (the default) once
+ * per event instance, in post-process mode after each listener.
+ *
+ * Example:
+ *
+ *     $dispatcher->addMiddleware(new ProcessorPipelineBridge($enrichment));
+ *
+ * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
+ * `Processor\Processor`. ARFA 1.3 P1: the event keeps its identity
+ * through the pipeline.
  *
  * @see https://www.php-fig.org/psr/psr-14/#events
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class ProcessorPipelineBridge implements ListenerMiddleware
 {
-    /** @var \WeakMap<object, true> event instances already pre-processed */
+    /** @var \WeakMap<object, mixed> events already pre-processed */
     private \WeakMap $preProcessed;
 
     public function __construct(
-        private readonly object $pipeline,
+        private readonly Processor $pipeline,
         private readonly bool $preProcess = true,
     ) {
-        if (!method_exists($pipeline, 'process')) {
-            throw IntegrationException::incompatibleCollaborator(
-                self::class,
-                'pipeline',
-                'process(object $event): mixed',
-            );
-        }
-
         $this->preProcessed = new \WeakMap();
     }
 
+    #[\Override]
     public function process(object $event, string $listener, \Closure $next): void
     {
         if (!$this->preProcess) {
             $next($event);
-            $this->runPipeline($event);
+            $this->assertSameEvent($event, $this->pipeline->process($event));
 
             return;
         }
 
         if (!isset($this->preProcessed[$event])) {
-            $this->runPipeline($event);
+            $this->assertSameEvent($event, $this->pipeline->process($event));
             $this->preProcessed[$event] = true;
         }
 
         $next($event);
     }
 
-    private function runPipeline(object $event): void
+    private function assertSameEvent(object $event, mixed $result): void
     {
-        $pipeline = $this->pipeline;
-        assert(method_exists($pipeline, 'process'), 'validated in the constructor');
-
-        $result = $pipeline->process($event);
-
         if (is_object($result) && $result !== $event) {
             throw IntegrationException::eventSubstituted($event::class, $result::class);
         }
