@@ -12,10 +12,10 @@ Accepted — V4.1.0 · Supersedes the circuit, limiter and pipeline rows of ADR-
 
 ADR-005 typed every bridge by duck typing: kariricode/contract 4.0 did not
 exist, and the contract the package could have required had no interfaces
-for these roles. The method sets came from the sibling packages of the
-time: `isAvailable()` and `call()` on a CircuitBreaker 4.0.3 circuit,
-`attempt()` returning `RateLimitResult{allowed, retryAfter}` on RateLimiter
-4.0.3, and `process(object)` on a pipeline.
+for these roles. ADR-005 took the method sets from the sibling APIs it cites
+as CircuitBreaker 4.0.3 and RateLimiter 4.0.3: `isAvailable()` and `call()`
+on a circuit, `attempt()` returning `RateLimitResult{allowed, retryAfter}`,
+and `process(object)` on a pipeline.
 
 Since then the contract defines these roles, and the siblings implement it:
 
@@ -25,9 +25,10 @@ Since then the contract defines these roles, and the siblings implement it:
 | Limiter | `Resilience\RateLimiter`: `attempt(string, int): RateLimitDecision`, `peek()`, `reset()`; `RateLimitDecision` with `$allowed`, `$limit`, `$remaining`, `$retryAfter`, `$resetAfter` (since 2.10) | kariricode/rate-limiter 4.0 `RateLimiter` |
 | Pipeline | `Processor\Processor`: `process(mixed): mixed` (2.x) | every processor of kariricode/processor-pipeline; its `Pipeline` (main, 4.0) has the same `process()` but does not declare the interface |
 
-The circuits of kariricode/circuit-breaker 4.0 have no `isAvailable()` or
-`call()`, so the 4.1.0 review's `CircuitBreakerBridge` rejected every one of
-them with ED_8153: the bridge and its own sibling no longer fit. KaririCode
+kariricode/circuit-breaker 4.0, the version being published, has no
+`isAvailable()` or `call()`: its circuits implement the contract's
+`CircuitBreaker`. The 4.1.0 review's `CircuitBreakerBridge` therefore
+rejected every one of them with ED_8153. KaririCode
 Specification V4.3.3 §31 puts inter-component contracts in
 kariricode/contract, and the package requires it already, because
 kariricode/exception builds on it (ADR-010). Typing the bridges costs no new
