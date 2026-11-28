@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\FakeCircuit;
@@ -63,7 +65,7 @@ final class CircuitBreakerBridgeTest extends TestCase
             $bridge->process(new GenericEvent(), 'L::h', static function (): void {});
             self::fail('Expected IntegrationException');
         } catch (IntegrationException $e) {
-            self::assertSame(IntegrationException::CIRCUIT_OPEN, $e->getCode());
+            self::assertSame(EdCode::CircuitOpen->value, $e->getCode());
             self::assertStringContainsString('L::h', $e->getMessage());
         }
     }
@@ -106,8 +108,8 @@ final class CircuitBreakerBridgeTest extends TestCase
     {
         $bridge = new CircuitBreakerBridge(static fn(string $name): object => new \stdClass());
 
-        $this->expectException(IntegrationException::class);
-        $this->expectExceptionCode(IntegrationException::INCOMPATIBLE_COLLABORATOR);
+        $this->expectException(MiddlewareException::class);
+        $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
 
         $bridge->process(new GenericEvent(), 'L', static function (): void {});
     }

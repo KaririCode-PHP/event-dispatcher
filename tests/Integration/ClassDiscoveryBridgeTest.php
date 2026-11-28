@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
@@ -84,7 +85,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
             $bridge->registerFromClasses(['NonExistent\\Class\\Name']);
             self::fail('Expected InvalidListenerException');
         } catch (InvalidListenerException $e) {
-            self::assertSame(InvalidListenerException::CLASS_NOT_FOUND, $e->getCode());
+            self::assertSame(EdCode::ListenerClassNotFound->value, $e->getCode());
         }
 
         self::assertSame(0, $provider->listenerCount());
@@ -126,7 +127,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
     public function testClassLevelAttributeWithoutInvokeFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_METHOD);
+        $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
 
         (new ClassDiscoveryBridge(new ListenerProvider()))->registerFromClasses([NotInvokableListener::class]);
     }
@@ -175,7 +176,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
         $container->method('get')->willReturn(new \stdClass());
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_A_SUBSCRIBER);
+        $this->expectExceptionCode(EdCode::NotASubscriber->value);
 
         (new ClassDiscoveryBridge(new ListenerProvider(), $container))->registerFromClasses([OrderSubscriber::class]);
     }

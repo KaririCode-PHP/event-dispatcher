@@ -94,4 +94,4 @@ final class RouteRequested extends StoppableEvent
 - PSR-14 §Events, §Stoppable Events — https://www.php-fig.org/psr/psr-14/
 - PHP RFC: Readonly classes — https://wiki.php.net/rfc/readonly_classes
 - ARFA 1.3 — P1 (Immutable State Transformation)
-- KaririCode Spec V4.0 — Type Taxonomy (Value Object vs. Entity)
+- KaririCode Spec V4.3.3 §5 — Type Taxonomy (Value Object vs. Entity)

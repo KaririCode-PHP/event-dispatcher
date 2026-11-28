@@ -14,36 +14,32 @@ use KaririCode\EventDispatcher\Exception\ProviderException;
 use Psr\Container\ContainerInterface;
 
 /**
- * Registers listeners and subscribers from a configuration array.
+ * Registers listeners and subscribers from a configuration array, such as
+ * one loaded by kariricode/configurator.
  *
- * Expected shape (e.g. loaded through kariricode/configurator):
+ * The shape: `listeners` maps an event type to a list of
+ * `['service' => id, 'method' => ?string, 'priority' => ?int]` entries, and
+ * `subscribers` lists subscriber class names. With a container, listener
+ * services are wrapped in LazyListener and built on their first event;
+ * without one they are built now.
  *
- * ```php
- * [
- *     'listeners' => [
- *         UserCreated::class => [
- *             ['service' => SendWelcomeEmail::class],                       // __invoke, priority 0
- *             ['service' => AuditLog::class, 'method' => 'record', 'priority' => -10],
- *         ],
- *     ],
- *     'subscribers' => [OrderSubscriber::class],
- * ]
- * ```
+ * Preconditions: the provider supports registration.
  *
- * With a container, listener services are wrapped in LazyListener and
- * resolved on first dispatch; without one they are instantiated now.
- * Every malformed entry fails fast with the offending config path
- * (before 4.1.0 bad entries raised PHP warnings or were skipped).
+ * Thread-safety: stateless; registration mutates the provider.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0: Fail Fast, DRY
- * (subscriber parsing shared with EventDispatcher via SubscriberBinder).
+ * Side effects: registers listeners; may build services. A malformed entry
+ * throws ProviderException (ED_8124) with its configuration path.
+ *
+ * Example:
+ *
+ *     $count = (new ConfiguratorBridge($provider, $container))->registerFromConfig([
+ *         'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class]]],
+ *     ]);
+ *
+ * References: ADR-005; Spec V4.3.3 §28 (Fail Fast), §31; PSR-11. ARFA 1.3
+ * P4: the configuration is plain data.
  *
  * @see https://www.php-fig.org/psr/psr-11/
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class ConfiguratorBridge
 {
@@ -101,7 +97,7 @@ final readonly class ConfiguratorBridge
         }
 
         foreach (array_keys($bindings) as $index) {
-            $this->registerBinding($eventName, "listeners.{$eventName}.{$index}", $bindings[$index]);
+            $this->registerBinding(eventName: $eventName, path: "listeners.{$eventName}.{$index}", binding: $bindings[$index]);
         }
 
         return count($bindings);
@@ -120,7 +116,7 @@ final readonly class ConfiguratorBridge
             );
         }
 
-        $this->provider->listen($eventName, $this->listener($serviceId, $method), $priority);
+        $this->provider->listen(eventName: $eventName, listener: $this->listener($serviceId, $method), priority: $priority);
     }
 
     /**
@@ -150,7 +146,7 @@ final readonly class ConfiguratorBridge
     private function listener(string $serviceId, string $method): callable
     {
         if ($this->container !== null) {
-            return new LazyListener($this->container, $serviceId, $method);
+            return new LazyListener(container: $this->container, serviceId: $serviceId, method: $method);
         }
 
         $instance = $this->instances->resolve($serviceId);

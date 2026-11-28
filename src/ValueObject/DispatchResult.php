@@ -5,21 +5,27 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\ValueObject;
 
 /**
- * Immutable outcome of a single event dispatch cycle.
+ * Outcome of one dispatch: which listeners ran, how long each took, which
+ * failed and whether propagation stopped early.
  *
- * Captures which listeners executed, their timing and errors, and
- * whether propagation was stopped early. Returned by
- * dispatchWithResult() on EventDispatcher and AsyncDispatcher.
+ * Returned by EventDispatcher::dispatchWithResult() and
+ * AsyncDispatcher::dispatchWithResult().
  *
- * ARFA 1.3 P1 (Immutable State Transformation) and P5 (Continuous
- * Observability). Spec V4.0 Type Taxonomy: Value Object.
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $result = $dispatcher->dispatchWithResult(new UserCreated($id));
+ *     $failed = array_filter($result->listenerResults, static fn(ListenerResult $r): bool => !$r->succeeded);
+ *
+ * References: SPEC-001; Spec V4.3.3 §5.2, §8.2. ARFA 1.3 P1 and P5: an
+ * immutable, observable record.
  *
  * @see https://www.php-fig.org/psr/psr-14/#error-handling
- *
- * @package KaririCode\EventDispatcher\ValueObject
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class DispatchResult
 {

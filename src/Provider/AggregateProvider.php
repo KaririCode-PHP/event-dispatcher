@@ -8,23 +8,28 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Chains several PSR-14 listener providers.
+ * Chains several PSR-14 listener providers, yielding their listeners
+ * provider by provider, in the order the providers were added.
  *
- * Listeners are yielded provider by provider, in the order providers
- * were added, each keeping its own internal order. Priorities are NOT
- * merged across providers: PSR-14 providers return plain callables, so
- * a priority from one provider cannot be compared with another's. Put
- * the provider whose listeners must run first at the front.
+ * Priorities are not merged across providers: a PSR-14 provider returns
+ * plain callables, so a priority from one cannot be compared with
+ * another's. Put the provider whose listeners must run first at the front.
  *
- * ARFA 1.3 P2 (Reactive Flow Composition). Spec V4.0 Type Taxonomy:
- * Entity.
+ * Preconditions: none.
+ *
+ * Thread-safety: addProvider() mutates the chain; compose it at bootstrap.
+ *
+ * Side effects: none; listeners are yielded lazily. A provider that yields
+ * a non-callable throws InvalidListenerException (ED_8110).
+ *
+ * Example:
+ *
+ *     $provider = new AggregateProvider($exact, $wildcards);
+ *
+ * References: ADR-003; Spec V4.3.3 §5.3. ARFA 1.3 P4: any PSR-14 provider
+ * composes.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Provider
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class AggregateProvider implements ListenerProviderInterface
 {

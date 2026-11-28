@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\ValueObject;
 
 /**
- * Immutable outcome of a single listener invocation.
+ * Outcome of one listener invocation within a DispatchResult: its name,
+ * duration, success and, when it failed, the throwable.
  *
- * ARFA 1.3 P1 (Immutable State Transformation) and P5 (Continuous
- * Observability). Spec V4.0 Type Taxonomy: Value Object.
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $slow = array_filter($result->listenerResults, static fn(ListenerResult $r): bool => $r->durationMs > 50.0);
+ *
+ * References: SPEC-001; Spec V4.3.3 §5.2, §8.2. ARFA 1.3 P1 and P5: an
+ * immutable, observable record.
  *
  * @see https://www.php-fig.org/psr/psr-14/#error-handling
- *
- * @package KaririCode\EventDispatcher\ValueObject
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class ListenerResult
 {

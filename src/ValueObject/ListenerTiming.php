@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\ValueObject;
 
 /**
- * Duration of one listener invocation, as recorded by TimingMiddleware.
+ * Duration of one listener invocation, as TimingMiddleware records it.
  *
- * ARFA 1.3 P1 (Immutable State Transformation) and P5 (Continuous
- * Observability). Spec V4.0 Type Taxonomy: Value Object.
+ * Preconditions: none.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $total = array_sum(array_map(static fn(ListenerTiming $t): float => $t->durationMs, $timing->measurements));
+ *
+ * References: ADR-002; Spec V4.3.3 §5.2. ARFA 1.3 P1 and P5: an immutable,
+ * observable record.
  *
  * @see https://www.php.net/manual/en/function.hrtime.php
- *
- * @package KaririCode\EventDispatcher\ValueObject
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class ListenerTiming
 {

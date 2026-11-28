@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Async;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Async\AsyncDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
@@ -243,7 +244,7 @@ final class AsyncDispatcherTest extends TestCase
         });
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_CALLABLE);
+        $this->expectExceptionCode(EdCode::ListenerNotCallable->value);
 
         $dispatcher->dispatch(new GenericEvent());
     }

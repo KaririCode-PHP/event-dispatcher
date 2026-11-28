@@ -8,29 +8,33 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Memoising decorator for any PSR-14 listener provider.
+ * Memoising decorator for a PSR-14 listener provider: resolves the
+ * listeners of each event class once, for long-running workers that
+ * dispatch the same classes many times.
  *
- * Caches the resolved listener list per event class, which pays off in
- * long-running workers (Swoole, RoadRunner, FrankenPHP worker mode)
- * where the same event classes are dispatched millions of times.
+ * Correct only for inner providers whose answer depends on the event class
+ * alone, as every provider of this package does. After freeze() the cache
+ * is read-only: known classes come from it, unknown ones are resolved on
+ * each dispatch without being stored, which bounds memory when anonymous
+ * classes are dispatched.
  *
- * Correct only for inner providers whose result depends solely on the
- * event class — true for every provider in this package. After changing
- * registrations on the inner provider call invalidate(); once freeze()
- * is called the cache is read-only: known classes are served from the
- * cache, unknown classes are resolved on each dispatch without being
- * stored (bounded memory when anonymous classes are dispatched), and
- * invalidate() becomes a no-op.
+ * Preconditions: call invalidate() after changing the inner provider's
+ * registrations; after freeze() invalidate() does nothing.
  *
- * ARFA 1.3 P3 (Adaptive Context Awareness): tuned for persistent
- * runtimes. Spec V4.0 Type Taxonomy: Entity.
+ * Thread-safety: the cache is mutable; one instance per worker.
+ *
+ * Side effects: stores the listener list per event class.
+ *
+ * Example:
+ *
+ *     $cached = new CachedProvider($provider);
+ *     $cached->warmUp([new UserCreated('warm-up')]);
+ *     $cached->freeze();
+ *
+ * References: ADR-003; Spec V4.3.3 §12. ARFA 1.3 P4: any PSR-14 provider
+ * can be decorated.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Provider
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class CachedProvider implements ListenerProviderInterface
 {

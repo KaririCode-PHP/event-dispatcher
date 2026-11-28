@@ -4,70 +4,97 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Exception;
 
+use KaririCode\Contract\Exception\Configuration;
+use KaririCode\Contract\Exception\ContainerFailure;
+use KaririCode\Contract\Exception\Protocol;
+use KaririCode\Contract\Exception\Runtime;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\EventDispatcherException;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(InvalidListenerException::class)]
+#[CoversClass(ProviderException::class)]
+#[CoversClass(ListenerResolutionException::class)]
+#[CoversClass(MiddlewareException::class)]
+#[CoversClass(IntegrationException::class)]
+#[CoversClass(UnexpectedResultException::class)]
+#[CoversClass(EdCode::class)]
 final class ExceptionTest extends TestCase
 {
     /**
-     * @return iterable<string, array{EventDispatcherException, int, string}>
+     * Every factory, with its code, its family and its whole message.
+     *
+     * @return iterable<string, array{0: EventDispatcherException, 1: EdCode, 2: class-string, 3: string}>
      */
     public static function factories(): iterable
     {
         $cause = new \LogicException('root cause');
 
-        yield 'notCallable' => [InvalidListenerException::notCallable(42), 8110, 'type [int]'];
-        yield 'invalidMethod' => [InvalidListenerException::invalidMethod('App\\L', 'run'), 8114, 'App\\L::run'];
-        yield 'classNotFound' => [InvalidListenerException::classNotFound('App\\Missing'), 8115, 'App\\Missing'];
-        yield 'notASubscriber' => [InvalidListenerException::notASubscriber('App\\S'), 8116, 'EventSubscriber'];
-        yield 'invalidSubscription' => [InvalidListenerException::invalidSubscription('App\\S', 'App\\E'), 8117, 'App\\E'];
-        yield 'resolutionFailed' => [ProviderException::resolutionFailed('svc', $cause), 8121, 'root cause'];
-        yield 'invalidPattern' => [ProviderException::invalidPattern('App\\*\\X'), 8122, 'App\\*\\X'];
-        yield 'registrationNotSupported' => [ProviderException::registrationNotSupported('App\\P'), 8123, 'App\\P'];
-        yield 'invalidConfiguration' => [ProviderException::invalidConfiguration('listeners.X.0', 'a service'), 8124, 'listeners.X.0'];
-        yield 'invalidArgument' => [MiddlewareException::invalidArgument('M', 'maxAttempts', 0, '>= 1'), 8130, 'maxAttempts'];
-        yield 'circuitOpen' => [IntegrationException::circuitOpen('L::h'), 8150, 'L::h'];
-        yield 'rateLimitExceeded' => [IntegrationException::rateLimitExceeded('L::h', 30), 8151, '30s'];
-        yield 'eventSubstituted' => [IntegrationException::eventSubstituted('App\\E', 'App\\F'), 8152, 'App\\F'];
-        yield 'incompatibleCollaborator' => [IntegrationException::incompatibleCollaborator('B', 'tracer', 'startSpan()'), 8153, 'startSpan()'];
-        yield 'unexpectedResult' => [IntegrationException::unexpectedResult('B', 'a span'), 8154, 'a span'];
+        yield 'notCallable' => [InvalidListenerException::notCallable(42), EdCode::ListenerNotCallable, Configuration::class, "A listener of type 'int' is not callable"];
+        yield 'invalidMethod' => [InvalidListenerException::invalidMethod('App\\L', 'run'), EdCode::InvalidListenerMethod, Configuration::class, "Listener 'App\\L::run' is not a public callable method"];
+        yield 'classNotFound' => [InvalidListenerException::classNotFound('App\\Missing'), EdCode::ListenerClassNotFound, Configuration::class, "Listener class 'App\\Missing' does not exist"];
+        yield 'notASubscriber' => [InvalidListenerException::notASubscriber('App\\S'), EdCode::NotASubscriber, Configuration::class, "Class 'App\\S' does not implement EventSubscriber"];
+        yield 'invalidSubscription' => [
+            InvalidListenerException::invalidSubscription('App\\S', 'App\\E'),
+            EdCode::InvalidSubscription,
+            Configuration::class,
+            "Subscriber 'App\\S' declares an invalid binding for 'App\\E': expected 'method', ['method', int] or [['method', int], ...]",
+        ];
+        yield 'resolutionFailed' => [ListenerResolutionException::resolutionFailed('svc', $cause), EdCode::ListenerResolutionFailed, ContainerFailure::class, "The container failed to build listener service 'svc'"];
+        yield 'invalidPattern' => [ProviderException::invalidPattern(), EdCode::InvalidPattern, Configuration::class, "Invalid wildcard pattern: expected a type-name prefix followed by a single trailing '*'"];
+        yield 'registrationNotSupported' => [
+            ProviderException::registrationNotSupported('App\\P'),
+            EdCode::RegistrationNotSupported,
+            Configuration::class,
+            "Provider 'App\\P' does not support listener registration; register listeners on the provider directly or use a Contract\\ListenerProvider",
+        ];
+        yield 'invalidConfiguration' => [ProviderException::invalidConfiguration('listeners.X.0', 'a service'), EdCode::InvalidConfiguration, Configuration::class, "Invalid listener configuration at 'listeners.X.0': expected a service"];
+        yield 'invalidArgument' => [MiddlewareException::invalidArgument('M', 'maxAttempts', '>= 1'), EdCode::InvalidMiddlewareArgument, Configuration::class, "Invalid 'maxAttempts' for 'M': expected >= 1"];
+        yield 'incompatibleCollaborator' => [MiddlewareException::incompatibleCollaborator('B', 'tracer', 'startSpan()'), EdCode::IncompatibleCollaborator, Configuration::class, "'B' requires a tracer providing startSpan()"];
+        yield 'circuitOpen' => [IntegrationException::circuitOpen('L::h'), EdCode::CircuitOpen, Runtime::class, "The circuit of listener 'L::h' is open"];
+        yield 'rateLimitExceeded' => [IntegrationException::rateLimitExceeded('L::h', 30), EdCode::RateLimitExceeded, Runtime::class, "The rate limit of listener 'L::h' is spent; retry after 30s"];
+        yield 'eventSubstituted' => [
+            UnexpectedResultException::eventSubstituted('App\\E', 'App\\F'),
+            EdCode::EventSubstituted,
+            Protocol::class,
+            "The pipeline returned 'App\\F' for event 'App\\E'; PSR-14 gives every listener the dispatched instance, so change it in place",
+        ];
+        yield 'unexpectedResult' => [UnexpectedResultException::unexpectedResult('B', 'a span'), EdCode::UnexpectedResult, Protocol::class, "'B' received an unexpected result: expected a span"];
     }
 
+    /** @param class-string $family */
     #[DataProvider('factories')]
-    public function testFactoryProducesCodeAndMessage(EventDispatcherException $e, int $code, string $fragment): void
+    public function testFactoryProducesCodeFamilyAndMessage(EventDispatcherException $e, EdCode $code, string $family, string $message): void
     {
-        self::assertSame($code, $e->getCode());
-        self::assertStringContainsString($fragment, $e->getMessage());
-        self::assertInstanceOf(\RuntimeException::class, $e);
+        self::assertSame($code, $e->errorCode);
+        self::assertSame($code->value, $e->getCode());
+        self::assertInstanceOf($family, $e);
+        self::assertSame(sprintf('[ED_%d] %s', $code->value, $message), $e->getMessage());
     }
 
-    public function testResolutionFailedKeepsPrevious(): void
+    public function testResolutionFailedKeepsTheContainerErrorAsPrevious(): void
     {
         $cause = new \LogicException('root cause');
+        $e = ListenerResolutionException::resolutionFailed('svc', $cause);
 
-        self::assertSame($cause, ProviderException::resolutionFailed('svc', $cause)->getPrevious());
+        self::assertSame($cause, $e->getPrevious());
+        self::assertStringNotContainsString('root cause', $e->getMessage(), 'the cause is not repeated (E-047)');
     }
 
-    public function testCodesAreUniqueAndInsideThePackageRange(): void
+    public function testOnlyTheIntegrationAndResolutionFailuresAreRuntimeExceptions(): void
     {
-        $codes = [];
-        foreach ([InvalidListenerException::class, ProviderException::class, MiddlewareException::class, IntegrationException::class] as $class) {
-            foreach ((new \ReflectionClass($class))->getConstants() as $value) {
-                self::assertIsInt($value);
-                $codes[] = $value;
-            }
-        }
-
-        self::assertSame(count($codes), count(array_unique($codes)), 'duplicate error code');
-        foreach ($codes as $code) {
-            self::assertGreaterThanOrEqual(8100, $code);
-            self::assertLessThanOrEqual(8199, $code);
-        }
+        self::assertInstanceOf(\RuntimeException::class, IntegrationException::circuitOpen('L'));
+        self::assertInstanceOf(\LogicException::class, ListenerResolutionException::resolutionFailed('svc', new \LogicException()));
+        self::assertInstanceOf(\InvalidArgumentException::class, ProviderException::invalidPattern());
+        self::assertInstanceOf(\UnexpectedValueException::class, UnexpectedResultException::unexpectedResult('B', 'x'));
     }
 
     /**
@@ -76,38 +103,18 @@ final class ExceptionTest extends TestCase
      */
     public function testRetiredCodesAreNotReused(): void
     {
-        $retired = [8100, 8101, 8111, 8112, 8113, 8120];
-        foreach ([InvalidListenerException::class, ProviderException::class, MiddlewareException::class, IntegrationException::class] as $class) {
-            foreach ((new \ReflectionClass($class))->getConstants() as $name => $value) {
-                self::assertNotContains($value, $retired, "{$class}::{$name} reuses a retired code");
-            }
+        $values = array_map(static fn(EdCode $case): int => $case->value, EdCode::cases());
+
+        foreach ([8100, 8101, 8111, 8112, 8113, 8120] as $retired) {
+            self::assertNotContains($retired, $values, "retired code {$retired} reused");
         }
     }
 
-    public function testInheritanceChain(): void
+    public function testEveryExceptionIsFinalAndCarriesTheMarker(): void
     {
-        foreach ([InvalidListenerException::class, ProviderException::class, MiddlewareException::class, IntegrationException::class] as $class) {
-            self::assertTrue(is_subclass_of($class, EventDispatcherException::class));
-            self::assertTrue((new \ReflectionClass($class))->isFinal());
+        foreach ([InvalidListenerException::class, ProviderException::class, ListenerResolutionException::class, MiddlewareException::class, IntegrationException::class, UnexpectedResultException::class] as $class) {
+            self::assertTrue(is_subclass_of($class, EventDispatcherException::class), $class);
+            self::assertTrue((new \ReflectionClass($class))->isFinal(), $class);
         }
-    }
-
-    /**
-     * Multi-part messages are asserted in full so no part can silently go missing.
-     */
-    public function testMultiPartMessagesAreComplete(): void
-    {
-        self::assertSame(
-            "Subscriber [App\\S] declares an invalid binding for [App\\E]: expected 'method', ['method', int] or [['method', int], ...]",
-            InvalidListenerException::invalidSubscription('App\\S', 'App\\E')->getMessage(),
-        );
-        self::assertSame(
-            'Provider [App\\P] does not support listener registration; register listeners on the provider directly or use a Contract\\ListenerProvider',
-            ProviderException::registrationNotSupported('App\\P')->getMessage(),
-        );
-        self::assertSame(
-            'Pipeline returned [App\\F] for event [App\\E]; PSR-14 requires every listener to receive the dispatched instance — mutate it in place instead',
-            IntegrationException::eventSubstituted('App\\E', 'App\\F')->getMessage(),
-        );
     }
 }

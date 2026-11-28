@@ -62,7 +62,7 @@ The innermost link is a `void` closure, so listener return values never leak
 
 - **`CircuitBreakerMiddleware` removed.** It was a second, in-memory circuit
   breaker inside this package, duplicating kariricode/circuit-breaker
-  (KaririCode Spec V4.0: integration without duplication).
+  (KaririCode Spec V4.3.3 §31: integration without duplication).
   `CircuitBreakerBridge` is the replacement.
 - **`TimingMiddleware` bounded.** The measurement list grew without limit in
   long-running workers; it is now a ring buffer exposed through property hooks

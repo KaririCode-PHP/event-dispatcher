@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
@@ -173,15 +176,16 @@ final class ObservabilityBridgeTest extends TestCase
 
     public function testIncompatibleTracerFailsFast(): void
     {
-        $this->expectException(IntegrationException::class);
-        $this->expectExceptionCode(IntegrationException::INCOMPATIBLE_COLLABORATOR);
+        $this->expectException(MiddlewareException::class);
+        $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
 
         new ObservabilityBridge(tracer: new \stdClass());
     }
 
     public function testIncompatibleMetricsCollectorFailsFast(): void
     {
-        $this->expectException(IntegrationException::class);
+        $this->expectException(MiddlewareException::class);
+        $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
 
         new ObservabilityBridge(metrics: new class {
             public function increment(string $name): void {}
@@ -198,8 +202,8 @@ final class ObservabilityBridgeTest extends TestCase
             }
         };
 
-        $this->expectException(IntegrationException::class);
-        $this->expectExceptionCode(IntegrationException::UNEXPECTED_RESULT);
+        $this->expectException(UnexpectedResultException::class);
+        $this->expectExceptionCode(EdCode::UnexpectedResult->value);
 
         (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {});
     }

@@ -114,29 +114,29 @@ YYYY-MM-DD
 
 ## Error Codes
 
-This package owns 8100–8199:
+This package owns block 8100–8199 of the ecosystem registry, prefix ED
+(CODE-BLOCKS.md of kariricode/exception). Each code is an `EdCode` case;
+each exception extends the kariricode/exception base of its family
+(ADR-010).
 
-| Range | Use |
-|---|---|
-| 8100–8109 | Dispatcher (reserved) |
-| 8110–8119 | `InvalidListenerException` |
-| 8120–8129 | `ProviderException` |
-| 8130–8139 | `MiddlewareException` |
-| 8140–8149 | Deferred/async (reserved) |
-| 8150–8159 | `IntegrationException` |
+| Code | Factory | Family |
+|---|---|---|
+| 8110 | `InvalidListenerException::notCallable()` | Configuration |
+| 8114 | `InvalidListenerException::invalidMethod()` | Configuration |
+| 8115 | `InvalidListenerException::classNotFound()` | Configuration |
+| 8116 | `InvalidListenerException::notASubscriber()` | Configuration |
+| 8117 | `InvalidListenerException::invalidSubscription()` | Configuration |
+| 8121 | `ListenerResolutionException::resolutionFailed()` | ContainerFailure |
+| 8122 | `ProviderException::invalidPattern()` | Configuration |
+| 8123 | `ProviderException::registrationNotSupported()` | Configuration |
+| 8124 | `ProviderException::invalidConfiguration()` | Configuration |
+| 8130 | `MiddlewareException::invalidArgument()` | Configuration |
+| 8150 | `IntegrationException::circuitOpen()` | Runtime |
+| 8151 | `IntegrationException::rateLimitExceeded()` | Runtime |
+| 8152 | `UnexpectedResultException::eventSubstituted()` | Protocol |
+| 8153 | `MiddlewareException::incompatibleCollaborator()` | Configuration |
+| 8154 | `UnexpectedResultException::unexpectedResult()` | Protocol |
 
-Retired codes (8100, 8101, 8111–8113, 8120) must not be reused.
-`ExceptionTest` enforces uniqueness, the range and the retired list.
-
-Ecosystem allocation:
-
-| Range | Package |
-|---|---|
-| 1000–1499 | AsyncPrimitives |
-| 2000–2499 | EventLoop |
-| 3000–3049 | Async |
-| 4000–4099 | Queue |
-| 7100–7199 | CircuitBreaker |
-| 8100–8199 | EventDispatcher |
-| 8200–8249 | Observability |
-| 8300–8399 | RateLimiter |
+Retired codes (8100, 8101, 8111–8113, 8120) are never reused; `ExceptionTest`
+and `CodeBlockRegistryTest` enforce the table, the block and the retired
+list.

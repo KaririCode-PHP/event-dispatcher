@@ -9,25 +9,32 @@ use KaririCode\EventDispatcher\Exception\ProviderException;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Listener provider matching type-name prefixes (`App\Event\User\*`).
+ * Listener provider that matches type-name prefixes, such as
+ * `App\Event\User\*`, against every type of the event.
  *
- * A pattern is a type-name prefix followed by one trailing `*`; a lone
- * `*` matches every event. The prefix is tested against every type of
- * the event — class, parents and interfaces — so a subclass defined in
- * another namespace still reaches listeners of its parent's namespace,
- * as PSR-14 requires for parent types. Each listener is yielded at most
- * once per event, highest priority first, FIFO on ties.
+ * A pattern is a prefix followed by one trailing `*`; a lone `*` matches
+ * every event. The prefix is tested against the class, its parents and its
+ * interfaces, so a subclass in another namespace still reaches the
+ * listeners of its parent's namespace. Each listener is yielded at most once
+ * per event, highest priority first. Compose it with an exact-match
+ * provider through AggregateProvider.
  *
- * Compose with an exact-match provider through AggregateProvider.
+ * Preconditions: a pattern with exactly one `*`, at the end
+ * (ProviderException ED_8122).
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0 Type Taxonomy: Entity.
+ * Thread-safety: listen() mutates the provider; register at bootstrap.
+ *
+ * Side effects: listen() stores the pattern and listener.
+ *
+ * Example:
+ *
+ *     $wildcards = new WildcardProvider();
+ *     $wildcards->listen('App\Event\User\*', $auditUserChange);
+ *
+ * References: ADR-003; Spec V4.3.3 §5.3. ARFA 1.3 P4: matching depends only
+ * on type names.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Provider
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class WildcardProvider implements ListenerProviderInterface
 {
@@ -44,10 +51,10 @@ final class WildcardProvider implements ListenerProviderInterface
     public function listen(string $pattern, callable $listener, int $priority = 0): void
     {
         if (!str_ends_with($pattern, '*') || substr_count($pattern, '*') !== 1) {
-            throw ProviderException::invalidPattern($pattern);
+            throw ProviderException::invalidPattern();
         }
 
-        $this->wildcardListeners[] = [substr($pattern, 0, -1), $listener, $priority];
+        $this->wildcardListeners[] = [substr(string: $pattern, offset: 0, length: -1), $listener, $priority];
     }
 
     /**

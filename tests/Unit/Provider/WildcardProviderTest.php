@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Provider;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
@@ -102,7 +103,7 @@ final class WildcardProviderTest extends TestCase
     public function testInvalidPatternThrows(): void
     {
         $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::INVALID_PATTERN);
+        $this->expectExceptionCode(EdCode::InvalidPattern->value);
 
         $this->provider->listen('NoWildcard', static function (): void {});
     }
@@ -147,7 +148,7 @@ final class WildcardProviderTest extends TestCase
     public function testRejectsInvalidPatterns(string $pattern): void
     {
         $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::INVALID_PATTERN);
+        $this->expectExceptionCode(EdCode::InvalidPattern->value);
 
         (new WildcardProvider())->listen($pattern, static function (): void {});
     }

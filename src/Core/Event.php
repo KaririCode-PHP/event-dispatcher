@@ -7,27 +7,31 @@ namespace KaririCode\EventDispatcher\Core;
 use KaririCode\EventDispatcher\ValueObject\EventMetadata;
 
 /**
- * Optional base class for immutable domain events.
+ * Optional base of immutable domain events: adds an EventMetadata envelope
+ * (id, name, UTC timestamp, correlation and causation ids) to the event.
  *
- * PSR-14 accepts any object as an event; extending this class only adds
- * an EventMetadata envelope (event id, name, UTC timestamp, correlation
- * and causation ids). The class is `readonly`, so subclasses are declared
- * `final readonly class` — PHP only lets readonly classes extend readonly
- * parents.
+ * PSR-14 accepts any object as an event. The class is readonly, so
+ * subclasses are `final readonly class`; events whose listeners must halt
+ * propagation extend StoppableEvent instead, since the stop flag is mutable
+ * state.
  *
- * Events whose listeners must be able to halt propagation extend
- * StoppableEvent instead: the stop flag is mutable state, which a
- * readonly class cannot hold.
+ * Preconditions: subclasses are readonly.
  *
- * ARFA 1.3 P1 (Immutable State Transformation): event data cannot change
- * after construction. Spec V4.0 Type Taxonomy: Value Object.
+ * Thread-safety: immutable after construction.
+ *
+ * Side effects: none; the metadata is created once, at construction.
+ *
+ * Example:
+ *
+ *     final readonly class UserCreated extends Event
+ *     {
+ *         public function __construct(public string $userId) { parent::__construct(); }
+ *     }
+ *
+ * References: ADR-007; Spec V4.3.3 §5.2, §11. ARFA 1.3 P1: event data
+ * cannot change after construction.
  *
  * @see https://www.php-fig.org/psr/psr-14/#events
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 abstract readonly class Event
 {

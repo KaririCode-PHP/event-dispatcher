@@ -9,22 +9,27 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
 /**
- * Logs listener invocation start, completion, and failure.
+ * Listener middleware that logs each invocation's start, completion and
+ * failure through PSR-3.
  *
- * Uses PSR-3 LoggerInterface. Default log levels:
- *   - Dispatch start: DEBUG
- *   - Dispatch success: DEBUG
- *   - Dispatch failure: ERROR
+ * Start and completion log at DEBUG and failures at ERROR, unless other
+ * levels are given; failures carry the error class and message.
  *
- * ARFA 1.3 P5 (Continuous Observability). Spec V4.0: PSR-3 collaborator,
- * throwables always rethrown.
+ * Preconditions: the levels are PSR-3 LogLevel values.
+ *
+ * Thread-safety: holds no state; the logger keeps its own.
+ *
+ * Side effects: writes two log records per invocation and rethrows the
+ * listener's throwable.
+ *
+ * Example:
+ *
+ *     $dispatcher->addMiddleware(new LoggingMiddleware($logger));
+ *
+ * References: ADR-002; Spec V4.3.3 §23, §31; PSR-3. ARFA 1.3 P5: listener
+ * outcomes are logged.
  *
  * @see https://www.php-fig.org/psr/psr-3/
- *
- * @package KaririCode\EventDispatcher\Middleware
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class LoggingMiddleware implements ListenerMiddleware
 {
@@ -38,7 +43,7 @@ final class LoggingMiddleware implements ListenerMiddleware
     {
         $eventClass = $event::class;
 
-        $this->logger->log($this->successLevel, 'Dispatching to listener', [
+        $this->logger->log(level: $this->successLevel, message: 'Dispatching to listener', context: [
             'event' => $eventClass,
             'listener' => $listener,
         ]);
@@ -49,7 +54,7 @@ final class LoggingMiddleware implements ListenerMiddleware
             $next($event);
             $durationMs = (float) (hrtime(true) - $start) / 1e6;
 
-            $this->logger->log($this->successLevel, 'Listener completed', [
+            $this->logger->log(level: $this->successLevel, message: 'Listener completed', context: [
                 'event' => $eventClass,
                 'listener' => $listener,
                 'duration_ms' => round($durationMs, 3),
@@ -57,7 +62,7 @@ final class LoggingMiddleware implements ListenerMiddleware
         } catch (\Throwable $e) {
             $durationMs = (float) (hrtime(true) - $start) / 1e6;
 
-            $this->logger->log($this->errorLevel, 'Listener failed', [
+            $this->logger->log(level: $this->errorLevel, message: 'Listener failed', context: [
                 'event' => $eventClass,
                 'listener' => $listener,
                 'duration_ms' => round($durationMs, 3),

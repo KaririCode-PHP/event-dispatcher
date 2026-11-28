@@ -5,22 +5,24 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Contract;
 
 /**
- * Listener that declares its own stable identity.
+ * Listener that states its own stable identity, so per-listener middleware
+ * keys its state by the wrapped service and not by the wrapper.
  *
- * Per-listener middleware (circuit breaking, rate limiting, timing,
- * tracing) keys its state by listener name. Wrappers such as
- * LazyListener implement this contract so that the wrapped service —
- * not the wrapper — is what gets identified.
+ * Preconditions: the name is stable for the lifetime of the process.
  *
- * ARFA 1.3 P5 (Continuous Observability): stable identities keep metrics
- * and traces attributable. Spec V4.0: property hook instead of a getter.
+ * Thread-safety: implementations expose an immutable name.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $name = $listener instanceof NamedListener ? $listener->listenerName : $resolver->resolve($listener);
+ *
+ * References: ADR-008; Spec V4.3.3 §11 (an interface property instead of a
+ * getter). ARFA 1.3 P5: stable identities keep metrics and traces
+ * attributable.
  *
  * @see https://wiki.php.net/rfc/property-hooks
- *
- * @package KaririCode\EventDispatcher\Contract
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 interface NamedListener
 {

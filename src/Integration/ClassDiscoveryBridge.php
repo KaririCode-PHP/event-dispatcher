@@ -14,31 +14,33 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use Psr\Container\ContainerInterface;
 
 /**
- * Registers the listeners found in a list of discovered classes.
+ * Registers the listeners found in a list of discovered classes:
+ * #[EventListener] classes, #[OnEvent] methods and EventSubscriber
+ * implementations.
  *
- * Takes the class names produced by a scanner (e.g.
- * kariricode/class-discovery) and registers:
- *   - #[EventListener] on a class → the instance (via __invoke) or the
- *     named method;
- *   - #[OnEvent] on a public method → that method;
- *   - concrete classes implementing EventSubscriber → the bindings from
- *     getSubscribedEvents() (no marker attribute needed).
- *
- * One instance is created per class and shared by all of its bindings,
- * so listener methods of the same class see the same object state
- * (before 4.1.0 each attribute got its own instance). Interfaces and
- * traits in the list are ignored, abstract subscribers are skipped;
- * unknown names and non-callable targets fail fast instead of being
+ * Takes the class names produced by a scanner such as
+ * kariricode/class-discovery. One instance is created per class and shared
+ * by all its bindings, so listener methods of a class see the same object
+ * state. Interfaces and traits are ignored; abstract subscribers are
  * skipped.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0: Fail Fast.
+ * Preconditions: the classes can be built without arguments or by the
+ * container; the provider supports registration.
+ *
+ * Thread-safety: stateless; registration mutates the provider.
+ *
+ * Side effects: builds the listener instances and registers them. An
+ * unknown class throws InvalidListenerException (ED_8115), a target that
+ * cannot be called ED_8114.
+ *
+ * Example:
+ *
+ *     $count = (new ClassDiscoveryBridge($provider, $container))->registerFromClasses($classNames);
+ *
+ * References: ADR-005; Spec V4.3.3 §28 (Fail Fast), §31. ARFA 1.3 P4:
+ * bindings are read from PHP attributes only.
  *
  * @see https://www.php.net/manual/en/language.attributes.php
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class ClassDiscoveryBridge
 {
@@ -123,7 +125,7 @@ final readonly class ClassDiscoveryBridge
             $binding = $attribute->newInstance();
             $listener = $this->callable($resolve(), $binding->method ?? '__invoke');
 
-            $this->provider->listen($binding->event, $listener, $binding->priority);
+            $this->provider->listen(eventName: $binding->event, listener: $listener, priority: $binding->priority);
             ++$registered;
         }
 
@@ -142,7 +144,9 @@ final readonly class ClassDiscoveryBridge
             foreach ($method->getAttributes(OnEvent::class) as $attribute) {
                 $binding = $attribute->newInstance();
 
-                $this->provider->listen($binding->event, $this->callable($resolve(), $method->getName()), $binding->priority);
+                $listener = $this->callable($resolve(), $method->getName());
+
+                $this->provider->listen(eventName: $binding->event, listener: $listener, priority: $binding->priority);
                 ++$registered;
             }
         }

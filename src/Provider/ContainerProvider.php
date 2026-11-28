@@ -6,31 +6,38 @@ namespace KaririCode\EventDispatcher\Provider;
 
 use KaririCode\EventDispatcher\Core\EventTypeResolver;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Listener provider that resolves listener services lazily from PSR-11.
+ * Listener provider whose listeners are PSR-11 services, fetched only when
+ * an event of their type, a subtype or an implementing class is dispatched.
  *
- * Bindings map a type name to a service id (and optional method). The
- * service is fetched only when an event of that type — or of a subtype
- * or implementing class, per PSR-14 — is dispatched. Listeners are
- * yielded highest priority first, FIFO on ties.
+ * Bindings map a type name to a service id and an optional method;
+ * listeners come highest priority first, in registration order among
+ * equals.
  *
- * Container failures surface as ProviderException (code 8121); a
- * resolved service that is not callable with the bound method raises
- * InvalidListenerException (code 8114) instead of a TypeError later.
+ * Preconditions: the container provides the bound services.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0 Type Taxonomy: Entity.
+ * Thread-safety: listen() mutates the bindings; bind at bootstrap.
+ *
+ * Side effects: fetches services from the container while dispatching. A
+ * failing container throws ListenerResolutionException (ED_8121), a
+ * service that cannot be called with the bound method
+ * InvalidListenerException (ED_8114).
+ *
+ * Example:
+ *
+ *     $provider = new ContainerProvider($container);
+ *     $provider->listen(UserCreated::class, 'mailer.welcome', 'send', priority: 10);
+ *
+ * References: ADR-003, ADR-005; Spec V4.3.3 §31; PSR-11. ARFA 1.3 P4: the
+ * container is reached through PSR-11 only.
  *
  * @see https://www.php-fig.org/psr/psr-11/
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Provider
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class ContainerProvider implements ListenerProviderInterface
 {
@@ -87,7 +94,7 @@ final class ContainerProvider implements ListenerProviderInterface
             /** @var mixed $service PSR-11 get() returns mixed; checked below. */
             $service = $this->container->get($serviceId);
         } catch (\Throwable $e) {
-            throw ProviderException::resolutionFailed($serviceId, $e);
+            throw ListenerResolutionException::resolutionFailed($serviceId, $e);
         }
 
         $listener = $method === null ? $service : [$service, $method];

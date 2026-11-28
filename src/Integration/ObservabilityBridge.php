@@ -5,37 +5,40 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Integration;
 
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
-use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 
 /**
- * Traces and measures every listener invocation (kariricode/observability).
+ * Listener middleware that traces and measures every listener invocation:
+ * one span named "event.listener" and three metrics.
  *
- * Duck-typed against the KaririCode tracing contract, which follows the
- * OpenTelemetry API:
- *   tracer  → startSpan(string $name, array $attributes): Span
- *   span    → end() (required); setStatus(string $code, string $message)
- *             and recordException(\Throwable) are used when present
- *   metrics → increment(string $name, array $labels),
- *             histogram(string $name, float $value, array $labels)
+ * kariricode/contract defines no tracer or metrics interface, so the
+ * collaborators are duck-typed after the OpenTelemetry API (ADR-011):
+ * `startSpan(string $name, array $attributes)` on the tracer, `end()` on the
+ * span (`setStatus()` and `recordException()` when present), and
+ * `increment(string, array)` and `histogram(string, float, array)` on the
+ * metrics collector. The span carries the event class and the listener
+ * name as attributes, keeping span names low-cardinality. Metrics:
+ * event.listener.invocations, event.listener.duration (ms) and
+ * event.listener.errors, labelled `event` and `listener`.
  *
- * Spans are named "event.listener" and carry the event class and the
- * listener name as attributes: OpenTelemetry asks for low-cardinality
- * span names, and before 4.1.0 the listener name was part of the span
- * name. The span is always ended — 4.0.x called a non-existent
- * `$tracer->endSpan()`, which failed with the ecosystem tracer.
+ * Preconditions: collaborators with those methods; others fail on
+ * construction with MiddlewareException (ED_8153).
  *
- * Metrics: event.listener.invocations, event.listener.duration (ms),
- * event.listener.errors; labels `event` and `listener`.
+ * Thread-safety: holds no state; the collaborators keep their own.
  *
- * ARFA 1.3 P5 (Continuous Observability). Spec V4.0: integration
- * without duplication, collaborators validated on construction.
+ * Side effects: starts and always ends a span, records the metrics, and
+ * lets the listener's throwable propagate. A span without end() throws
+ * UnexpectedResultException (ED_8154).
+ *
+ * Example:
+ *
+ *     $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
+ *
+ * References: ADR-005, ADR-011; Spec V4.3.3 §31. ARFA 1.3 P5: every listener
+ * invocation is observable.
  *
  * @see https://opentelemetry.io/docs/specs/otel/trace/api/#span
- *
- * @package KaririCode\EventDispatcher\Integration
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class ObservabilityBridge implements ListenerMiddleware
 {
@@ -44,17 +47,17 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         private ?object $metrics = null,
     ) {
         if ($tracer !== null && !method_exists($tracer, 'startSpan')) {
-            throw IntegrationException::incompatibleCollaborator(
-                self::class,
-                'tracer',
-                'startSpan(string $name, array $attributes)',
+            throw MiddlewareException::incompatibleCollaborator(
+                bridge: self::class,
+                role: 'tracer',
+                expected: 'startSpan(string $name, array $attributes)',
             );
         }
         if ($metrics !== null && (!method_exists($metrics, 'increment') || !method_exists($metrics, 'histogram'))) {
-            throw IntegrationException::incompatibleCollaborator(
-                self::class,
-                'metrics collector',
-                'increment(string, array) and histogram(string, float, array)',
+            throw MiddlewareException::incompatibleCollaborator(
+                bridge: self::class,
+                role: 'metrics collector',
+                expected: 'increment(string, array) and histogram(string, float, array)',
             );
         }
     }
@@ -73,7 +76,7 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
 
             throw $e;
         } finally {
-            $this->record($labels, (float) (hrtime(true) - $start) / 1e6, $error !== null);
+            $this->record(labels: $labels, durationMs: (float) (hrtime(true) - $start) / 1e6, failed: $error !== null);
             if ($span !== null) {
                 $this->endSpan($span, $error);
             }
@@ -98,7 +101,7 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         ]);
 
         if (!is_object($span) || !method_exists($span, 'end')) {
-            throw IntegrationException::unexpectedResult(self::class, 'a span exposing end()');
+            throw UnexpectedResultException::unexpectedResult(self::class, 'a span exposing end()');
         }
 
         return $span;

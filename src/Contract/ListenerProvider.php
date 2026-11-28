@@ -7,26 +7,26 @@ namespace KaririCode\EventDispatcher\Contract;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Extended listener provider with priority, removal, and introspection.
+ * PSR-14 listener provider that also registers listeners and reports how
+ * many it holds: the registration side PSR-14 leaves out.
  *
- * Extends PSR-14's ListenerProviderInterface with registration and
- * management capabilities. PSR-14 deliberately left registration out
- * of scope; this interface fills that gap for framework-level usage.
+ * Preconditions: implementations return listeners by descending priority,
+ * first-registered first among equals, and include the listeners of the
+ * event's parent classes and interfaces (PSR-14).
  *
- * Implementations MUST return listeners ordered by descending priority
- * (highest weight first), with FIFO order among equal priorities, and
- * MUST include listeners registered for the event's parent classes and
- * interfaces (PSR-14 parent-type rule).
+ * Thread-safety: registration mutates the provider; register at bootstrap,
+ * before dispatching from several workers.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0: contract without the
- * Interface suffix.
+ * Side effects: listen() stores the listener.
+ *
+ * Example:
+ *
+ *     $provider->listen(UserCreated::class, $sendWelcomeEmail, priority: 10);
+ *
+ * References: ADR-001; SPEC-001; Spec V4.3.3 §16.3, §18. ARFA 1.3 P4:
+ * event types are matched through the PHP type system only.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Contract
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 interface ListenerProvider extends ListenerProviderInterface
 {

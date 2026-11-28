@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Provider;
 
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\Event;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
@@ -120,8 +122,8 @@ final class ContainerProviderTest extends TestCase
         $provider = new ContainerProvider($container);
         $provider->listen(GenericEvent::class, 'missing.service');
 
-        $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::RESOLUTION_FAILED);
+        $this->expectException(ListenerResolutionException::class);
+        $this->expectExceptionCode(EdCode::ListenerResolutionFailed->value);
 
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }
@@ -172,7 +174,7 @@ final class ContainerProviderTest extends TestCase
         $provider->listen(GenericEvent::class, 'svc', 'missingMethod');
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_METHOD);
+        $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
 
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }

@@ -8,27 +8,32 @@ use KaririCode\EventDispatcher\ValueObject\EventMetadata;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * Base class for events whose listeners may halt propagation.
+ * Base of events whose listeners may halt propagation: once a listener
+ * calls stopPropagation(), the dispatcher invokes no further listener.
  *
- * Implements PSR-14 StoppableEventInterface: once a listener calls
- * stopPropagation(), the dispatcher invokes no further listeners.
- * Typical use is a "first responder" event where one listener resolves
- * the request (e.g. matches a route) and the rest must not run.
+ * Typical of a "first responder" event, where one listener resolves the
+ * request and the rest must not run. The stop flag is the only mutable
+ * state; subclasses keep their data in readonly properties. Because of the
+ * flag the class is not readonly, so PHP forbids readonly subclasses: use
+ * Event for immutable events.
  *
- * The propagation flag is the only mutable state; event data declared
- * by subclasses should still use `public readonly` properties. Because
- * the flag is mutable this class is not `readonly`, and PHP therefore
- * forbids `readonly` subclasses — use Event for immutable events.
+ * Preconditions: subclasses declare their data readonly.
  *
- * ARFA 1.3 P1: data immutable, control flag explicit. Spec V4.0 Type
- * Taxonomy: Entity (controlled mutation behind a method).
+ * Thread-safety: the flag belongs to one dispatch of one event.
+ *
+ * Side effects: stopPropagation() sets the flag; it never clears.
+ *
+ * Example:
+ *
+ *     final class RouteRequested extends StoppableEvent
+ *     {
+ *         public function __construct(public readonly string $path) { parent::__construct(); }
+ *     }
+ *
+ * References: ADR-007; Spec V4.3.3 §5.3, §8.5. ARFA 1.3 P1: the data stays
+ * immutable; only the control flag changes, through a method.
  *
  * @see https://www.php-fig.org/psr/psr-14/#stoppable-events
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 abstract class StoppableEvent implements StoppableEventInterface
 {

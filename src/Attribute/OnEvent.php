@@ -5,31 +5,30 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Attribute;
 
 /**
- * Declares a public method as a listener for ClassDiscoveryBridge.
+ * Method-level listener binding read by ClassDiscoveryBridge: the annotated
+ * public method listens to one event type.
  *
- * Per-method alternative to EventSubscriber::getSubscribedEvents(); all
+ * A per-method alternative to EventSubscriber::getSubscribedEvents(); all
  * annotated methods of a class share one instance.
  *
- * ```php
- * final class UserLifecycleSubscriber
- * {
- *     #[OnEvent(UserCreated::class, priority: 50)]
- *     public function onUserCreated(UserCreated $event): void { ... }
+ * Preconditions: placed on a public method of a class the bridge can build.
  *
- *     #[OnEvent(UserDeleted::class)]
- *     public function onUserDeleted(UserDeleted $event): void { ... }
- * }
- * ```
+ * Thread-safety: an immutable value.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0 Type Taxonomy: Value
- * Object (final readonly attribute).
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     final class UserLifecycleSubscriber
+ *     {
+ *         #[OnEvent(UserCreated::class, priority: 50)]
+ *         public function onUserCreated(UserCreated $event): void {}
+ *     }
+ *
+ * References: ADR-005; Spec V4.3.3 §5.2, §30. ARFA 1.3 P4: bindings are
+ * plain PHP metadata, independent of transport.
  *
  * @see https://www.php.net/manual/en/language.attributes.php
- *
- * @package KaririCode\EventDispatcher\Attribute
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final readonly class OnEvent

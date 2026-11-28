@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Contract\EventSubscriber;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Core\SubscriberBinder;
@@ -78,7 +79,7 @@ final class SubscriberBinderTest extends TestCase
     public function testMalformedSpecFailsFast(mixed $spec): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_SUBSCRIPTION);
+        $this->expectExceptionCode(EdCode::InvalidSubscription->value);
 
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => $spec]), new ListenerProvider());
     }
@@ -86,7 +87,7 @@ final class SubscriberBinderTest extends TestCase
     public function testUnknownMethodFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_METHOD);
+        $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
 
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => 'missing']), new ListenerProvider());
     }

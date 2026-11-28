@@ -7,35 +7,36 @@ namespace KaririCode\EventDispatcher\Deferred;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
- * Buffers events and dispatches them later through a PSR-14 dispatcher.
+ * Buffers events and dispatches them later through a PSR-14 dispatcher, so
+ * listeners never see state that a transaction rolled back.
  *
- * Typical use is a unit of work: defer events while a transaction is
- * open, flush() after commit, discard() on rollback, so listeners never
- * observe state that was rolled back.
+ * Defer while a unit of work is open, flush() after commit, discard() on
+ * rollback. It is deliberately not a PSR-14 EventDispatcherInterface:
+ * PSR-14 forbids returning to the emitter before every listener has run,
+ * and deferral is exactly that.
  *
- * Deliberately NOT a PSR-14 EventDispatcherInterface: PSR-14 forbids
- * returning to the emitter before every listener has run, and deferral
- * is exactly that. Emitters that need listener results must use the
- * inner dispatcher directly.
+ * Preconditions: an emitter that needs listener results uses the inner
+ * dispatcher directly.
  *
- * flush() semantics:
- *   - events are dispatched in FIFO order through the inner dispatcher;
- *   - events deferred while flushing (e.g. by listeners) stay buffered
- *     for the next flush, so a flush always terminates;
- *   - if the inner dispatcher throws, the events after the failing one
- *     are returned to the head of the buffer and the throwable
- *     propagates; the failing event itself is not re-queued, because
- *     some of its listeners may already have run (at-most-once).
+ * Thread-safety: the buffer is mutable; one instance per unit of work.
  *
- * ARFA 1.3 P2 (Reactive Flow Composition). Spec V4.0 Type Taxonomy:
- * Entity (mutable buffer behind explicit methods).
+ * Side effects: flush() dispatches in FIFO order. Events deferred during a
+ * flush wait for the next one, so a flush always ends. When the inner
+ * dispatcher throws, the events after the failing one return to the head of
+ * the buffer and the throwable propagates; the failing event is not
+ * re-queued, because some of its listeners may already have run
+ * (at-most-once).
+ *
+ * Example:
+ *
+ *     $deferred = new DeferredDispatcher($dispatcher);
+ *     $deferred->defer(new OrderPlaced($id));
+ *     $deferred->flush();
+ *
+ * References: ADR-004; Spec V4.3.3 §5.3, §12. ARFA 1.3 P1: events are
+ * dispatched unchanged, in the order they were deferred.
  *
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
- *
- * @package KaririCode\EventDispatcher\Deferred
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class DeferredDispatcher
 {

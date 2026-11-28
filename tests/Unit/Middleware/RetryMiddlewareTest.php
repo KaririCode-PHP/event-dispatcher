@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Middleware;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Middleware\RetryMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
@@ -96,7 +97,7 @@ final class RetryMiddlewareTest extends TestCase
     public function testRejectsInvalidOptions(int $maxAttempts, int $baseDelayMs, float $multiplier): void
     {
         $this->expectException(MiddlewareException::class);
-        $this->expectExceptionCode(MiddlewareException::INVALID_ARGUMENT);
+        $this->expectExceptionCode(EdCode::InvalidMiddlewareArgument->value);
 
         new RetryMiddleware($maxAttempts, $baseDelayMs, $multiplier);
     }

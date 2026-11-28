@@ -7,6 +7,7 @@ namespace KaririCode\EventDispatcher\Integration;
 use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
 
 /**
  * Listener middleware that runs each listener inside the circuit breaker
@@ -16,7 +17,7 @@ use KaririCode\EventDispatcher\Exception\IntegrationException;
  * Preconditions: the resolver returns a kariricode/contract
  * `CircuitBreaker` for every listener name; kariricode/circuit-breaker
  * provides one per name through its registry. Anything else fails with
- * IntegrationException::incompatibleCollaborator() (ED_8153).
+ * MiddlewareException::incompatibleCollaborator() (ED_8153).
  *
  * Thread-safety: holds no state; the circuits keep their own.
  *
@@ -56,7 +57,7 @@ final readonly class CircuitBreakerBridge implements ListenerMiddleware
         $circuit = ($this->circuitResolver)($listener);
 
         if (!$circuit instanceof CircuitBreaker) {
-            throw IntegrationException::incompatibleCollaborator(self::class, 'circuit', CircuitBreaker::class);
+            throw MiddlewareException::incompatibleCollaborator(bridge: self::class, role: 'circuit', expected: CircuitBreaker::class);
         }
 
         if ($circuit->isOpen()) {

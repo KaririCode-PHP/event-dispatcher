@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
@@ -267,7 +268,7 @@ final class EventDispatcherTest extends TestCase
         $dispatcher = new EventDispatcher(new CachedProvider(new ListenerProvider()));
 
         $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::REGISTRATION_NOT_SUPPORTED);
+        $this->expectExceptionCode(EdCode::RegistrationNotSupported->value);
 
         $dispatcher->listen(GenericEvent::class, static function (): void {});
     }
@@ -315,7 +316,7 @@ final class EventDispatcherTest extends TestCase
         };
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_CALLABLE);
+        $this->expectExceptionCode(EdCode::ListenerNotCallable->value);
 
         (new EventDispatcher($provider))->dispatch(new GenericEvent());
     }

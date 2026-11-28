@@ -13,38 +13,37 @@ use Psr\EventDispatcher\ListenerProviderInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * Cooperative Fiber scheduler for listeners that call Fiber::suspend().
+ * Cooperative scheduler for listeners that suspend: each listener runs in
+ * its own fiber, in provider order, and suspended listeners resume
+ * round-robin until all have finished.
  *
- * dispatch() starts each listener in its own Fiber, in provider order,
- * and resumes suspended listeners round-robin until all have finished.
- * Listeners that never suspend behave exactly as with EventDispatcher.
+ * Listeners that never suspend behave exactly as with EventDispatcher. It is
+ * deliberately not a PSR-14 EventDispatcherInterface: PSR-14 runs listeners
+ * one after another, while here a listener may start before an earlier,
+ * suspended one has finished, so it cannot stand in for a PSR-14 dispatcher.
  *
- * Deliberately NOT a PSR-14 EventDispatcherInterface: PSR-14 requires
- * listeners to run synchronously, one after another, while here a
- * listener may start before an earlier, suspended one has finished.
- * Injecting it where a PSR-14 dispatcher is expected would change the
- * emitter's semantics, so the interface is not implemented.
+ * Preconditions: listeners suspend only with Fiber::suspend() and are not
+ * driven by another scheduler (Revolt, AMPHP, Swoole, KaririCode EventLoop),
+ * which this class would resume out of band; for non-blocking I/O use
+ * kariricode/async.
  *
- * Error handling follows PSR-14 anyway: the first throwable (at start or
- * on resume) propagates to the caller unchanged, no further listener is
- * started, and listeners still suspended at that point are never resumed
- * (PHP unwinds them, running their finally blocks).
+ * Thread-safety: holds no mutable state; one dispatch owns its fibers.
  *
- * Limits: this is not an event loop. A listener suspended by another
- * scheduler (Revolt, AMPHP, Swoole coroutines, KaririCode EventLoop)
- * must not run here — this class would resume it out of band. For
- * non-blocking I/O use kariricode/async.
+ * Side effects: runs the listeners. The first throwable, at start or on
+ * resume, reaches the caller unchanged; no further listener starts, and
+ * the listeners still suspended are never resumed (PHP unwinds them,
+ * running their finally blocks).
  *
- * ARFA 1.3 P2 (Reactive Flow Composition). Spec V4.0: explicit about
- * non-conformance instead of implementing an interface it cannot honour.
+ * Example:
+ *
+ *     $async = new AsyncDispatcher($provider);
+ *     $async->dispatch(new ReportRequested($id));
+ *
+ * References: ADR-006; SPEC-001; Spec V4.3.3 §12, §30. ARFA 1.3 P1: the
+ * same event instance reaches every listener.
  *
  * @see https://www.php.net/manual/en/language.fibers.php
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
- *
- * @package KaririCode\EventDispatcher\Async
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class AsyncDispatcher
 {

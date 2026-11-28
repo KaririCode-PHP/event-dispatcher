@@ -8,33 +8,36 @@ use KaririCode\EventDispatcher\Contract\NamedListener;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 
 /**
- * Derives a stable, human-readable identity for any PHP callable.
+ * Derives a stable, readable identity for any PHP callable, the key of all
+ * per-listener middleware state.
  *
- * Middleware keys per-listener state by this name, so distinct listeners
- * must never share one. Resolution order:
- *
- *   NamedListener             → its declared $listenerName
- *   [$object, 'method']       → Class::method
- *   'Class::method' / 'fn'    → the string itself
- *   invokable object          → Class::__invoke
- *   first-class callable      → Class::method or function name
- *   anonymous closure         → {closure:Scope::method():line}, or
- *                               {closure:/path/file.php:line} at file scope
+ *   NamedListener          → its declared $listenerName
+ *   [$object, 'method']    → Class::method
+ *   'Class::method', 'fn'  → the string itself
+ *   invokable object       → Class::__invoke
+ *   first-class callable   → Class::method or the function name
+ *   anonymous closure      → {closure:Scope::method():line}, or
+ *                            {closure:/path/file.php:line} at file scope
  *
  * Anonymous closures are named after their definition site (PHP 8.4
- * closure naming), so two closures share a name only when they are
- * defined on the same line. Before 4.1.0 every closure resolved to "Closure",
- * which made all closure listeners share one circuit, one rate-limit
- * bucket and one metric series.
+ * closure names), so two closures share a name only when defined on the
+ * same line. Before 4.1.0 every closure was "Closure" and all of them
+ * shared one circuit, one rate-limit bucket and one metric series.
  *
- * ARFA 1.3 P5 (Continuous Observability). Spec V4.0: stateless service.
+ * Preconditions: none.
+ *
+ * Thread-safety: stateless.
+ *
+ * Side effects: none; closures are inspected through reflection.
+ *
+ * Example:
+ *
+ *     $name = (new ListenerNameResolver())->resolve([new AuditLog(), 'record']);
+ *
+ * References: ADR-008; Spec V4.3.3 §14. ARFA 1.3 P5: stable identities keep
+ * metrics and traces attributable.
  *
  * @see https://www.php.net/manual/en/reflectionfunction.construct.php
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class ListenerNameResolver
 {

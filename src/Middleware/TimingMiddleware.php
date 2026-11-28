@@ -9,29 +9,36 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
 
 /**
- * Records the wall-clock duration of every listener invocation.
+ * Listener middleware that records the wall-clock duration of every
+ * invocation, failed ones included, in a bounded ring buffer.
  *
- * Keeps the most recent `$capacity` measurements in a ring buffer, so
- * memory stays bounded in long-running workers (before 4.1.0 the list
- * grew without limit). Failed invocations are measured too. For
- * exported metrics use ObservabilityBridge; this middleware is meant
- * for tests, profiling and debugging.
+ * Keeps the latest `capacity` measurements, so memory stays bounded in
+ * long-running workers. Meant for tests, profiling and debugging; exported
+ * metrics belong to ObservabilityBridge.
  *
- * ARFA 1.3 P5 (Continuous Observability). Spec V4.0: property hooks
- * instead of getters, Fail Fast on invalid capacity.
+ * Preconditions: capacity ≥ 1 (MiddlewareException ED_8130).
+ *
+ * Thread-safety: the buffer is mutable; one instance per worker.
+ *
+ * Side effects: stores one ListenerTiming per invocation, evicting the
+ * oldest when full.
+ *
+ * Example:
+ *
+ *     $timing = new TimingMiddleware(capacity: 100);
+ *     $dispatcher->addMiddleware($timing);
+ *     $slowest = max(array_map(static fn(ListenerTiming $t): float => $t->durationMs, $timing->measurements));
+ *
+ * References: ADR-002; Spec V4.3.3 §11 (virtual properties instead of
+ * getters), §12. ARFA 1.3 P5: listener durations are observable.
  *
  * @see https://www.php.net/manual/en/function.hrtime.php
- *
- * @package KaririCode\EventDispatcher\Middleware
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class TimingMiddleware implements ListenerMiddleware
 {
     /** @var list<ListenerTiming> chronological, oldest first */
     public array $measurements {
-        get => [...array_slice($this->ring, $this->cursor), ...array_slice($this->ring, 0, $this->cursor)];
+        get => [...array_slice($this->ring, $this->cursor), ...array_slice(array: $this->ring, offset: 0, length: $this->cursor)];
     }
 
     public float $totalDurationMs {
@@ -50,7 +57,7 @@ final class TimingMiddleware implements ListenerMiddleware
         private readonly int $capacity = 1000,
     ) {
         if ($capacity < 1) {
-            throw MiddlewareException::invalidArgument(self::class, 'capacity', $capacity, '>= 1');
+            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'capacity', constraint: '>= 1');
         }
     }
 
@@ -61,7 +68,7 @@ final class TimingMiddleware implements ListenerMiddleware
         try {
             $next($event);
         } finally {
-            $this->record(new ListenerTiming($event::class, $listener, (float) (hrtime(true) - $start) / 1e6));
+            $this->record(new ListenerTiming(eventClass: $event::class, listenerName: $listener, durationMs: (float) (hrtime(true) - $start) / 1e6));
         }
     }
 

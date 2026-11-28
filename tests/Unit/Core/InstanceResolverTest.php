@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\InstanceResolver;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
@@ -35,7 +37,7 @@ final class InstanceResolverTest extends TestCase
     public function testUnknownClassFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::CLASS_NOT_FOUND);
+        $this->expectExceptionCode(EdCode::ListenerClassNotFound->value);
 
         (new InstanceResolver())->resolve('App\\Does\\Not\\Exist');
     }
@@ -46,8 +48,8 @@ final class InstanceResolverTest extends TestCase
         $container->method('has')->willReturn(true);
         $container->method('get')->willThrowException(new \RuntimeException('boom'));
 
-        $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::RESOLUTION_FAILED);
+        $this->expectException(ListenerResolutionException::class);
+        $this->expectExceptionCode(EdCode::ListenerResolutionFailed->value);
 
         (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
     }
@@ -59,7 +61,7 @@ final class InstanceResolverTest extends TestCase
         $container->method('get')->willReturn('not an object');
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_CALLABLE);
+        $this->expectExceptionCode(EdCode::ListenerNotCallable->value);
 
         (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
     }

@@ -6,26 +6,34 @@ namespace KaririCode\EventDispatcher\Core;
 
 use KaririCode\EventDispatcher\Contract\NamedListener;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
-use KaririCode\EventDispatcher\Exception\ProviderException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use Psr\Container\ContainerInterface;
 
 /**
- * Listener that resolves its service from a PSR-11 container on first use.
+ * Listener that fetches its service from a PSR-11 container on the first
+ * event that reaches it, so unused listeners are never built.
  *
- * Registering LazyListener instead of an instance defers construction of
- * the listener service until an event actually reaches it. Its identity
- * is "serviceId::method", so per-listener middleware sees the real
- * service rather than an anonymous wrapper closure.
+ * Its identity is "serviceId::method", so per-listener middleware sees the
+ * real service rather than a wrapper.
  *
- * ARFA 1.3 P4. Spec V4.0 Type Taxonomy: Value Object (immutable,
- * invokable).
+ * Preconditions: the container provides the service id; the method is a
+ * public method of the service.
+ *
+ * Thread-safety: holds no state of its own; the container decides whether
+ * the service is shared.
+ *
+ * Side effects: asks the container for the service on every invocation. A
+ * failing container throws ListenerResolutionException (ED_8121), a method
+ * that cannot be called InvalidListenerException (ED_8114).
+ *
+ * Example:
+ *
+ *     $provider->listen(UserCreated::class, new LazyListener($container, 'mailer.welcome', 'send'));
+ *
+ * References: ADR-005, ADR-008; Spec V4.3.3 §5.2, §31; PSR-11. ARFA 1.3
+ * P4: the container is reached through PSR-11 only.
  *
  * @see https://www.php-fig.org/psr/psr-11/
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class LazyListener implements NamedListener
 {
@@ -45,7 +53,7 @@ final readonly class LazyListener implements NamedListener
             /** @var mixed $service PSR-11 get() returns mixed; checked below. */
             $service = $this->container->get($this->serviceId);
         } catch (\Throwable $e) {
-            throw ProviderException::resolutionFailed($this->serviceId, $e);
+            throw ListenerResolutionException::resolutionFailed($this->serviceId, $e);
         }
 
         $listener = [$service, $this->method];

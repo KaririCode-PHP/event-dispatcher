@@ -5,22 +5,26 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Core;
 
 /**
- * Resolves every type an event is an instance of.
+ * Lists every type an event is an instance of, so providers match parent
+ * classes and interfaces as PSR-14 requires.
  *
- * PSR-14 requires listener providers to treat parent types identically
- * to the event's own type. All providers in this package match
- * registrations against the list returned here: the concrete class,
- * its parent classes (nearest first) and every implemented interface.
+ * The list is the concrete class, then its parent classes (nearest first),
+ * then every implemented interface.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism): matching depends only on the PHP
- * type system. Spec V4.0 Type Taxonomy: stateless service.
+ * Preconditions: none.
+ *
+ * Thread-safety: stateless.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $types = (new EventTypeResolver())->resolve(new UserCreated($id));
+ *
+ * References: ADR-001; Spec V4.3.3 §14. ARFA 1.3 P4: matching depends only
+ * on the PHP type system.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class EventTypeResolver
 {

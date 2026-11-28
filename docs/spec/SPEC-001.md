@@ -86,7 +86,7 @@ provider that runs the parent-type rule against every provider.
 | `Provider/` | AggregateProvider, CachedProvider, ContainerProvider, WildcardProvider |
 | `ValueObject/` | DispatchResult, EventMetadata, ListenerResult, ListenerTiming |
 
-## 4. Type Taxonomy (Spec V4.0)
+## 4. Type Taxonomy (Spec V4.3.3 §5)
 
 | Kind | Classes |
 |---|---|
@@ -286,7 +286,7 @@ Ecosystem allocation: AsyncPrimitives 1000–1499, EventLoop 2000–2499, Async
 | Static analysis | `composer analyse` (`phpstan.neon`: level max + strict rules, `src/`) | 0 errors |
 | Code style | `composer cs-check` (PSR-12, alphabetical imports, no unused imports, strict types) | 0 of 83 files to fix |
 | Section markers | 72 characters | 29 of 29 |
-| Per-file references | ARFA 1.3, Spec V4.0, `@see` URL | 40 of 40 files |
+| Per-file references | ARFA 1.3, Spec V4.3.3, `@see` URL | 40 of 40 files |
 | Antipatterns | `toArray`, `fromArray`, `jsonSerialize`, tautological docs, `inheritDoc`, getters, generic exceptions | 0 |
 
 Surviving mutants, reviewed and accepted as equivalent or precision-only:

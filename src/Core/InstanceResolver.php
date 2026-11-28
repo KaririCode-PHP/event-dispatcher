@@ -5,26 +5,32 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Core;
 
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
-use KaririCode\EventDispatcher\Exception\ProviderException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use Psr\Container\ContainerInterface;
 
 /**
- * Obtains listener instances for the discovery and configuration bridges.
+ * Obtains listener instances for the discovery and configuration bridges:
+ * from the PSR-11 container when it knows the class, otherwise by
+ * constructing the class without arguments.
  *
- * Prefers the PSR-11 container when it knows the class; otherwise
- * instantiates the class with a no-argument constructor. Unknown class
- * names fail fast with InvalidListenerException (code 8115) instead of
- * being skipped.
+ * Preconditions: a class the container does not know has a constructor
+ * without required arguments.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0: stateless service,
- * single implementation shared by both bridges (DRY).
+ * Thread-safety: stateless; the container keeps its own state.
+ *
+ * Side effects: may build services through the container. An unknown class
+ * throws InvalidListenerException (ED_8115), a failing container
+ * ListenerResolutionException (ED_8121), and a container answer that is
+ * not an object InvalidListenerException (ED_8110).
+ *
+ * Example:
+ *
+ *     $listener = (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
+ *
+ * References: ADR-005; Spec V4.3.3 §8.4, §31; PSR-11. ARFA 1.3 P4: the
+ * container is reached through PSR-11 only.
  *
  * @see https://www.php-fig.org/psr/psr-11/
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class InstanceResolver
 {
@@ -39,7 +45,7 @@ final readonly class InstanceResolver
                 /** @var mixed $service PSR-11 get() returns mixed; checked below. */
                 $service = $this->container->get($className);
             } catch (\Throwable $e) {
-                throw ProviderException::resolutionFailed($className, $e);
+                throw ListenerResolutionException::resolutionFailed($className, $e);
             }
 
             if (!is_object($service)) {

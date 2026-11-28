@@ -7,27 +7,28 @@ namespace KaririCode\EventDispatcher\Core;
 use KaririCode\EventDispatcher\Contract\ListenerProvider as ListenerProviderContract;
 
 /**
- * Priority-sorted, type-aware listener registry.
+ * Registry of listeners by event type, returned by descending priority and
+ * matched against the event's parents and interfaces, as PSR-14 requires.
  *
- * Listeners are registered per type name and yielded in descending
- * priority order; equal priorities keep FIFO registration order. A
- * listener registered for a parent class or an interface receives every
- * event of a matching subtype, as PSR-14 requires.
+ * Equal priorities keep their registration order.
  *
- * Registration is not synchronised: register during bootstrap, then
- * dispatch. Long-running workers that register at runtime should wrap
- * a warmed-up instance in CachedProvider and call invalidate() after
- * each change.
+ * Preconditions: listeners are callables registered by type name.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism). Spec V4.0 Type Taxonomy: Entity
- * (mutable registry behind explicit methods).
+ * Thread-safety: registration is not synchronised: register at bootstrap,
+ * then dispatch. Workers that register at runtime wrap a warmed-up instance
+ * in CachedProvider and call invalidate() after each change.
+ *
+ * Side effects: listen() stores the listener.
+ *
+ * Example:
+ *
+ *     $provider = new ListenerProvider();
+ *     $provider->listen(UserCreated::class, $sendWelcomeEmail, ListenerPriority::High->weight());
+ *
+ * References: ADR-001; SPEC-001; Spec V4.3.3 §5.3, §12. ARFA 1.3 P4: event
+ * types are matched through the PHP type system only.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class ListenerProvider implements ListenerProviderContract
 {

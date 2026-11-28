@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
@@ -37,8 +39,8 @@ final class LazyListenerTest extends TestCase
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')->willThrowException(new \RuntimeException('not found'));
 
-        $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::RESOLUTION_FAILED);
+        $this->expectException(ListenerResolutionException::class);
+        $this->expectExceptionCode(EdCode::ListenerResolutionFailed->value);
 
         (new LazyListener($container, 'svc'))(new GenericEvent());
     }
@@ -49,7 +51,7 @@ final class LazyListenerTest extends TestCase
         $container->method('get')->willReturn(new \stdClass());
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_METHOD);
+        $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
 
         (new LazyListener($container, 'svc', 'handle'))(new GenericEvent());
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
@@ -73,7 +74,7 @@ final class RateLimiterBridgeTest extends TestCase
             $bridge->process(new GenericEvent(), 'L', static function (): void {});
             self::fail('Expected IntegrationException');
         } catch (IntegrationException $e) {
-            self::assertSame(IntegrationException::RATE_LIMIT_EXCEEDED, $e->getCode());
+            self::assertSame(EdCode::RateLimitExceeded->value, $e->getCode());
             self::assertStringContainsString('retry after 37s', $e->getMessage());
         }
     }

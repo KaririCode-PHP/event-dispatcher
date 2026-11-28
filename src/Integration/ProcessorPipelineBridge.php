@@ -6,7 +6,7 @@ namespace KaririCode\EventDispatcher\Integration;
 
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
-use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 
 /**
  * Listener middleware that runs a processor over the event, once before
@@ -17,7 +17,7 @@ use KaririCode\EventDispatcher\Exception\IntegrationException;
  * kariricode/processor-pipeline pipeline. PSR-14 gives every listener the
  * dispatched instance, so the processor may change the event but must not
  * replace it: returning another object throws
- * IntegrationException::eventSubstituted() (ED_8152). Other results are
+ * UnexpectedResultException::eventSubstituted() (ED_8152). Other results are
  * ignored; to turn an event into a new one, process it before dispatch().
  *
  * Thread-safety: not safe to share across concurrent dispatches of the
@@ -70,7 +70,7 @@ final class ProcessorPipelineBridge implements ListenerMiddleware
     private function assertSameEvent(object $event, mixed $result): void
     {
         if (is_object($result) && $result !== $event) {
-            throw IntegrationException::eventSubstituted($event::class, $result::class);
+            throw UnexpectedResultException::eventSubstituted($event::class, $result::class);
         }
     }
 }

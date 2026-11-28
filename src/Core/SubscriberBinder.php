@@ -9,20 +9,29 @@ use KaririCode\EventDispatcher\Contract\ListenerProvider;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 
 /**
- * Registers the bindings declared by an EventSubscriber.
+ * Registers the bindings an EventSubscriber declares, for
+ * EventDispatcher::subscribe() and both discovery bridges alike.
  *
- * Single implementation of the subscriber shape parsing used by both
- * EventDispatcher::subscribe() and ConfiguratorBridge (before 4.1.0 the
- * parsing was duplicated and silently skipped malformed entries).
+ * Before 4.1.0 the parsing was duplicated and skipped malformed entries
+ * silently.
  *
- * ARFA 1.3 P4. Spec V4.0: stateless service, Fail Fast on bad input.
+ * Preconditions: the provider supports registration
+ * (Contract\ListenerProvider).
+ *
+ * Thread-safety: stateless.
+ *
+ * Side effects: registers listeners on the provider. A malformed binding
+ * throws InvalidListenerException (ED_8117), a method that is not public
+ * ED_8114.
+ *
+ * Example:
+ *
+ *     $count = (new SubscriberBinder())->bind(new OrderSubscriber(), $provider);
+ *
+ * References: SPEC-001; Spec V4.3.3 §8.4, §28 (Fail Fast). ARFA 1.3 P4:
+ * bindings independent of transport.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
  */
 final readonly class SubscriberBinder
 {
@@ -36,14 +45,14 @@ final readonly class SubscriberBinder
         $registered = 0;
 
         foreach ($subscriber->getSubscribedEvents() as $eventName => $spec) {
-            foreach ($this->normalize($subscriber, $eventName, $spec) as [$method, $priority]) {
+            foreach ($this->normalize(subscriber: $subscriber, eventName: $eventName, spec: $spec) as [$method, $priority]) {
                 $listener = [$subscriber, $method];
 
                 if (!is_callable($listener)) {
                     throw InvalidListenerException::invalidMethod($subscriber::class, $method);
                 }
 
-                $provider->listen($eventName, $listener, $priority);
+                $provider->listen(eventName: $eventName, listener: $listener, priority: $priority);
                 ++$registered;
             }
         }
@@ -65,7 +74,7 @@ final readonly class SubscriberBinder
         }
 
         if (is_string($spec[0] ?? null)) {
-            return [$this->binding($subscriber, $eventName, $spec)];
+            return [$this->binding(subscriber: $subscriber, eventName: $eventName, entry: $spec)];
         }
 
         $bindings = [];
@@ -73,7 +82,7 @@ final readonly class SubscriberBinder
             if (!is_array($entry)) {
                 throw InvalidListenerException::invalidSubscription($subscriber::class, $eventName);
             }
-            $bindings[] = $this->binding($subscriber, $eventName, $entry);
+            $bindings[] = $this->binding(subscriber: $subscriber, eventName: $eventName, entry: $entry);
         }
 
         return $bindings;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Provider;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
@@ -131,7 +132,7 @@ final class CachedProviderTest extends TestCase
         });
 
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_CALLABLE);
+        $this->expectExceptionCode(EdCode::ListenerNotCallable->value);
 
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }

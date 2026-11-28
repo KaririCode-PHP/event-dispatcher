@@ -4,34 +4,54 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Exception;
 
-/**
- * Thrown when a listener middleware is constructed with invalid options.
- *
- * Validation happens in the constructor so a misconfigured middleware
- * never silently skips or mangles listener execution.
- *
- * ARFA 1.3 P5: stable codes. Spec V4.0: semantic factories (Fail Fast).
- *
- * @see https://www.php-fig.org/psr/psr-14/#dispatcher
- *
- * @package KaririCode\EventDispatcher\Exception
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
- */
-final class MiddlewareException extends EventDispatcherException
-{
-    public const int INVALID_ARGUMENT = 8130;
+use KaririCode\Exception\ConfigurationException;
 
-    public static function invalidArgument(
-        string $middleware,
-        string $argument,
-        int|float $value,
-        string $constraint,
-    ): self {
+/**
+ * A listener middleware constructed with settings it cannot work with: an
+ * option outside its range, or a collaborator that does not provide what
+ * the bridge needs.
+ *
+ * Preconditions: thrown by the middleware's constructor, or by a bridge the
+ * first time its resolver hands it the wrong collaborator.
+ *
+ * Thread-safety: an exception belongs to the call that threw it.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     try {
+ *         new RetryMiddleware(maxAttempts: 0);
+ *     } catch (MiddlewareException $e) {
+ *         $outOfRange = $e->errorCode === EdCode::InvalidMiddlewareArgument;
+ *     }
+ *
+ * References: ADR-002, ADR-010, ADR-011; Spec V4.3.3 §8.4, errata E-047;
+ * family Configuration of kariricode/contract. ARFA 1.3 P5: coded
+ * failures.
+ *
+ * @see https://www.php-fig.org/psr/psr-14/
+ */
+final class MiddlewareException extends ConfigurationException implements EventDispatcherException
+{
+    private function __construct(EdCode $code, string $message)
+    {
+        parent::__construct(errorCode: $code, message: $message);
+    }
+
+    public static function invalidArgument(string $middleware, string $argument, string $constraint): self
+    {
         return new self(
-            "Invalid [{$argument}] for [{$middleware}]: got {$value}, expected {$constraint}",
-            self::INVALID_ARGUMENT,
+            EdCode::InvalidMiddlewareArgument,
+            "Invalid '{$argument}' for '{$middleware}': expected {$constraint}",
+        );
+    }
+
+    public static function incompatibleCollaborator(string $bridge, string $role, string $expected): self
+    {
+        return new self(
+            EdCode::IncompatibleCollaborator,
+            "'{$bridge}' requires a {$role} providing {$expected}",
         );
     }
 }

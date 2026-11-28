@@ -8,33 +8,36 @@ use KaririCode\EventDispatcher\Contract\ListenerMiddleware;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 
 /**
- * Retries a failing listener with exponential backoff and jitter.
+ * Listener middleware that calls a failing listener again, with
+ * exponential backoff and jitter, until it succeeds or the attempts run
+ * out.
  *
- * `$maxAttempts` counts every invocation (1 = no retry). The delay
- * before retry n is baseDelayMs × multiplier^(n-1), scaled by a jitter
- * factor 0.5 + random() in [0.5, 1.5). Once attempts are exhausted — or
- * the predicate rejects the throwable — the original throwable
- * propagates (PSR-14).
+ * `maxAttempts` counts every invocation (1 means no retry). The delay before
+ * retry n is baseDelayMs × multiplier^(n-1), scaled by a jitter factor of
+ * 0.5 + random(), in [0.5, 1.5). The collaborators are optional: `sleep`
+ * (microseconds) defaults to usleep(), which blocks the worker, so pass a
+ * fiber- or coroutine-aware sleep under an event loop; `random` returns a
+ * float in [0, 1) and defaults to mt_rand(); `retryable` decides which
+ * throwables are retried and defaults to all.
  *
- * Collaborators are injectable:
- *   - `$sleep(int $microseconds)` defaults to usleep(), which blocks the
- *     worker; pass a coroutine- or fiber-aware sleep under Swoole or an
- *     event loop;
- *   - `$random()` must return a float in [0, 1); it defaults to mt_rand().
+ * Preconditions: maxAttempts ≥ 1, baseDelayMs ≥ 0, multiplier ≥ 1.0
+ * (MiddlewareException ED_8130); the listener is idempotent, since it runs
+ * again with the same event.
  *
- * The listener runs again with the same event, so it must be idempotent.
- * Options are validated on construction: before 4.1.0 a maxAttempts of 0
- * silently skipped the listener.
+ * Thread-safety: immutable; one instance serves every dispatch.
  *
- * ARFA 1.3 P3 (Adaptive Context Awareness). Spec V4.0: Fail Fast,
- * dependency inversion for time and randomness.
+ * Side effects: sleeps between attempts. Once the attempts are spent, or
+ * the predicate rejects the throwable, the original throwable propagates
+ * (PSR-14).
+ *
+ * Example:
+ *
+ *     $dispatcher->addMiddleware(new RetryMiddleware(maxAttempts: 3, baseDelayMs: 50));
+ *
+ * References: ADR-002; Spec V4.3.3 §8, §28 (Fail Fast). ARFA 1.3 P1: the
+ * same event instance is retried.
  *
  * @see https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
- *
- * @package KaririCode\EventDispatcher\Middleware
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final readonly class RetryMiddleware implements ListenerMiddleware
 {
@@ -52,13 +55,13 @@ final readonly class RetryMiddleware implements ListenerMiddleware
         private ?\Closure $random = null,
     ) {
         if ($maxAttempts < 1) {
-            throw MiddlewareException::invalidArgument(self::class, 'maxAttempts', $maxAttempts, '>= 1');
+            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'maxAttempts', constraint: '>= 1');
         }
         if ($baseDelayMs < 0) {
-            throw MiddlewareException::invalidArgument(self::class, 'baseDelayMs', $baseDelayMs, '>= 0');
+            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'baseDelayMs', constraint: '>= 0');
         }
         if ($multiplier < 1.0) {
-            throw MiddlewareException::invalidArgument(self::class, 'multiplier', $multiplier, '>= 1.0');
+            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'multiplier', constraint: '>= 1.0');
         }
     }
 

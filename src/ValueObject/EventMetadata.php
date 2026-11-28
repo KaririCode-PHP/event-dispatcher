@@ -5,24 +5,26 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\ValueObject;
 
 /**
- * Immutable metadata attached to every dispatched event.
+ * Envelope of a dispatched event: a random 128-bit id, the event class, the
+ * UTC time of creation, and optional correlation and causation ids.
  *
- * Carries a random 128-bit event id, the event class, the UTC time of
- * creation and optional correlation/causation ids for tracing and
- * auditing. The ids are plain strings; mapping them to a tracing
- * system (e.g. W3C Trace Context) is the caller's concern.
+ * The ids are plain strings; mapping them to a tracing system, such as W3C
+ * Trace Context, is the caller's concern.
  *
- * ARFA 1.3 P1: all fields are immutable after construction.
- * ARFA 1.3 P5: correlation data for observability.
+ * Preconditions: none.
  *
- * Spec V4.0 Type Taxonomy: Value Object.
+ * Thread-safety: immutable.
  *
- * @see https://www.php-fig.org/psr/psr-14/#events
+ * Side effects: create() reads the clock and the CSPRNG.
  *
- * @package KaririCode\EventDispatcher\ValueObject
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
+ * Example:
+ *
+ *     $metadata = EventMetadata::create($event, correlationId: $requestId);
+ *
+ * References: ADR-007; Spec V4.3.3 §5.2. ARFA 1.3 P1 and P5: immutable
+ * correlation data.
+ *
+ * @see https://www.w3.org/TR/trace-context/
  */
 final readonly class EventMetadata
 {

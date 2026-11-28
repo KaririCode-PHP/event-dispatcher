@@ -4,59 +4,56 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Exception;
 
+use KaririCode\Exception\ConfigurationException;
+
 /**
- * Thrown when a listener provider cannot resolve or register listeners.
+ * A provider used or configured against its rules: a wildcard pattern of
+ * the wrong form, registration on a provider that cannot register, a
+ * listener configuration entry of the wrong shape.
  *
- * Code 8120 (duplicate listener) was declared in 4.0.x but never thrown;
- * it is retired and must not be reused.
+ * Preconditions: thrown when the pattern, provider or configuration is
+ * given, never while dispatching.
  *
- * ARFA 1.3 P5: stable codes. Spec V4.0: semantic factories.
+ * Thread-safety: an exception belongs to the call that threw it.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     try {
+ *         $bridge->registerFromConfig($config);
+ *     } catch (ProviderException $e) {
+ *         $badEntry = $e->errorCode === EdCode::InvalidConfiguration;
+ *     }
+ *
+ * References: ADR-003, ADR-010; Spec V4.3.3 §8.4, errata E-047; family
+ * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
- *
- * @package KaririCode\EventDispatcher\Exception
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
-final class ProviderException extends EventDispatcherException
+final class ProviderException extends ConfigurationException implements EventDispatcherException
 {
-    public const int RESOLUTION_FAILED = 8121;
-    public const int INVALID_PATTERN = 8122;
-    public const int REGISTRATION_NOT_SUPPORTED = 8123;
-    public const int INVALID_CONFIGURATION = 8124;
-
-    public static function resolutionFailed(string $serviceId, \Throwable $previous): self
+    private function __construct(EdCode $code, string $message)
     {
-        return new self(
-            "Failed to resolve listener service [{$serviceId}] from container: {$previous->getMessage()}",
-            self::RESOLUTION_FAILED,
-            $previous,
-        );
+        parent::__construct(errorCode: $code, message: $message);
     }
 
-    public static function invalidPattern(string $pattern): self
+    public static function invalidPattern(): self
     {
-        return new self(
-            "Invalid wildcard pattern [{$pattern}]: expected a type-name prefix followed by a single trailing '*'",
-            self::INVALID_PATTERN,
-        );
+        return new self(EdCode::InvalidPattern, "Invalid wildcard pattern: expected a type-name prefix followed by a single trailing '*'");
     }
 
     public static function registrationNotSupported(string $providerClass): self
     {
         return new self(
-            "Provider [{$providerClass}] does not support listener registration;"
+            EdCode::RegistrationNotSupported,
+            "Provider '{$providerClass}' does not support listener registration;"
             . ' register listeners on the provider directly or use a Contract\ListenerProvider',
-            self::REGISTRATION_NOT_SUPPORTED,
         );
     }
 
     public static function invalidConfiguration(string $path, string $expectation): self
     {
-        return new self(
-            "Invalid listener configuration at [{$path}]: {$expectation}",
-            self::INVALID_CONFIGURATION,
-        );
+        return new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected {$expectation}");
     }
 }

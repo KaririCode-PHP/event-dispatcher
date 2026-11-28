@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
@@ -144,7 +145,7 @@ final class ConfiguratorBridgeTest extends TestCase
             (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig($config);
             self::fail('Expected ProviderException');
         } catch (ProviderException $e) {
-            self::assertSame(ProviderException::INVALID_CONFIGURATION, $e->getCode());
+            self::assertSame(EdCode::InvalidConfiguration->value, $e->getCode());
             self::assertStringContainsString($pathFragment, $e->getMessage());
         }
     }
@@ -152,7 +153,7 @@ final class ConfiguratorBridgeTest extends TestCase
     public function testNonSubscriberClassFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::NOT_A_SUBSCRIBER);
+        $this->expectExceptionCode(EdCode::NotASubscriber->value);
 
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig(['subscribers' => [\stdClass::class]]);
     }
@@ -160,7 +161,7 @@ final class ConfiguratorBridgeTest extends TestCase
     public function testUnknownListenerClassFailsFastWithoutContainer(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::CLASS_NOT_FOUND);
+        $this->expectExceptionCode(EdCode::ListenerClassNotFound->value);
 
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig([
             'listeners' => [GenericEvent::class => [['service' => 'App\\Missing\\Listener']]],
@@ -209,7 +210,7 @@ final class ConfiguratorBridgeTest extends TestCase
     public function testSubscribersMustBeAList(): void
     {
         $this->expectException(ProviderException::class);
-        $this->expectExceptionCode(ProviderException::INVALID_CONFIGURATION);
+        $this->expectExceptionCode(EdCode::InvalidConfiguration->value);
 
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig(['subscribers' => 'App\\Subscriber']);
     }
@@ -238,7 +239,7 @@ final class ConfiguratorBridgeTest extends TestCase
     public function testUnknownMethodWithoutContainerFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
-        $this->expectExceptionCode(InvalidListenerException::INVALID_METHOD);
+        $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
 
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig([
             'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class, 'method' => 'missing']]],

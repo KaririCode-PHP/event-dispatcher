@@ -4,71 +4,50 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Exception;
 
+use KaririCode\Exception\RuntimeException;
+
 /**
- * Thrown by the ecosystem bridges (circuit breaker, rate limiter,
- * observability, processor pipeline).
+ * A listener not run because a bridge refused the call at that moment: its
+ * circuit is open or its rate limit is spent.
  *
- * Bridges are duck-typed so the sibling packages stay optional. Each
- * bridge validates its collaborator on construction and every value it
- * receives back, and reports mismatches here instead of failing later
- * with "Call to undefined method".
+ * Preconditions: thrown only by the resilience bridges configured not to
+ * skip silently (`silentOnOpen: false`, `silentOnLimit: false`); the
+ * listener did not run.
  *
- * ARFA 1.3 P4 (Protocol Agnosticism) and P5. Spec V4.0: semantic
- * factories, no generic RuntimeException.
+ * Thread-safety: an exception belongs to the call that threw it.
  *
- * @see https://www.php-fig.org/psr/psr-14/#error-handling
+ * Side effects: none.
  *
- * @package KaririCode\EventDispatcher\Exception
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.1.0
+ * Example:
+ *
+ *     try {
+ *         $dispatcher->dispatch(new OrderPlaced($id));
+ *     } catch (IntegrationException $e) {
+ *         $later = $e->errorCode === EdCode::RateLimitExceeded;
+ *     }
+ *
+ * References: ADR-005, ADR-010, ADR-011; Spec V4.3.3 §8.4; family Runtime
+ * of kariricode/contract. ARFA 1.3 P5: coded failures.
+ *
+ * @see https://martinfowler.com/bliki/CircuitBreaker.html
  */
-final class IntegrationException extends EventDispatcherException
+final class IntegrationException extends RuntimeException implements EventDispatcherException
 {
-    public const int CIRCUIT_OPEN = 8150;
-    public const int RATE_LIMIT_EXCEEDED = 8151;
-    public const int EVENT_SUBSTITUTED = 8152;
-    public const int INCOMPATIBLE_COLLABORATOR = 8153;
-    public const int UNEXPECTED_RESULT = 8154;
+    private function __construct(EdCode $code, string $message)
+    {
+        parent::__construct(errorCode: $code, message: $message);
+    }
 
     public static function circuitOpen(string $listener): self
     {
-        return new self(
-            "Circuit breaker for listener [{$listener}] is open",
-            self::CIRCUIT_OPEN,
-        );
+        return new self(EdCode::CircuitOpen, "The circuit of listener '{$listener}' is open");
     }
 
     public static function rateLimitExceeded(string $listener, int $retryAfter): self
     {
         return new self(
-            "Rate limit exceeded for listener [{$listener}] — retry after {$retryAfter}s",
-            self::RATE_LIMIT_EXCEEDED,
-        );
-    }
-
-    public static function eventSubstituted(string $eventClass, string $returnedType): self
-    {
-        return new self(
-            "Pipeline returned [{$returnedType}] for event [{$eventClass}]; PSR-14 requires every"
-            . ' listener to receive the dispatched instance — mutate it in place instead',
-            self::EVENT_SUBSTITUTED,
-        );
-    }
-
-    public static function incompatibleCollaborator(string $bridge, string $role, string $expected): self
-    {
-        return new self(
-            "[{$bridge}] requires a {$role} exposing {$expected}",
-            self::INCOMPATIBLE_COLLABORATOR,
-        );
-    }
-
-    public static function unexpectedResult(string $bridge, string $expected): self
-    {
-        return new self(
-            "[{$bridge}] received an unexpected result: expected {$expected}",
-            self::UNEXPECTED_RESULT,
+            EdCode::RateLimitExceeded,
+            "The rate limit of listener '{$listener}' is spent; retry after {$retryAfter}s",
         );
     }
 }

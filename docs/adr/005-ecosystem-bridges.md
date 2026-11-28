@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — V4.0.0 · Revised V4.1.0
+Accepted — V4.0.0 · Revised V4.1.0 · Partly superseded by ADR-011
 
 ## Date
 
@@ -20,9 +20,10 @@ use them without depending on them.
   That version does not exist on Packagist (the latest is 2.8.6) and no class
   from it was imported, so the requirement only made the package
   uninstallable. It was removed in 4.1.0.
-- KaririCode Spec V4.0 envisages inter-component contracts in
-  kariricode/contract; until Contract V4.0 is published, duck typing is the
-  only dependency-free option.
+- The KaririCode Specification (V4.3.3 §31) puts inter-component contracts
+  in kariricode/contract; while the contract had none for these roles, duck
+  typing was the only dependency-free option. ADR-011 types the bridges whose
+  roles the contract now defines.
 
 ## Decision
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Middleware;
 
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Middleware\TimingMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
@@ -87,7 +88,7 @@ final class TimingMiddlewareTest extends TestCase
     public function testRejectsNonPositiveCapacity(): void
     {
         $this->expectException(MiddlewareException::class);
-        $this->expectExceptionCode(MiddlewareException::INVALID_ARGUMENT);
+        $this->expectExceptionCode(EdCode::InvalidMiddlewareArgument->value);
 
         new TimingMiddleware(capacity: 0);
     }

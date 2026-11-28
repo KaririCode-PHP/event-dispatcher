@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\EdCode;
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\CallbackProcessor;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
@@ -80,9 +81,9 @@ final class ProcessorPipelineBridgeTest extends TestCase
                     $listenerCalled = true;
                 },
             );
-            self::fail('Expected IntegrationException');
-        } catch (IntegrationException $e) {
-            self::assertSame(IntegrationException::EVENT_SUBSTITUTED, $e->getCode());
+            self::fail('Expected UnexpectedResultException');
+        } catch (UnexpectedResultException $e) {
+            self::assertSame(EdCode::EventSubstituted, $e->errorCode);
         }
 
         self::assertFalse($listenerCalled, 'listener must not receive a substituted event');

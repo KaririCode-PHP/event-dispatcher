@@ -17,30 +17,36 @@ use Psr\EventDispatcher\ListenerProviderInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * PSR-14 event dispatcher with middleware, subscribers and dispatch results.
+ * PSR-14 dispatcher: runs the listeners of an event in provider order,
+ * through the configured middleware, and adds subscribers and dispatch
+ * results on top.
  *
  * dispatch() is strictly PSR-14: listeners run synchronously in provider
  * order, propagation is checked before each listener, and a listener's
- * throwable stops dispatch and reaches the emitter unchanged. The other
- * public methods are additive and never change those semantics.
+ * throwable stops the dispatch and reaches the emitter unchanged. The other
+ * public methods add to it and never change those rules. Any PSR-14
+ * provider can be composed; listen() and subscribe() also need a
+ * Contract\ListenerProvider and otherwise throw
+ * ProviderException::registrationNotSupported() (ED_8123).
  *
- * Any PSR-14 ListenerProviderInterface can be composed (ListenerProvider,
- * CachedProvider, AggregateProvider, WildcardProvider, ContainerProvider,
- * third-party). listen() and subscribe() additionally need a provider
- * implementing Contract\ListenerProvider; with any other provider they
- * throw ProviderException::registrationNotSupported().
+ * Preconditions: middleware is added before dispatching; the first added is
+ * the outermost.
  *
- * Middleware wraps each listener invocation (outermost = first added).
+ * Thread-safety: the middleware list is mutable; configure it at bootstrap.
  *
- * ARFA 1.3 P2 (Reactive Flow Composition) and P5 (Continuous
- * Observability). Spec V4.0 Type Taxonomy: Entity (middleware list).
+ * Side effects: invokes listeners and middleware.
+ *
+ * Example:
+ *
+ *     $dispatcher = new EventDispatcher(new ListenerProvider());
+ *     $dispatcher->listen(UserCreated::class, $sendWelcomeEmail);
+ *     $dispatcher->dispatch(new UserCreated($id));
+ *
+ * References: ADR-001, ADR-002; SPEC-001; Spec V4.3.3 §8, §28. ARFA 1.3
+ * P1 and P5: the same instance reaches every listener; outcomes are
+ * observable through middleware and DispatchResult.
  *
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
- *
- * @package KaririCode\EventDispatcher\Core
- * @author  Walmir Silva <walmir.silva@kariricode.org>
- * @license MIT
- * @since   4.0.0
  */
 final class EventDispatcher implements EventDispatcherInterface
 {
@@ -162,7 +168,7 @@ final class EventDispatcher implements EventDispatcherInterface
      */
     public function listen(string $eventName, callable $listener, int $priority = 0): void
     {
-        $this->registrableProvider()->listen($eventName, $listener, $priority);
+        $this->registrableProvider()->listen(eventName: $eventName, listener: $listener, priority: $priority);
     }
 
     /**
@@ -233,7 +239,7 @@ final class EventDispatcher implements EventDispatcherInterface
 
         foreach (array_reverse($this->middleware) as $middleware) {
             $chain = static function (object $e) use ($middleware, $listenerName, $chain): void {
-                $middleware->process($e, $listenerName, $chain);
+                $middleware->process(event: $e, listener: $listenerName, next: $chain);
             };
         }
 
