@@ -1,20 +1,22 @@
 # QD-V433-COMPLIANCE: kariricode/event-dispatcher 4.1.0
 
-- **Status: PENDING** (automated gates)
+- **Status: PASS** (automated gates)
 - **Date:** 2026-11-28
 - **Component:** kariricode/event-dispatcher 4.1.0; kariricode/contract ^2.11 (2.12.1 locked); kariricode/exception ^2.0.2 (2.0.2 locked); psr/event-dispatcher ^1.0
 - **Standards:** KaririCode Spec V4.3.3 §29 (gates) and §32 (supply chain); ARFA 1.3 level 1 (Structural); OWASP ASVS 5.0 level 2; PSR-14
 - **Authors:** Walmir Silva <walmir.silva@kariricode.org>
 
-Every automated gate of §29.1 passes locally (§1). The status turns PASS
-when CI reports the same on PHP 8.4, and the suites on PHP 8.5 with the
-lowest dependencies, and FAIL if a gate fails. PASS covers the automated
-gates (G1, G4, G5, G6); G3 needs a second reviewer (§8). No score is
-assigned (E-006).
+Every automated gate of §29.1 passes, locally and in CI: run
+[46104322539](https://github.com/KaririCode-PHP/event-dispatcher/actions/runs/46104322539)
+passed the gates on PHP 8.4.28 and the suites on PHP 8.5.13 with the lowest
+dependencies, at `0d6d58b`. The status turns FAIL if a gate fails. PASS
+covers the automated gates (G1, G4, G5, G6); G3 needs a second reviewer
+(§8). No score is assigned (E-006).
 
 ## 1. Gates (Spec V4.3.3 §29.1)
 
-Measured locally on 2026-11-28 (§2).
+Measured locally on 2026-11-28 (§2). CI reported the same tests and the
+same mutants (688: 660 killed, 6 timed out, 22 escaped).
 
 | Gate | Command | Budget | Measured | Result |
 |---|---|---|---|---|
@@ -31,10 +33,14 @@ Coverage with PCOV, suites `unit` and `integration`: lines 100 % (593/593),
 methods 100 % (125/125), classes and enums 100 % (38/38). Most tests declare
 no `#[CoversClass]`, so PHPUnit and Infection count every line a test runs.
 
+The suites also pass against the lowest versions the constraints allow, in
+CI on PHP 8.5.13: kariricode/contract 2.11.0, kariricode/exception 2.0.2,
+psr/event-dispatcher 1.0.0, psr/container 2.0.0 and psr/log 3.0.0.
+
 `composer sbom` wrote a CycloneDX 1.5 document with 3 runtime components
 (kariricode/contract 2.12.1, kariricode/exception 2.0.2,
-psr/event-dispatcher 1.0.0) and 117 development components marked
-`excluded`.
+psr/event-dispatcher 1.0.0) and the development components marked
+`excluded` (115 in CI).
 
 ## 2. Environment and Metadata
 
@@ -144,7 +150,6 @@ statements whose removal leaves the same state.
 
 | # | Item | Closes when |
 |---|---|---|
-| 1 | CI run on GitHub Actions | the workflow passes on `main`; this record then names the run and turns PASS |
-| 2 | G3: independent review for P0 findings | a second reviewer signs off |
-| 3 | `ObservabilityBridge` duck-typed | kariricode/contract defines tracing and metrics ports (ADR-011) |
-| 4 | kariricode/processor-pipeline `Pipeline` needs an adapter | that package declares `Processor\Processor` on `Pipeline` (README §6.11) |
+| 1 | G3: independent review for P0 findings | a second reviewer signs off |
+| 2 | `ObservabilityBridge` duck-typed | kariricode/contract defines tracing and metrics ports (ADR-011) |
+| 3 | kariricode/processor-pipeline `Pipeline` needs an adapter | that package declares `Processor\Processor` on `Pipeline` (README §6.11) |
