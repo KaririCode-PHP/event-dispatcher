@@ -87,8 +87,8 @@ The innermost link is a `void` closure, so listener return values never leak
 - No per-event-type filtering; a middleware that should skip some events must
   check `$event` itself.
 - Middleware receives the listener's name, not the callable.
-- Circuit breaking now requires kariricode/circuit-breaker (or any object with
-  the same two methods, see ADR-005).
+- Circuit breaking now requires kariricode/circuit-breaker or another
+  implementation of the kariricode/contract `CircuitBreaker` (ADR-011).
 
 ## Alternatives Considered
 

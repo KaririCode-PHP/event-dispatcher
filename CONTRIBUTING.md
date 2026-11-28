@@ -39,31 +39,37 @@ in SPEC-001.
 
 ## Code Standards
 
-The package follows ARFA 1.3 and the KaririCode Code Quality Specification V4.0:
+The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
+`ArfaConformanceTest` checks the rules below that a tool can check:
 
 1. `declare(strict_types=1)` in every file; one class, interface or enum per
    file — test fixtures included (`tests/Fixtures/<Name>.php`).
 2. Concrete classes are `final`; value objects and stateless services are
-   `readonly`. Only the exception base and the abstract event bases are
-   extendable.
+   `readonly`. Only the abstract event bases are extendable;
+   `EventDispatcherException` is an interface.
 3. No `toArray()`/`fromArray()`/`jsonSerialize()`, no `get*()` getters (use
    `public readonly` properties or property hooks), no generic
    `\RuntimeException`/`\InvalidArgumentException`: throw the package's
-   exceptions through semantic factories with a numeric code.
+   exceptions through their named constructors, each with its `EdCode` case.
+   Calls with three or more arguments name them (§30).
 4. Fail fast: invalid configuration is rejected when it is registered or
    constructed, never skipped silently.
 5. PSR-14 rules are not negotiable in `EventDispatcher`: synchronous provider
    order, same event instance, propagation check before each listener,
    original throwable propagates. Classes that cannot honour them must not
    implement `EventDispatcherInterface`.
-6. Ecosystem integrations are duck-typed bridges in `Integration/`; never
+6. Ecosystem integrations are bridges in `Integration/`, typed on
+   kariricode/contract where it defines the role (ADR-011); never
    re-implement a sibling package's capability here.
 
 ### Documentation
 
-- Each source file's class docblock states its domain role and includes an
-  ARFA 1.3 principle, its Spec V4.0 classification, an `@see` URL, `@package`,
-  `@author`, `@license` and `@since`.
+- Each type docblock meets the comment criteria of Spec V4.3.3 §17: a
+  summary of its domain role (C1), then `Preconditions:`, `Thread-safety:`,
+  `Side effects:`, an `Example` and `References:` naming the ARFA 1.3
+  principles of level 1 (P1, P4, P5), the Spec V4.3.3 sections and an
+  external `@see` (C2–C5). No `@package`, `@author`, `@license` or `@since`
+  tags.
 - No tautological docs ("Gets the…", "Executes the…", "Represents a…") and no
   `{@inheritDoc}`.
 - Section markers are exactly 72 characters:
@@ -74,7 +80,9 @@ The package follows ARFA 1.3 and the KaririCode Code Quality Specification V4.0:
 - Every behaviour change comes with a test; every bug fix with a regression
   test that fails on the previous code.
 - Unit tests isolate one class; integration tests cover collaborations and
-  bridges; the conformance suite covers PSR-14.
+  bridges; the conformance suite covers PSR-14 (`Psr14ConformanceTest`), the
+  ARFA 1.3 and Spec V4.3.3 rules (`ArfaConformanceTest`) and the code block
+  (`CodeBlockRegistryTest`).
 
 ## Architecture Decisions
 

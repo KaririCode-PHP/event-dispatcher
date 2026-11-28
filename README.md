@@ -8,13 +8,17 @@ listeners, per-listener middleware, subscribers, attribute- and
 configuration-driven registration, after-commit (deferred) dispatch, a
 cooperative Fiber scheduler, and optional bridges to other KaririCode packages.
 
-The only runtime dependency is `psr/event-dispatcher`. It is not an event loop
-and not a message queue: for non-blocking I/O use `kariricode/async`, for
-out-of-process work use `kariricode/queue`.
+The runtime dependencies are interfaces and exception bases:
+`psr/event-dispatcher`, `kariricode/contract`, and `kariricode/exception`,
+which builds on the contract alone. It is not an event loop and not a message queue: for
+non-blocking I/O use `kariricode/async`, for out-of-process work use
+`kariricode/queue`.
 
-**ARFA 1.3:** Level 1 (structural) — P1 immutable events, P2 middleware and
-provider composition, P3 retry and ecosystem resilience bridges, P4 any object
-is an event, P5 stable listener identities and observability hooks.
+**ARFA 1.3:** Level 1 (structural) — P1 the dispatched instance reaches every
+listener unchanged, P4 any object is an event and providers match through the
+PHP type system, P5 stable listener identities, coded failures and
+observability hooks. **KaririCode Spec:** V4.3.3, measured by the gates in
+§9.
 
 ## 2. Requirements
 
@@ -22,6 +26,8 @@ is an event, P5 stable listener identities and observability hooks.
 |---|---|
 | PHP >= 8.4 | everything |
 | `psr/event-dispatcher` ^1.0 | everything |
+| `kariricode/contract` ^2.11 | the bridge roles (`CircuitBreaker`, `RateLimiter`, `Processor`) and the exception families |
+| `kariricode/exception` ^2.0.2 | the exception bases and `EdCode` |
 | `psr/container` ^2.0 (optional) | `ContainerProvider`, `LazyListener`, container support in the discovery/configuration bridges |
 | `psr/log` ^3.0 (optional) | `LoggingMiddleware` |
 | `kariricode/circuit-breaker`, `kariricode/rate-limiter`, `kariricode/observability`, `kariricode/processor-pipeline` (optional) | the matching bridge |
@@ -294,55 +300,61 @@ Malformed entries fail with the offending path in the message.
 
 ### 6.11 Ecosystem bridges
 
-Bridges are duck-typed: the sibling packages stay optional, and each bridge
-checks its collaborator when constructed. Examples follow the APIs of
-CircuitBreaker v4.0.3 and RateLimiter v4.0.3.
+The circuit breaker, rate limiter and processor bridges take the
+kariricode/contract interfaces of their role, so any implementation works,
+the sibling packages included (ADR-011). The contract has no tracer or
+metrics interface yet, so ObservabilityBridge checks its collaborators when
+constructed.
 
 ```php
-use KaririCode\CircuitBreaker\Core\CircuitRegistry;
-use KaririCode\CircuitBreaker\Policy\CountBasedPolicy;
-use KaririCode\CircuitBreaker\Storage\RedisStorage as CircuitStorage;
+use KaririCode\CircuitBreaker\Core\CircuitBreakerRegistry;
+use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 
-$registry = new CircuitRegistry(new CircuitStorage($redis), new CountBasedPolicy());
-
+/** @var CircuitBreakerRegistry $registry kariricode/circuit-breaker 4.0 */
 $dispatcher->addMiddleware(new CircuitBreakerBridge(
-    static fn (string $listener): object => $registry->circuit('listener:' . $listener),
+    static fn(string $listener): CircuitBreaker => $registry->get('listener:' . $listener),
 ));
 ```
 
 ```php
 use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
-use KaririCode\RateLimiter\Algorithm\SlidingWindowAlgorithm;
-use KaririCode\RateLimiter\Core\RateLimiter;
-use KaririCode\RateLimiter\Storage\RedisStorage as LimitStorage;
-use KaririCode\RateLimiter\ValueObject\RateLimitConfiguration;
 
-$limiter = new RateLimiter(
-    name: 'listeners',
-    algorithm: new SlidingWindowAlgorithm(),
-    storage: new LimitStorage($redis),
-    config: RateLimitConfiguration::perMinute(100),
-);
-
-$dispatcher->addMiddleware(new RateLimiterBridge($limiter));
+// $limiter: any KaririCode\Contract\Resilience\RateLimiter, such as a
+// kariricode/rate-limiter 4.0 RateLimiter
+$dispatcher->addMiddleware(new RateLimiterBridge($limiter, keyPrefix: 'listeners'));
 ```
 
 ```php
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
-use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 
 // tracer: startSpan(string, array) returning a span with end()
 // metrics: increment(string, array) and histogram(string, float, array)
 $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
-
-// pipeline: process(object); it may enrich the event in place, never replace it
-$dispatcher->addMiddleware(new ProcessorPipelineBridge($pipeline));
 ```
 
-Open circuits and exhausted limits skip the listener by default; pass
+The processor may enrich the event in place, never replace it (ED_8152).
+A kariricode/processor-pipeline `Pipeline` has `process()` but does not
+declare the port yet, so it goes through a small adapter:
+
+```php
+use KaririCode\Contract\Processor\Processor;
+use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
+use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
+
+$dispatcher->addMiddleware(new ProcessorPipelineBridge(new readonly class ($pipeline) implements Processor {
+    public function __construct(private Pipeline $pipeline) {}
+
+    public function process(mixed $input): mixed
+    {
+        return $this->pipeline->process($input);
+    }
+}));
+```
+
+Open circuits and spent limits skip the listener by default; pass
 `silentOnOpen: false` / `silentOnLimit: false` to get `IntegrationException`
-(8150 / 8151) instead.
+(ED_8150 / ED_8151) instead.
 
 ## 7. PSR-14 Conformance
 
@@ -357,54 +369,65 @@ Both rules are covered by `tests/Conformance/Psr14ConformanceTest.php`.
 
 ## 8. Error Codes
 
-| Code | Exception | Meaning |
-|---|---|---|
-| 8110 | `InvalidListenerException` | Listener is not callable |
-| 8114 | `InvalidListenerException` | `Class::method` is not a public callable method |
-| 8115 | `InvalidListenerException` | Listener class not found |
-| 8116 | `InvalidListenerException` | Class does not implement `EventSubscriber` |
-| 8117 | `InvalidListenerException` | Malformed subscriber binding |
-| 8121 | `ProviderException` | Container failed to resolve a listener service |
-| 8122 | `ProviderException` | Invalid wildcard pattern |
-| 8123 | `ProviderException` | Provider does not support registration |
-| 8124 | `ProviderException` | Invalid listener configuration |
-| 8130 | `MiddlewareException` | Invalid middleware option |
-| 8150 | `IntegrationException` | Circuit open (`silentOnOpen: false`) |
-| 8151 | `IntegrationException` | Rate limit exceeded (`silentOnLimit: false`) |
-| 8152 | `IntegrationException` | Pipeline replaced the event object |
-| 8153 | `IntegrationException` | Incompatible bridge collaborator |
-| 8154 | `IntegrationException` | Unexpected result from a bridge collaborator |
+Every exception carries an `EdCode` case in `$errorCode` (`getCode()` is its
+integer), a message that starts with `[ED_81xx]`, and extends the
+kariricode/exception base of exactly one kariricode/contract family; all
+implement `EventDispatcherException` (ADR-010). Block 8100–8199, prefix ED,
+from the ecosystem registry.
+
+| Code | Exception | Family | Meaning |
+|---|---|---|---|
+| 8110 | `InvalidListenerException` | Configuration | Listener is not callable |
+| 8114 | `InvalidListenerException` | Configuration | `Class::method` is not a public callable method |
+| 8115 | `InvalidListenerException` | Configuration | Listener class not found |
+| 8116 | `InvalidListenerException` | Configuration | Class does not implement `EventSubscriber` |
+| 8117 | `InvalidListenerException` | Configuration | Malformed subscriber binding |
+| 8121 | `ListenerResolutionException` | ContainerFailure | The container failed to build a listener service |
+| 8122 | `ProviderException` | Configuration | Invalid wildcard pattern |
+| 8123 | `ProviderException` | Configuration | Provider does not support registration |
+| 8124 | `ProviderException` | Configuration | Invalid listener configuration |
+| 8130 | `MiddlewareException` | Configuration | Invalid middleware option |
+| 8150 | `IntegrationException` | Runtime | Circuit open (`silentOnOpen: false`) |
+| 8151 | `IntegrationException` | Runtime | Rate limit spent (`silentOnLimit: false`) |
+| 8152 | `UnexpectedResultException` | Protocol | The pipeline replaced the event object |
+| 8153 | `MiddlewareException` | Configuration | Incompatible bridge collaborator |
+| 8154 | `UnexpectedResultException` | Protocol | Unexpected result from a bridge collaborator |
 
 Retired codes (never thrown, not reused): 8100, 8101, 8111–8113, 8120.
-Package range: 8100–8199.
 
 ## 9. Testing and Quality Gates
 
+The toolchain comes from `devkit.php` through
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-009):
+
 ```bash
-composer test          # PHPUnit: Unit, Integration, Conformance suites
-composer analyse       # PHPStan level max + strict rules (phpstan.neon)
-composer cs-check      # PHP-CS-Fixer: PSR-12, ordered imports, strict types
-composer quality       # all three
+composer install     # the runtime, from composer.lock
+kcode init           # the pinned toolchain, into .kcode/
+composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
+composer security    # validate, audit of both locks, secret scan
 ```
 
-Results for 4.1.0:
+Measured on PHP 8.4.28 (2026-11-28); CI runs the same gates, and the suites
+again on PHP 8.5 with the lowest dependencies. The full report is
+[QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
 
 | Gate | Result |
 |---|---|
-| PHPUnit (PHP 8.4.23 and 8.4.26) | 284 tests, 824 assertions, all passing |
-| Line / method coverage (pcov) | 100% (622/622 lines, 109/109 methods) |
-| Mutation testing (Infection 0.35.5, `infection.json5`) | 667 mutants, covered MSI 97% (threshold 95) |
-| PHPStan level max + strict rules | 0 errors |
-| PHP-CS-Fixer | 0 files to fix |
+| PHPUnit | 298 tests: unit 193, integration 66, conformance 39; 100% of lines covered (PCOV) |
+| PHPStan level max, strict rules, cognitive complexity ≤ 15 | 0 errors |
+| Psalm error level 1 | 0 errors |
+| PER Coding Style | 0 files to fix |
+| Complexity (§13) | 131 methods within the budgets, empty baseline |
+| Mutation testing (Infection 0.35.5) | 688 mutants, MSI and covered MSI 96.80% (gates: MSI 80, covered MSI 95) |
 
-The 19 surviving mutants are equivalent or precision-only (rounding of logged
-durations, jitter constants, array re-indexing that is not observable); they
-are listed in SPEC-001 §13.
+The surviving mutants are equivalent or precision-only (rounding of logged
+durations, jitter constants, re-indexing that is not observable); SPEC-001
+§13 lists them.
 
 ## 10. Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests must pass
-`composer quality`.
+`composer check`.
 
 ## 11. Changelog
 

@@ -39,6 +39,12 @@ documented method set. Since 4.1.0 every bridge:
 
 ### Duck-typed contracts
 
+Since ADR-011 only the `ObservabilityBridge` rows apply: the circuit, limiter
+and pipeline bridges take the kariricode/contract types of their roles, and
+the 8153/8154 checks remain for the observability collaborators. Since
+ADR-010 those codes come from `MiddlewareException::incompatibleCollaborator()`
+and `UnexpectedResultException::unexpectedResult()`.
+
 | Bridge                    | Collaborator | Required                                       | Used when present                  |
 |---------------------------|--------------|------------------------------------------------|------------------------------------|
 | `CircuitBreakerBridge`    | circuit      | `isAvailable(): bool`, `call(callable): mixed` | —                                  |

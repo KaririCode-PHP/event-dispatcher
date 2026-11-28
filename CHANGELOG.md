@@ -5,13 +5,77 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.1.0] - 2026-09-30
+## [4.1.0] - 2026-11-28
 
 First release in which the package installs from Packagist and its test suite
-runs green (on PHP 8.4.23). 4.0.x required a non-existent package and its
-fixtures could not be autoloaded, so none of the 4.0.x behaviour below had
-ever been executed. Strict SemVer would call for 5.0.0 because of the breaking
-changes; 4.1.0 is used because no 4.0.x release was installable.
+runs green. 4.0.x required a non-existent package and its fixtures could not
+be autoloaded, so none of the 4.0.x behaviour below had ever been executed.
+Strict SemVer would call for 5.0.0 because of the breaking changes; 4.1.0 is
+used because no 4.0.x release was installable.
+
+The release was prepared in two passes: the review of 2026-09-30 (on PHP
+8.4.23), whose lists start at "Breaking" below and compare with 4.0.x, and
+the conformance pass of 2026-11-28 to KaririCode Specification V4.3.3,
+summarised first.
+
+### Spec V4.3.3 conformance (2026-11-28)
+
+**Breaking**
+
+- `EventDispatcherException` is an interface (it was a non-final
+  `\RuntimeException`); `catch (EventDispatcherException $e)` works as before.
+  Each exception extends the kariricode/exception base of one
+  kariricode/contract family, so the SPL parent follows the family:
+  `InvalidListenerException`, `ProviderException` and `MiddlewareException`
+  are `\InvalidArgumentException`s, no longer `\RuntimeException`s (ADR-010).
+- The integer constants (`InvalidListenerException::NOT_CALLABLE`, ...) are
+  gone: `$e->errorCode` is an `EdCode` case, and `getCode()` returns the same
+  numbers as before. Messages start with `[ED_81xx]`.
+- Factories moved with their family: `resolutionFailed()` to the new
+  `ListenerResolutionException` (8121), `eventSubstituted()` and
+  `unexpectedResult()` to the new `UnexpectedResultException` (8152, 8154),
+  `incompatibleCollaborator()` to `MiddlewareException` (8153).
+  `ProviderException::invalidPattern()` takes no argument, and messages no
+  longer repeat the rejected pattern or the container's message (the
+  container's exception stays in `getPrevious()`).
+- `CircuitBreakerBridge`, `RateLimiterBridge` and `ProcessorPipelineBridge`
+  take the kariricode/contract types of their role: the resolver returns a
+  `Resilience\CircuitBreaker` (`isOpen()`, `execute()`), the limiter is a
+  `Resilience\RateLimiter`, the pipeline a `Processor\Processor` (ADR-011).
+- Requires `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2.
+
+**Fixed**
+
+- `CircuitBreakerBridge` accepted only circuits with `isAvailable()` and
+  `call()`, an API kariricode/circuit-breaker 4.0 does not have, so it
+  rejected every circuit of that package with 8153.
+
+**Changed**
+
+- The quality gates run through KaririCode Devkit with the root configs:
+  `composer check` (PER-CS 3.0, PHPStan max with strict rules and the
+  cognitive-complexity rule, Psalm level 1, the complexity budgets of §13,
+  the unit, integration and conformance suites, mutation testing with
+  MSI ≥ 80 and covered MSI ≥ 95), `composer security` and `composer sbom`
+  (ADR-009). `RetryMiddleware`, `ClassDiscoveryBridge` and
+  `ConfiguratorBridge` were split to stay within the budgets.
+- Type docblocks follow the comment criteria C1–C5 of §17, and the ARFA
+  claim is level 1 with P1, P4 and P5 (E-009). Calls with three or more
+  arguments name them (§30).
+
+**Added**
+
+- `Exception\EdCode`, `Exception\ListenerResolutionException`,
+  `Exception\UnexpectedResultException`.
+- `ArfaConformanceTest` (20 executable rules of ARFA 1.3 and Spec V4.3.3) and
+  `CodeBlockRegistryTest` (the ED block in CODE-BLOCKS.md of
+  kariricode/exception).
+- ADR-009 (toolchain), ADR-010 (exceptions), ADR-011 (bridges on the
+  contract), SECURITY.md, `docs/quality/QD-V433-COMPLIANCE.md`, the error-code
+  table in CONTRIBUTING.md, `tools/` (complexity, SBOM, secret scan) and the
+  CI workflow.
+- Tests: 284 → 298 (unit 193, integration 66, conformance 39); line coverage
+  100%; mutation testing 688 mutants, covered MSI 96.80%.
 
 ### Breaking
 
@@ -65,15 +129,15 @@ changes; 4.1.0 is used because no 4.0.x release was installable.
 - `TimingMiddleware` grew without bound in long-running workers.
 - `AggregateProvider` yielded duplicate keys (`yield from`), which made
   `iterator_to_array()` with preserved keys drop listeners.
-- Bridges threw generic `\RuntimeException`; they now throw
-  `IntegrationException` with codes 8150–8154.
+- Bridges threw generic `\RuntimeException`; they now throw coded exceptions
+  (8150–8154).
 
 ### Added
 
 - `Core\StoppableEvent`, `Core\EventTypeResolver`, `Core\ListenerNameResolver`,
   `Core\SubscriberBinder`, `Core\LazyListener`, `Core\InstanceResolver`.
 - `Contract\NamedListener` (property hook `$listenerName`).
-- `Exception\MiddlewareException` (8130) and `Exception\IntegrationException` (8150–8154).
+- `Exception\MiddlewareException` (8130, 8153) and `Exception\IntegrationException` (8150, 8151).
 - `ValueObject\ListenerTiming`; `TimingMiddleware(capacity:)`.
 - `RetryMiddleware(sleep:, random:)`: injectable wait and jitter source, for
   non-blocking waits under Swoole/event loops and deterministic tests.
@@ -100,7 +164,10 @@ changes; 4.1.0 is used because no 4.0.x release was installable.
 | `$deferred->dispatch($event)` | `$deferred->defer($event)` |
 | `$dispatcher->getProvider()` | `$dispatcher->provider` |
 | `$timing->getMeasurements()` | `$timing->measurements` (`ListenerTiming` objects) |
-| `new CircuitBreakerMiddleware(...)` | `new CircuitBreakerBridge(fn (string $l) => $registry->circuit($l))` |
+| `new CircuitBreakerMiddleware(...)` | `new CircuitBreakerBridge(static fn(string $l): CircuitBreaker => $registry->get($l))` |
+| duck-typed limiter or pipeline passed to a bridge | an implementation of `Resilience\RateLimiter` or `Processor\Processor` |
+| `catch (\RuntimeException $e)` around registration | `catch (EventDispatcherException $e)` |
+| `InvalidListenerException::NOT_CALLABLE` | `EdCode::ListenerNotCallable` (`->value` for the integer) |
 | `$dispatcher->listen()` on a composed/cached provider | register on the concrete `ListenerProvider` |
 
 ## [4.0.3] - 2026-03-08
