@@ -30,8 +30,7 @@ final readonly class InstanceResolver
 {
     public function __construct(
         private ?ContainerInterface $container = null,
-    ) {
-    }
+    ) {}
 
     public function resolve(string $className): object
     {

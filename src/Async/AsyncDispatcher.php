@@ -51,8 +51,7 @@ final readonly class AsyncDispatcher
     public function __construct(
         private ListenerProviderInterface $provider,
         private ListenerNameResolver $nameResolver = new ListenerNameResolver(),
-    ) {
-    }
+    ) {}
 
     /**
      * Runs all relevant listeners cooperatively and returns the event.

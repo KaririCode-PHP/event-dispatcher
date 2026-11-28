@@ -41,6 +41,5 @@ final readonly class EventListener
         public string $event,
         public int $priority = 0,
         public ?string $method = null,
-    ) {
-    }
+    ) {}
 }

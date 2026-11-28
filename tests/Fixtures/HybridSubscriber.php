@@ -17,12 +17,8 @@ final class HybridSubscriber implements EventSubscriber
         return [GenericEvent::class => 'fromSubscription'];
     }
 
-    public function fromSubscription(GenericEvent $event): void
-    {
-    }
+    public function fromSubscription(GenericEvent $event): void {}
 
     #[OnEvent(GenericEvent::class)]
-    public function fromAttribute(GenericEvent $event): void
-    {
-    }
+    public function fromAttribute(GenericEvent $event): void {}
 }

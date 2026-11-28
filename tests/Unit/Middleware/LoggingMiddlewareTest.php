@@ -26,8 +26,7 @@ final class LoggingMiddlewareTest extends TestCase
             });
 
         $middleware = new LoggingMiddleware($logger);
-        $middleware->process(new GenericEvent(), 'TestListener', static function (object $e): void {
-        });
+        $middleware->process(new GenericEvent(), 'TestListener', static function (object $e): void {});
     }
 
     public function testLogsErrorOnFailure(): void
@@ -76,7 +75,7 @@ final class LoggingMiddlewareTest extends TestCase
      */
     private function spyLogger(): AbstractLogger
     {
-        return new class () extends AbstractLogger {
+        return new class extends AbstractLogger {
             /** @var list<array{mixed, string, array<string, mixed>}> */
             public array $records = [];
 
@@ -91,8 +90,7 @@ final class LoggingMiddlewareTest extends TestCase
     {
         $logger = $this->spyLogger();
 
-        (new LoggingMiddleware($logger))->process(new GenericEvent(), 'App\L::h', static function (): void {
-        });
+        (new LoggingMiddleware($logger))->process(new GenericEvent(), 'App\L::h', static function (): void {});
 
         self::assertCount(2, $logger->records);
         [$level, $message, $context] = $logger->records[1];

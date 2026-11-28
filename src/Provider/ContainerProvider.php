@@ -42,8 +42,7 @@ final class ContainerProvider implements ListenerProviderInterface
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly EventTypeResolver $typeResolver = new EventTypeResolver(),
-    ) {
-    }
+    ) {}
 
     /**
      * @param string      $eventName type name (class or interface)
@@ -74,7 +73,7 @@ final class ContainerProvider implements ListenerProviderInterface
 
         usort(
             $candidates,
-            static fn (array $a, array $b): int => [$b[2], $a[3]] <=> [$a[2], $b[3]],
+            static fn(array $a, array $b): int => [$b[2], $a[3]] <=> [$a[2], $b[3]],
         );
 
         foreach ($candidates as [$serviceId, $method]) {

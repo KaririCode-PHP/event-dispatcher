@@ -39,6 +39,4 @@ namespace KaririCode\EventDispatcher\Exception;
  * @license MIT
  * @since   4.0.0
  */
-class EventDispatcherException extends \RuntimeException
-{
-}
+class EventDispatcherException extends \RuntimeException {}

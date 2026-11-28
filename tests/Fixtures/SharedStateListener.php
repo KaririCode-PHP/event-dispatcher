@@ -14,12 +14,8 @@ use KaririCode\EventDispatcher\Attribute\OnEvent;
 #[EventListener(GenericEvent::class, method: 'second', priority: -1)]
 final class SharedStateListener
 {
-    public function first(GenericEvent $event): void
-    {
-    }
+    public function first(GenericEvent $event): void {}
 
     #[OnEvent(GenericEvent::class)]
-    public function second(GenericEvent $event): void
-    {
-    }
+    public function second(GenericEvent $event): void {}
 }

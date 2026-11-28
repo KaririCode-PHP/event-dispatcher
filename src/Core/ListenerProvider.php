@@ -38,8 +38,7 @@ final class ListenerProvider implements ListenerProviderContract
 
     public function __construct(
         private readonly EventTypeResolver $typeResolver = new EventTypeResolver(),
-    ) {
-    }
+    ) {}
 
     // ── PSR-14 ───────────────────────────────────────────────────────────
 
@@ -61,7 +60,7 @@ final class ListenerProvider implements ListenerProviderContract
 
         usort(
             $candidates,
-            static fn (array $a, array $b): int => [$b[1], $a[2]] <=> [$a[1], $b[2]],
+            static fn(array $a, array $b): int => [$b[1], $a[2]] <=> [$a[1], $b[2]],
         );
 
         foreach ($candidates as [$listener]) {
@@ -85,7 +84,7 @@ final class ListenerProvider implements ListenerProviderContract
         $before = count($this->listeners[$eventName]);
         $remaining = array_values(array_filter(
             $this->listeners[$eventName],
-            static fn (array $entry): bool => $entry[0] !== $listener,
+            static fn(array $entry): bool => $entry[0] !== $listener,
         ));
 
         if ($remaining === []) {

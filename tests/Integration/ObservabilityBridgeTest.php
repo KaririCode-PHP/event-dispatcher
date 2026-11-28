@@ -17,7 +17,7 @@ final class ObservabilityBridgeTest extends TestCase
 {
     private function tracer(): object
     {
-        return new class () {
+        return new class {
             /** @var list<object> */
             public array $spans = [];
 
@@ -31,9 +31,7 @@ final class ObservabilityBridgeTest extends TestCase
                     public ?\Throwable $recorded = null;
 
                     /** @param array<string, mixed> $attributes */
-                    public function __construct(public readonly string $name, public readonly array $attributes)
-                    {
-                    }
+                    public function __construct(public readonly string $name, public readonly array $attributes) {}
 
                     public function setStatus(string $code, string $description = ''): void
                     {
@@ -60,7 +58,7 @@ final class ObservabilityBridgeTest extends TestCase
 
     private function metrics(): object
     {
-        return new class () {
+        return new class {
             /** @var list<array{string, array<string, string>}> */
             public array $increments = [];
             /** @var list<array{string, float, array<string, string>}> */
@@ -86,8 +84,7 @@ final class ObservabilityBridgeTest extends TestCase
         $metrics = $this->metrics();
         $bridge = new ObservabilityBridge(tracer: $tracer, metrics: $metrics);
 
-        $bridge->process(new GenericEvent(), 'App\\Listener\\Handler::__invoke', static function (): void {
-        });
+        $bridge->process(new GenericEvent(), 'App\\Listener\\Handler::__invoke', static function (): void {});
 
         self::assertCount(1, $tracer->spans);
         $span = $tracer->spans[0];
@@ -135,8 +132,7 @@ final class ObservabilityBridgeTest extends TestCase
     {
         $tracer = $this->tracer();
 
-        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'Listener', static function (): void {
-        });
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'Listener', static function (): void {});
 
         self::assertCount(1, $tracer->spans);
     }
@@ -145,15 +141,14 @@ final class ObservabilityBridgeTest extends TestCase
     {
         $metrics = $this->metrics();
 
-        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'Listener', static function (): void {
-        });
+        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'Listener', static function (): void {});
 
         self::assertCount(1, $metrics->histograms);
     }
 
     public function testMinimalSpanWithOnlyEndIsSupported(): void
     {
-        $span = new class () {
+        $span = new class {
             public bool $ended = false;
 
             public function end(): void
@@ -162,9 +157,7 @@ final class ObservabilityBridgeTest extends TestCase
             }
         };
         $tracer = new class ($span) {
-            public function __construct(private readonly object $span)
-            {
-            }
+            public function __construct(private readonly object $span) {}
 
             /** @param array<string, mixed> $attributes */
             public function startSpan(string $name, array $attributes = []): object
@@ -173,8 +166,7 @@ final class ObservabilityBridgeTest extends TestCase
             }
         };
 
-        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {
-        });
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {});
 
         self::assertTrue($span->ended);
     }
@@ -191,16 +183,14 @@ final class ObservabilityBridgeTest extends TestCase
     {
         $this->expectException(IntegrationException::class);
 
-        new ObservabilityBridge(metrics: new class () {
-            public function increment(string $name): void
-            {
-            }
+        new ObservabilityBridge(metrics: new class {
+            public function increment(string $name): void {}
         });
     }
 
     public function testSpanWithoutEndIsReported(): void
     {
-        $tracer = new class () {
+        $tracer = new class {
             /** @param array<string, mixed> $attributes */
             public function startSpan(string $name, array $attributes = []): object
             {
@@ -211,16 +201,14 @@ final class ObservabilityBridgeTest extends TestCase
         $this->expectException(IntegrationException::class);
         $this->expectExceptionCode(IntegrationException::UNEXPECTED_RESULT);
 
-        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {
-        });
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {});
     }
 
     public function testRecordedDurationIsPlausible(): void
     {
         $metrics = $this->metrics();
 
-        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'L', static function (): void {
-        });
+        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'L', static function (): void {});
 
         self::assertGreaterThanOrEqual(0.0, $metrics->histograms[0][1]);
         self::assertLessThan(60_000.0, $metrics->histograms[0][1]);

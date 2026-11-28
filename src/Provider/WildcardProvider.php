@@ -36,8 +36,7 @@ final class WildcardProvider implements ListenerProviderInterface
 
     public function __construct(
         private readonly EventTypeResolver $typeResolver = new EventTypeResolver(),
-    ) {
-    }
+    ) {}
 
     /**
      * @throws ProviderException when the pattern is not "prefix*"
@@ -71,7 +70,7 @@ final class WildcardProvider implements ListenerProviderInterface
 
         usort(
             $matched,
-            static fn (array $a, array $b): int => [$b[1], $a[2]] <=> [$a[1], $b[2]],
+            static fn(array $a, array $b): int => [$b[1], $a[2]] <=> [$a[1], $b[2]],
         );
 
         foreach ($matched as [$listener]) {

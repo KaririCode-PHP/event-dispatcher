@@ -178,7 +178,7 @@ final class ConfiguratorBridgeTest extends TestCase
         $container->method('get')->willReturnCallback(static function () use (&$resolved): object {
             ++$resolved;
 
-            return new class () {
+            return new class {
                 public bool $ran = false;
 
                 public function handle(GenericEvent $event): void
@@ -248,15 +248,13 @@ final class ConfiguratorBridgeTest extends TestCase
     public function testBindingWithoutPriorityDefaultsToZero(): void
     {
         $provider = new ListenerProvider();
-        $first = static function (): void {
-        };
+        $first = static function (): void {};
         $provider->listen(UserCreated::class, $first, 0);
 
         (new ConfiguratorBridge($provider))->registerFromConfig([
             'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class]]],
         ]);
-        $last = static function (): void {
-        };
+        $last = static function (): void {};
         $provider->listen(UserCreated::class, $last, 0);
 
         $listeners = iterator_to_array($provider->getListenersForEvent(new UserCreated(1, 'a@b.c')), false);

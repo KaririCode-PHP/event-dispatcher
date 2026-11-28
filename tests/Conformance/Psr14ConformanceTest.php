@@ -54,7 +54,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testDispatchAcceptsAnonymousClass(): void
     {
-        $event = new class () {
+        $event = new class {
             public bool $touched = false;
         };
 
@@ -78,8 +78,7 @@ final class Psr14ConformanceTest extends TestCase
     public function testDispatchReturnsSameInstanceWithListeners(): void
     {
         $event = new \stdClass();
-        $this->provider->listen(\stdClass::class, static function (): void {
-        });
+        $this->provider->listen(\stdClass::class, static function (): void {});
 
         self::assertSame($event, $this->dispatcher->dispatch($event));
     }
@@ -88,7 +87,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testStoppableEventIsRespected(): void
     {
-        $event = new class () implements StoppableEventInterface {
+        $event = new class implements StoppableEventInterface {
             public int $count = 0;
             private bool $stopped = false;
 
@@ -121,7 +120,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testAlreadyStoppedEventSkipsAllListeners(): void
     {
-        $event = new class () implements StoppableEventInterface {
+        $event = new class implements StoppableEventInterface {
             public bool $called = false;
 
             public function isPropagationStopped(): bool
@@ -157,7 +156,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testExceptionPreventsSubsequentListeners(): void
     {
-        $event = new class () {
+        $event = new class {
             public bool $secondCalled = false;
         };
 
@@ -183,7 +182,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testNoListenersReturnsEventUnmodified(): void
     {
-        $event = new class () {
+        $event = new class {
             public bool $modified = false;
         };
 
@@ -194,7 +193,7 @@ final class Psr14ConformanceTest extends TestCase
 
     public function testMultipleListenersAllExecute(): void
     {
-        $event = new class () {
+        $event = new class {
             public int $count = 0;
         };
 
@@ -240,9 +239,7 @@ final class Psr14ConformanceTest extends TestCase
         }];
         yield 'ContainerProvider' => [static function (string $type, callable $listener): ListenerProviderInterface {
             $container = new class ($listener) implements ContainerInterface {
-                public function __construct(private readonly mixed $listener)
-                {
-                }
+                public function __construct(private readonly mixed $listener) {}
 
                 public function get(string $id): mixed
                 {

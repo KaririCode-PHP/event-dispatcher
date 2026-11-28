@@ -24,6 +24,5 @@ final readonly class ListenerResult
         public float $durationMs,
         public bool $succeeded,
         public ?\Throwable $error = null,
-    ) {
-    }
+    ) {}
 }

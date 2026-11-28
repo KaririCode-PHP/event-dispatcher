@@ -32,8 +32,7 @@ final class LoggingMiddleware implements ListenerMiddleware
         private readonly LoggerInterface $logger,
         private readonly string $successLevel = LogLevel::DEBUG,
         private readonly string $errorLevel = LogLevel::ERROR,
-    ) {
-    }
+    ) {}
 
     public function process(object $event, string $listener, \Closure $next): void
     {

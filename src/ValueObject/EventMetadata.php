@@ -33,8 +33,7 @@ final readonly class EventMetadata
         public ?string $correlationId = null,
         public ?string $causationId = null,
         public ?string $source = null,
-    ) {
-    }
+    ) {}
 
     public static function create(object $event, ?string $correlationId = null, ?string $causationId = null): self
     {

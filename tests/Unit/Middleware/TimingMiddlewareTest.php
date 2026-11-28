@@ -59,8 +59,7 @@ final class TimingMiddlewareTest extends TestCase
     public function testReset(): void
     {
         $middleware = new TimingMiddleware();
-        $middleware->process(new GenericEvent(), 'A', static function (): void {
-        });
+        $middleware->process(new GenericEvent(), 'A', static function (): void {});
 
         $middleware->reset();
 
@@ -76,13 +75,12 @@ final class TimingMiddlewareTest extends TestCase
         $middleware = new TimingMiddleware(capacity: 3);
 
         foreach (['A', 'B', 'C', 'D', 'E'] as $name) {
-            $middleware->process(new GenericEvent(), $name, static function (): void {
-            });
+            $middleware->process(new GenericEvent(), $name, static function (): void {});
         }
 
         self::assertSame(
             ['C', 'D', 'E'],
-            array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements),
+            array_map(static fn(ListenerTiming $t): string => $t->listenerName, $middleware->measurements),
         );
     }
 
@@ -97,8 +95,7 @@ final class TimingMiddlewareTest extends TestCase
     public function testDefaultCapacityIsOneThousand(): void
     {
         $middleware = new TimingMiddleware();
-        $noop = static function (): void {
-        };
+        $noop = static function (): void {};
 
         for ($i = 0; $i < 1001; ++$i) {
             $middleware->process(new GenericEvent(), "L{$i}", $noop);
@@ -112,20 +109,17 @@ final class TimingMiddlewareTest extends TestCase
     public function testCapacityOfOneKeepsOnlyTheLatest(): void
     {
         $middleware = new TimingMiddleware(capacity: 1);
-        $middleware->process(new GenericEvent(), 'A', static function (): void {
-        });
-        $middleware->process(new GenericEvent(), 'B', static function (): void {
-        });
+        $middleware->process(new GenericEvent(), 'A', static function (): void {});
+        $middleware->process(new GenericEvent(), 'B', static function (): void {});
 
-        self::assertSame(['B'], array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
+        self::assertSame(['B'], array_map(static fn(ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
     }
 
     public function testResetRestartsTheRingBuffer(): void
     {
         $middleware = new TimingMiddleware(capacity: 2);
         $record = static function (TimingMiddleware $m, string $name): void {
-            $m->process(new GenericEvent(), $name, static function (): void {
-            });
+            $m->process(new GenericEvent(), $name, static function (): void {});
         };
 
         foreach (['A', 'B', 'C'] as $name) {
@@ -136,14 +130,13 @@ final class TimingMiddlewareTest extends TestCase
             $record($middleware, $name);
         }
 
-        self::assertSame(['E', 'F'], array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
+        self::assertSame(['E', 'F'], array_map(static fn(ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
     }
 
     public function testDurationsArePlausible(): void
     {
         $middleware = new TimingMiddleware();
-        $middleware->process(new GenericEvent(), 'A', static function (): void {
-        });
+        $middleware->process(new GenericEvent(), 'A', static function (): void {});
 
         self::assertGreaterThanOrEqual(0.0, $middleware->measurements[0]->durationMs);
         self::assertLessThan(60_000.0, $middleware->measurements[0]->durationMs);

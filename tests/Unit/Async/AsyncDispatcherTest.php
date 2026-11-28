@@ -235,7 +235,7 @@ final class AsyncDispatcherTest extends TestCase
 
     public function testNonCallableFromProviderFailsFast(): void
     {
-        $dispatcher = new AsyncDispatcher(new class () implements ListenerProviderInterface {
+        $dispatcher = new AsyncDispatcher(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
             {
                 yield 'not_a_function_' . bin2hex(random_bytes(4));
@@ -258,9 +258,7 @@ final class AsyncDispatcherTest extends TestCase
     {
         return new class ($listeners, $pulled) implements ListenerProviderInterface {
             /** @param list<callable> $listeners */
-            public function __construct(private readonly array $listeners, private int &$pulled)
-            {
-            }
+            public function __construct(private readonly array $listeners, private int &$pulled) {}
 
             public function getListenersForEvent(object $event): iterable
             {
@@ -304,8 +302,7 @@ final class AsyncDispatcherTest extends TestCase
 
     public function testDispatchResultReportsNotStoppedAndPlausibleDurations(): void
     {
-        $this->provider->listen(GenericEvent::class, static function (): void {
-        });
+        $this->provider->listen(GenericEvent::class, static function (): void {});
         $this->provider->listen(GenericEvent::class, static function (): never {
             throw new \RuntimeException('x');
         });

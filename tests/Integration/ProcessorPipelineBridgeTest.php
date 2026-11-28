@@ -68,7 +68,7 @@ final class ProcessorPipelineBridgeTest extends TestCase
 
     public function testPipelineReturningDifferentEventIsRejected(): void
     {
-        $pipeline = $this->createMockPipeline(static fn () => new GenericEvent());
+        $pipeline = $this->createMockPipeline(static fn() => new GenericEvent());
         $bridge = new ProcessorPipelineBridge($pipeline, preProcess: true);
         $listenerCalled = false;
 
@@ -99,12 +99,9 @@ final class ProcessorPipelineBridgeTest extends TestCase
         $bridge = new ProcessorPipelineBridge($pipeline, preProcess: true);
         $event = new GenericEvent();
 
-        $bridge->process($event, 'A', static function (): void {
-        });
-        $bridge->process($event, 'B', static function (): void {
-        });
-        $bridge->process(new GenericEvent(), 'A', static function (): void {
-        });
+        $bridge->process($event, 'A', static function (): void {});
+        $bridge->process($event, 'B', static function (): void {});
+        $bridge->process(new GenericEvent(), 'A', static function (): void {});
 
         self::assertSame(2, $runs);
     }

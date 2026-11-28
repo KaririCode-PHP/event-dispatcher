@@ -51,8 +51,7 @@ final class EventDispatcher implements EventDispatcherInterface
         public readonly ListenerProviderInterface $provider,
         private readonly ListenerNameResolver $nameResolver = new ListenerNameResolver(),
         private readonly SubscriberBinder $subscriberBinder = new SubscriberBinder(),
-    ) {
-    }
+    ) {}
 
     // ── PSR-14 ───────────────────────────────────────────────────────────
 

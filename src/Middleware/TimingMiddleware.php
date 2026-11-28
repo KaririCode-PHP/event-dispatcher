@@ -36,7 +36,7 @@ final class TimingMiddleware implements ListenerMiddleware
 
     public float $totalDurationMs {
         get => array_sum(array_map(
-            static fn (ListenerTiming $timing): float => $timing->durationMs,
+            static fn(ListenerTiming $timing): float => $timing->durationMs,
             $this->ring,
         ));
     }

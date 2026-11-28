@@ -56,7 +56,7 @@ final class RetryMiddlewareTest extends TestCase
         $middleware = new RetryMiddleware(
             maxAttempts: 3,
             baseDelayMs: 0,
-            retryable: static fn (\Throwable $e): bool => $e instanceof \RuntimeException,
+            retryable: static fn(\Throwable $e): bool => $e instanceof \RuntimeException,
         );
 
         $this->expectException(\LogicException::class);
@@ -125,7 +125,7 @@ final class RetryMiddlewareTest extends TestCase
             sleep: static function (int $microseconds) use (&$sleeps): void {
                 $sleeps[] = $microseconds;
             },
-            random: static fn (): float => 0.0,          // jitter factor 0.5
+            random: static fn(): float => 0.0,          // jitter factor 0.5
         );
 
         try {
@@ -152,7 +152,7 @@ final class RetryMiddlewareTest extends TestCase
             sleep: static function (int $microseconds) use (&$sleeps): void {
                 $sleeps[] = $microseconds;
             },
-            random: static fn (): float => 0.75,         // jitter factor 1.25
+            random: static fn(): float => 0.75,         // jitter factor 1.25
         );
 
         try {
@@ -175,7 +175,7 @@ final class RetryMiddlewareTest extends TestCase
             sleep: static function (int $microseconds) use (&$sleeps): void {
                 $sleeps[] = $microseconds;
             },
-            random: static fn (): float => 0.5,
+            random: static fn(): float => 0.5,
         );
 
         try {
@@ -219,7 +219,7 @@ final class RetryMiddlewareTest extends TestCase
         $calls = 0;
         $sleeps = 0;
         $middleware = new RetryMiddleware(
-            retryable: static fn (\Throwable $e): bool => !$e instanceof \LogicException,
+            retryable: static fn(\Throwable $e): bool => !$e instanceof \LogicException,
             sleep: static function () use (&$sleeps): void {
                 ++$sleeps;
             },
@@ -243,7 +243,7 @@ final class RetryMiddlewareTest extends TestCase
      */
     public function testDefaultSleepActuallyWaits(): void
     {
-        $middleware = new RetryMiddleware(maxAttempts: 2, baseDelayMs: 20, random: static fn (): float => 0.0);
+        $middleware = new RetryMiddleware(maxAttempts: 2, baseDelayMs: 20, random: static fn(): float => 0.0);
         $start = hrtime(true);
 
         try {

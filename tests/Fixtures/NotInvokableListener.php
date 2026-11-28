@@ -10,6 +10,4 @@ use KaririCode\EventDispatcher\Attribute\EventListener;
  * Class-level binding without __invoke(): discovery must reject it.
  */
 #[EventListener(GenericEvent::class)]
-final class NotInvokableListener
-{
-}
+final class NotInvokableListener {}

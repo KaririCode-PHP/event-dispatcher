@@ -24,9 +24,7 @@ final class SubscriberBinderTest extends TestCase
             public array $calls = [];
 
             /** @param array<string, mixed> $map */
-            public function __construct(private readonly array $map)
-            {
-            }
+            public function __construct(private readonly array $map) {}
 
             public function getSubscribedEvents(): array
             {
@@ -96,10 +94,8 @@ final class SubscriberBinderTest extends TestCase
     public function testShapesWithoutPriorityDefaultToZero(): void
     {
         $provider = new ListenerProvider();
-        $before = static function (): void {
-        };
-        $after = static function (): void {
-        };
+        $before = static function (): void {};
+        $after = static function (): void {};
         $provider->listen(GenericEvent::class, $before, 0);
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => 'first']), $provider);
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => [['second']]]), $provider);

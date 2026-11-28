@@ -38,10 +38,8 @@ final class CachedProviderTest extends TestCase
     public function testWarmUpPrePopulatesCache(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(GenericEvent::class, static function (): void {
-        });
-        $inner->listen(UserCreated::class, static function (): void {
-        });
+        $inner->listen(GenericEvent::class, static function (): void {});
+        $inner->listen(UserCreated::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
         $cached->warmUp([new GenericEvent(), new UserCreated(1, 'a@b.com')]);
@@ -56,8 +54,7 @@ final class CachedProviderTest extends TestCase
     public function testInvalidateSpecificEvent(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(GenericEvent::class, static function (): void {
-        });
+        $inner->listen(GenericEvent::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
         iterator_to_array($cached->getListenersForEvent(new GenericEvent()));
@@ -72,8 +69,7 @@ final class CachedProviderTest extends TestCase
     public function testInvalidateAll(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(GenericEvent::class, static function (): void {
-        });
+        $inner->listen(GenericEvent::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
         iterator_to_array($cached->getListenersForEvent(new GenericEvent()));
@@ -89,8 +85,7 @@ final class CachedProviderTest extends TestCase
     public function testFreezePreventsCacheInvalidation(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(GenericEvent::class, static function (): void {
-        });
+        $inner->listen(GenericEvent::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
         iterator_to_array($cached->getListenersForEvent(new GenericEvent()));
@@ -107,10 +102,8 @@ final class CachedProviderTest extends TestCase
     public function testFrozenProviderDoesNotCacheNewEventTypes(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(GenericEvent::class, static function (): void {
-        });
-        $inner->listen(UserCreated::class, static function (): void {
-        });
+        $inner->listen(GenericEvent::class, static function (): void {});
+        $inner->listen(UserCreated::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
 
@@ -130,7 +123,7 @@ final class CachedProviderTest extends TestCase
 
     public function testNonCallableFromInnerProviderFailsFast(): void
     {
-        $provider = new CachedProvider(new class () implements ListenerProviderInterface {
+        $provider = new CachedProvider(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
             {
                 yield 'not_a_function_' . bin2hex(random_bytes(4));
@@ -147,16 +140,13 @@ final class CachedProviderTest extends TestCase
     {
         $calls = 0;
         $inner = new class ($calls) implements ListenerProviderInterface {
-            public function __construct(private int &$calls)
-            {
-            }
+            public function __construct(private int &$calls) {}
 
             public function getListenersForEvent(object $event): iterable
             {
                 ++$this->calls;
 
-                return [static function (): void {
-                }];
+                return [static function (): void {}];
             }
         };
         $cached = new CachedProvider($inner);

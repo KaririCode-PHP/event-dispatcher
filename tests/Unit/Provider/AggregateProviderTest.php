@@ -78,10 +78,8 @@ final class AggregateProviderTest extends TestCase
     {
         $a = new ListenerProvider();
         $b = new ListenerProvider();
-        $a->listen(GenericEvent::class, static function (): void {
-        });
-        $b->listen(GenericEvent::class, static function (): void {
-        });
+        $a->listen(GenericEvent::class, static function (): void {});
+        $b->listen(GenericEvent::class, static function (): void {});
 
         $listeners = iterator_to_array((new AggregateProvider($a, $b))->getListenersForEvent(new GenericEvent()));
 
@@ -90,7 +88,7 @@ final class AggregateProviderTest extends TestCase
 
     public function testNonCallableFromInnerProviderFailsFast(): void
     {
-        $provider = new AggregateProvider(new class () implements ListenerProviderInterface {
+        $provider = new AggregateProvider(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
             {
                 yield 'not_a_function_' . bin2hex(random_bytes(4));

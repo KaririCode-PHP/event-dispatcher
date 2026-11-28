@@ -23,6 +23,5 @@ final readonly class ListenerTiming
         public string $eventClass,
         public string $listenerName,
         public float $durationMs,
-    ) {
-    }
+    ) {}
 }

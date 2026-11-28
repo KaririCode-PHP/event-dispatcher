@@ -65,8 +65,7 @@ final class WildcardProviderTest extends TestCase
     {
         $this->provider->listen(
             'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
-            static function (): void {
-            },
+            static function (): void {},
         );
 
         $listeners = iterator_to_array($this->provider->getListenersForEvent(new OrderPlaced('O1', 10.0)));
@@ -105,17 +104,14 @@ final class WildcardProviderTest extends TestCase
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(ProviderException::INVALID_PATTERN);
 
-        $this->provider->listen('NoWildcard', static function (): void {
-        });
+        $this->provider->listen('NoWildcard', static function (): void {});
     }
 
     public function testPatternMatchesParentAndInterfaceNames(): void
     {
         $provider = new WildcardProvider();
-        $provider->listen('KaririCode\\EventDispatcher\\Core\\*', static function (): void {
-        });
-        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\Domain*', static function (): void {
-        });
+        $provider->listen('KaririCode\\EventDispatcher\\Core\\*', static function (): void {});
+        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\Domain*', static function (): void {});
 
         // PaymentReceived extends Core\Event and implements Fixtures\DomainEvent.
         self::assertCount(2, iterator_to_array($provider->getListenersForEvent(new PaymentReceived('p'))));
@@ -124,8 +120,7 @@ final class WildcardProviderTest extends TestCase
     public function testListenerMatchingSeveralTypesIsYieldedOnce(): void
     {
         $provider = new WildcardProvider();
-        $provider->listen('KaririCode\\*', static function (): void {
-        });
+        $provider->listen('KaririCode\\*', static function (): void {});
 
         self::assertCount(1, iterator_to_array($provider->getListenersForEvent(new PaymentReceived('p')), false));
     }
@@ -133,8 +128,7 @@ final class WildcardProviderTest extends TestCase
     public function testCatchAllPattern(): void
     {
         $provider = new WildcardProvider();
-        $provider->listen('*', static function (): void {
-        });
+        $provider->listen('*', static function (): void {});
 
         self::assertCount(1, iterator_to_array($provider->getListenersForEvent(new \stdClass()), false));
     }
@@ -155,15 +149,13 @@ final class WildcardProviderTest extends TestCase
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(ProviderException::INVALID_PATTERN);
 
-        (new WildcardProvider())->listen($pattern, static function (): void {
-        });
+        (new WildcardProvider())->listen($pattern, static function (): void {});
     }
 
     public function testThePrefixIsMatchedUpToTheStar(): void
     {
         $provider = new WildcardProvider();
-        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\UserC*', static function (): void {
-        });
+        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\UserC*', static function (): void {});
 
         self::assertCount(1, iterator_to_array($provider->getListenersForEvent(new UserCreated(1, 'a@b.c')), false));
         self::assertCount(0, iterator_to_array($provider->getListenersForEvent(new UserDeleted(1)), false));
@@ -172,16 +164,11 @@ final class WildcardProviderTest extends TestCase
     public function testDefaultPriorityAndFifoAmongEqualPriorities(): void
     {
         $provider = new WildcardProvider();
-        $a = static function (): void {
-        };
-        $b = static function (): void {
-        };
-        $c = static function (): void {
-        };
-        $x = static function (): void {
-        };
-        $y = static function (): void {
-        };
+        $a = static function (): void {};
+        $b = static function (): void {};
+        $c = static function (): void {};
+        $x = static function (): void {};
+        $y = static function (): void {};
         $provider->listen('*', $a, 0);
         $provider->listen('*', $b);
         $provider->listen('*', $c, 0);
@@ -198,12 +185,9 @@ final class WildcardProviderTest extends TestCase
     public function testFifoAmongEqualPrioritiesAboveTheSequenceRange(): void
     {
         $provider = new WildcardProvider();
-        $first = static function (): void {
-        };
-        $second = static function (): void {
-        };
-        $third = static function (): void {
-        };
+        $first = static function (): void {};
+        $second = static function (): void {};
+        $third = static function (): void {};
         $provider->listen('*', $first, 9);
         $provider->listen('*', $second, 9);
         $provider->listen('*', $third, 9);

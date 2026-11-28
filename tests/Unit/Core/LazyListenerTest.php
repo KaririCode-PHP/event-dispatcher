@@ -15,7 +15,7 @@ final class LazyListenerTest extends TestCase
 {
     public function testResolvesServiceOnInvocationAndCallsMethod(): void
     {
-        $service = new class () {
+        $service = new class {
             public function handle(GenericEvent $event): void
             {
                 $event->handled = true;

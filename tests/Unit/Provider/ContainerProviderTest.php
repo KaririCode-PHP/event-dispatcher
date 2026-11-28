@@ -19,7 +19,7 @@ final class ContainerProviderTest extends TestCase
 {
     public function testResolvesInvokableServiceFromContainer(): void
     {
-        $handler = new class () {
+        $handler = new class {
             public bool $invoked = false;
 
             public function __invoke(GenericEvent $event): void
@@ -46,7 +46,7 @@ final class ContainerProviderTest extends TestCase
 
     public function testResolvesNamedMethodFromContainer(): void
     {
-        $service = new class () {
+        $service = new class {
             public bool $handled = false;
 
             public function handleEvent(UserCreated $event): void
@@ -76,9 +76,7 @@ final class ContainerProviderTest extends TestCase
         $order = [];
 
         $lowHandler = new class ($order) {
-            public function __construct(private array &$order)
-            {
-            }
+            public function __construct(private array &$order) {}
 
             public function __invoke(): void
             {
@@ -87,9 +85,7 @@ final class ContainerProviderTest extends TestCase
         };
 
         $highHandler = new class ($order) {
-            public function __construct(private array &$order)
-            {
-            }
+            public function __construct(private array &$order) {}
 
             public function __invoke(): void
             {
@@ -155,7 +151,7 @@ final class ContainerProviderTest extends TestCase
             },
         ];
         $container = $this->createMock(ContainerInterface::class);
-        $container->method('get')->willReturnCallback(static fn (string $id): \Closure => $services[$id]);
+        $container->method('get')->willReturnCallback(static fn(string $id): \Closure => $services[$id]);
 
         $provider = new ContainerProvider($container);
         $provider->listen(Event::class, 'base');

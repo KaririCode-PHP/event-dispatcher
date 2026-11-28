@@ -148,8 +148,7 @@ final class EventDispatcherTest extends TestCase
             $e->stop();
         }, 100);
 
-        $this->provider->listen(StoppableGenericEvent::class, static function (): void {
-        });
+        $this->provider->listen(StoppableGenericEvent::class, static function (): void {});
 
         $result = $this->dispatcher->dispatchWithResult(new StoppableGenericEvent());
 
@@ -173,7 +172,7 @@ final class EventDispatcherTest extends TestCase
         }, 0);
 
         $event = new GenericEvent();
-        $this->dispatcher->dispatchUntil($event, static fn (GenericEvent $e): bool => $e->handled);
+        $this->dispatcher->dispatchUntil($event, static fn(GenericEvent $e): bool => $e->handled);
 
         self::assertSame(['a'], $order);
     }
@@ -185,9 +184,7 @@ final class EventDispatcherTest extends TestCase
         $log = [];
 
         $middleware = new class ($log) implements ListenerMiddleware {
-            public function __construct(private array &$log)
-            {
-            }
+            public function __construct(private array &$log) {}
 
             public function process(object $event, string $listener, \Closure $next): void
             {
@@ -213,9 +210,7 @@ final class EventDispatcherTest extends TestCase
 
         $makeMiddleware = static function (string $name) use (&$log): ListenerMiddleware {
             return new class ($name, $log) implements ListenerMiddleware {
-                public function __construct(private readonly string $name, private array &$log)
-                {
-                }
+                public function __construct(private readonly string $name, private array &$log) {}
 
                 public function process(object $event, string $listener, \Closure $next): void
                 {
@@ -274,8 +269,7 @@ final class EventDispatcherTest extends TestCase
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(ProviderException::REGISTRATION_NOT_SUPPORTED);
 
-        $dispatcher->listen(GenericEvent::class, static function (): void {
-        });
+        $dispatcher->listen(GenericEvent::class, static function (): void {});
     }
 
     public function testSubscribeReturnsNumberOfRegisteredListeners(): void
@@ -293,9 +287,7 @@ final class EventDispatcherTest extends TestCase
         $names = [];
         $this->dispatcher->addMiddleware(new class ($names) implements ListenerMiddleware {
             /** @param list<string> $names */
-            public function __construct(private array &$names)
-            {
-            }
+            public function __construct(private array &$names) {}
 
             public function process(object $event, string $listener, \Closure $next): void
             {
@@ -303,10 +295,8 @@ final class EventDispatcherTest extends TestCase
                 $next($event);
             }
         });
-        $this->provider->listen(GenericEvent::class, static function (): void {
-        });
-        $this->provider->listen(GenericEvent::class, static function (): void {
-        });
+        $this->provider->listen(GenericEvent::class, static function (): void {});
+        $this->provider->listen(GenericEvent::class, static function (): void {});
 
         $this->dispatcher->dispatch(new GenericEvent());
 
@@ -317,7 +307,7 @@ final class EventDispatcherTest extends TestCase
 
     public function testNonCallableReturnedByProviderFailsFast(): void
     {
-        $provider = new class () implements ListenerProviderInterface {
+        $provider = new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
             {
                 yield 'not_a_function_' . bin2hex(random_bytes(4));
@@ -332,13 +322,13 @@ final class EventDispatcherTest extends TestCase
 
     public function testListenerReturnValueIsIgnoredWithMiddleware(): void
     {
-        $this->dispatcher->addMiddleware(new class () implements ListenerMiddleware {
+        $this->dispatcher->addMiddleware(new class implements ListenerMiddleware {
             public function process(object $event, string $listener, \Closure $next): void
             {
                 $next($event);
             }
         });
-        $this->provider->listen(GenericEvent::class, static fn (GenericEvent $e): string => 'ignored');
+        $this->provider->listen(GenericEvent::class, static fn(GenericEvent $e): string => 'ignored');
         $event = new GenericEvent();
 
         self::assertSame($event, $this->dispatcher->dispatch($event));
@@ -355,7 +345,7 @@ final class EventDispatcherTest extends TestCase
         });
         $event = new StoppableGenericEvent();
 
-        $this->dispatcher->dispatchUntil($event, static fn (): bool => false);
+        $this->dispatcher->dispatchUntil($event, static fn(): bool => false);
 
         self::assertSame(1, $event->handlerCount);
     }
@@ -370,9 +360,7 @@ final class EventDispatcherTest extends TestCase
     {
         return new class ($listeners, $pulled) implements ListenerProviderInterface {
             /** @param list<callable> $listeners */
-            public function __construct(private readonly array $listeners, private int &$pulled)
-            {
-            }
+            public function __construct(private readonly array $listeners, private int &$pulled) {}
 
             public function getListenersForEvent(object $event): iterable
             {
@@ -414,7 +402,7 @@ final class EventDispatcherTest extends TestCase
             $event = new StoppableGenericEvent();
 
             $method === 'dispatchUntil'
-                ? $dispatcher->dispatchUntil($event, static fn (): bool => false)
+                ? $dispatcher->dispatchUntil($event, static fn(): bool => false)
                 : $dispatcher->{$method}($event);
 
             self::assertSame(2, $pulled, $method);
@@ -424,8 +412,7 @@ final class EventDispatcherTest extends TestCase
 
     public function testDispatchResultDurationsArePlausible(): void
     {
-        $this->provider->listen(GenericEvent::class, static function (): void {
-        });
+        $this->provider->listen(GenericEvent::class, static function (): void {});
 
         $result = $this->dispatcher->dispatchWithResult(new GenericEvent());
 

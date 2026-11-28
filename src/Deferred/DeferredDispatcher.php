@@ -44,8 +44,7 @@ final class DeferredDispatcher
 
     public function __construct(
         private readonly EventDispatcherInterface $inner,
-    ) {
-    }
+    ) {}
 
     /**
      * Buffers the event; its listeners run on the next flush().

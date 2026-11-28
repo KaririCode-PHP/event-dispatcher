@@ -38,6 +38,5 @@ final readonly class DispatchResult
         public bool $propagationStopped,
         public float $durationMs,
         public array $listenerResults = [],
-    ) {
-    }
+    ) {}
 }

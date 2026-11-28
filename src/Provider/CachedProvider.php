@@ -41,8 +41,7 @@ final class CachedProvider implements ListenerProviderInterface
 
     public function __construct(
         private readonly ListenerProviderInterface $inner,
-    ) {
-    }
+    ) {}
 
     /**
      * @return iterable<int, callable>

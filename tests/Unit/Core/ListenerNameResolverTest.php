@@ -49,10 +49,8 @@ final class ListenerNameResolverTest extends TestCase
 
     public function testAnonymousClosuresAreNamedByDefinitionSite(): void
     {
-        $first = static function (): void {
-        };
-        $second = static function (): void {
-        };
+        $first = static function (): void {};
+        $second = static function (): void {};
 
         $a = $this->resolver->resolve($first);
         $b = $this->resolver->resolve($second);

@@ -181,10 +181,8 @@ final class FullPipelineTest extends TestCase
     public function testCachedProviderDaemonMode(): void
     {
         $inner = new ListenerProvider();
-        $inner->listen(UserCreated::class, static function (): void {
-        });
-        $inner->listen(OrderPlaced::class, static function (): void {
-        });
+        $inner->listen(UserCreated::class, static function (): void {});
+        $inner->listen(OrderPlaced::class, static function (): void {});
 
         $cached = new CachedProvider($inner);
 
