@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
-use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
+use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
 use PHPUnit\Framework\TestCase;

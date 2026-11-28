@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Tests\Conformance;
 
 use JsonException;
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\ContainerFailure;
 use KaririCode\Contract\Exception\NotFound;
 use KaririCode\Contract\Exception\Protocol;
 use KaririCode\Contract\Exception\Runtime;
 use KaririCode\Contract\Exception\Validation;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;

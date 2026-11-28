@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Provider;
 
-use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\Event;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Provider\ContainerProvider;
 use KaririCode\EventDispatcher\Tests\Fixtures\DomainEvent;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\FakeCircuit;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;

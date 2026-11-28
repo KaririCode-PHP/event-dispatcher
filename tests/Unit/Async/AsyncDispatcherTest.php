@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Async;
 
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Async\AsyncDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixtures\StoppableGenericEvent;

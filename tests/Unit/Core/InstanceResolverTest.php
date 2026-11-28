@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
-use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\InstanceResolver;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
+use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Tests\Fixtures\SendWelcomeEmail;
 use PHPUnit\Framework\TestCase;

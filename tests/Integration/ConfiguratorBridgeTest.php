@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
@@ -51,6 +51,23 @@ final class ConfiguratorBridgeTest extends TestCase
         $dispatcher = new EventDispatcher($provider);
         $dispatcher->dispatch(new UserCreated(1, 'test@test.com'));
         self::assertTrue($handler->invoked);
+    }
+
+    public function testCountsTheListenersOfEveryEventType(): void
+    {
+        $provider = new ListenerProvider();
+        $bridge = new ConfiguratorBridge($provider);
+
+        $registered = $bridge->registerFromConfig([
+            'listeners' => [
+                UserCreated::class => [['service' => SendWelcomeEmail::class], ['service' => SendWelcomeEmail::class]],
+                OrderPlaced::class => [['service' => SendWelcomeEmail::class]],
+            ],
+        ]);
+
+        self::assertSame(3, $registered);
+        self::assertSame(2, $provider->listenerCount(UserCreated::class));
+        self::assertSame(1, $provider->listenerCount(OrderPlaced::class));
     }
 
     public function testRegistersSubscribersFromConfig(): void

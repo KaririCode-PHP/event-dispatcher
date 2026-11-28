@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Integration\ClassDiscoveryBridge;
 use KaririCode\EventDispatcher\Tests\Fixtures\AbstractSubscriber;

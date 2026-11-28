@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
-use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Contract\EventSubscriber;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Core\SubscriberBinder;
+use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
