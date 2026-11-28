@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\EventDispatcher\Tests\Integration;
+
+use KaririCode\EventDispatcher\Exception\IntegrationException;
+use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
+use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The mocks mirror the ecosystem tracing contract (Contract V3 /
+ * Observability V3.1 / OpenTelemetry): spans end themselves via end().
+ */
+final class ObservabilityBridgeTest extends TestCase
+{
+    private function tracer(): object
+    {
+        return new class () {
+            /** @var list<object> */
+            public array $spans = [];
+
+            /** @param array<string, mixed> $attributes */
+            public function startSpan(string $name, array $attributes = []): object
+            {
+                $span = new class ($name, $attributes) {
+                    public bool $ended = false;
+                    public ?string $status = null;
+                    public string $statusMessage = '';
+                    public ?\Throwable $recorded = null;
+
+                    /** @param array<string, mixed> $attributes */
+                    public function __construct(public readonly string $name, public readonly array $attributes)
+                    {
+                    }
+
+                    public function setStatus(string $code, string $description = ''): void
+                    {
+                        $this->status = $code;
+                        $this->statusMessage = $description;
+                    }
+
+                    public function recordException(\Throwable $e): void
+                    {
+                        $this->recorded = $e;
+                    }
+
+                    public function end(): void
+                    {
+                        $this->ended = true;
+                    }
+                };
+                $this->spans[] = $span;
+
+                return $span;
+            }
+        };
+    }
+
+    private function metrics(): object
+    {
+        return new class () {
+            /** @var list<array{string, array<string, string>}> */
+            public array $increments = [];
+            /** @var list<array{string, float, array<string, string>}> */
+            public array $histograms = [];
+
+            /** @param array<string, string> $labels */
+            public function increment(string $name, array $labels = []): void
+            {
+                $this->increments[] = [$name, $labels];
+            }
+
+            /** @param array<string, string> $labels */
+            public function histogram(string $name, float $value, array $labels = []): void
+            {
+                $this->histograms[] = [$name, $value, $labels];
+            }
+        };
+    }
+
+    public function testSuccessfulListenerEndsSpanWithOkStatusAndRecordsMetrics(): void
+    {
+        $tracer = $this->tracer();
+        $metrics = $this->metrics();
+        $bridge = new ObservabilityBridge(tracer: $tracer, metrics: $metrics);
+
+        $bridge->process(new GenericEvent(), 'App\\Listener\\Handler::__invoke', static function (): void {
+        });
+
+        self::assertCount(1, $tracer->spans);
+        $span = $tracer->spans[0];
+        self::assertSame('event.listener', $span->name, 'span names must stay low-cardinality');
+        self::assertSame(GenericEvent::class, $span->attributes['event.class']);
+        self::assertSame('App\\Listener\\Handler::__invoke', $span->attributes['listener.name']);
+        self::assertTrue($span->ended);
+        self::assertSame('ok', $span->status);
+
+        self::assertSame(['event.listener.invocations'], array_column($metrics->increments, 0));
+        self::assertSame('event.listener.duration', $metrics->histograms[0][0]);
+        self::assertGreaterThanOrEqual(0.0, $metrics->histograms[0][1]);
+        self::assertSame(['event' => GenericEvent::class, 'listener' => 'App\\Listener\\Handler::__invoke'], $metrics->histograms[0][2]);
+    }
+
+    /**
+     * Regression (4.0.x): the bridge called $tracer->endSpan(), which the
+     * ecosystem tracer does not have, so every traced listener crashed.
+     */
+    public function testFailingListenerRecordsExceptionEndsSpanAndRethrows(): void
+    {
+        $tracer = $this->tracer();
+        $metrics = $this->metrics();
+        $bridge = new ObservabilityBridge(tracer: $tracer, metrics: $metrics);
+        $failure = new \RuntimeException('fail');
+
+        try {
+            $bridge->process(new GenericEvent(), 'FailingListener', static function () use ($failure): never {
+                throw $failure;
+            });
+            self::fail('Expected the listener exception to propagate');
+        } catch (\RuntimeException $e) {
+            self::assertSame($failure, $e);
+        }
+
+        $span = $tracer->spans[0];
+        self::assertTrue($span->ended);
+        self::assertSame('error', $span->status);
+        self::assertSame('fail', $span->statusMessage);
+        self::assertSame($failure, $span->recorded);
+        self::assertContains('event.listener.errors', array_column($metrics->increments, 0));
+    }
+
+    public function testWorksWithTracerOnly(): void
+    {
+        $tracer = $this->tracer();
+
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'Listener', static function (): void {
+        });
+
+        self::assertCount(1, $tracer->spans);
+    }
+
+    public function testWorksWithMetricsOnly(): void
+    {
+        $metrics = $this->metrics();
+
+        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'Listener', static function (): void {
+        });
+
+        self::assertCount(1, $metrics->histograms);
+    }
+
+    public function testMinimalSpanWithOnlyEndIsSupported(): void
+    {
+        $span = new class () {
+            public bool $ended = false;
+
+            public function end(): void
+            {
+                $this->ended = true;
+            }
+        };
+        $tracer = new class ($span) {
+            public function __construct(private readonly object $span)
+            {
+            }
+
+            /** @param array<string, mixed> $attributes */
+            public function startSpan(string $name, array $attributes = []): object
+            {
+                return $this->span;
+            }
+        };
+
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {
+        });
+
+        self::assertTrue($span->ended);
+    }
+
+    public function testIncompatibleTracerFailsFast(): void
+    {
+        $this->expectException(IntegrationException::class);
+        $this->expectExceptionCode(IntegrationException::INCOMPATIBLE_COLLABORATOR);
+
+        new ObservabilityBridge(tracer: new \stdClass());
+    }
+
+    public function testIncompatibleMetricsCollectorFailsFast(): void
+    {
+        $this->expectException(IntegrationException::class);
+
+        new ObservabilityBridge(metrics: new class () {
+            public function increment(string $name): void
+            {
+            }
+        });
+    }
+
+    public function testSpanWithoutEndIsReported(): void
+    {
+        $tracer = new class () {
+            /** @param array<string, mixed> $attributes */
+            public function startSpan(string $name, array $attributes = []): object
+            {
+                return new \stdClass();
+            }
+        };
+
+        $this->expectException(IntegrationException::class);
+        $this->expectExceptionCode(IntegrationException::UNEXPECTED_RESULT);
+
+        (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {
+        });
+    }
+
+    public function testRecordedDurationIsPlausible(): void
+    {
+        $metrics = $this->metrics();
+
+        (new ObservabilityBridge(metrics: $metrics))->process(new GenericEvent(), 'L', static function (): void {
+        });
+
+        self::assertGreaterThanOrEqual(0.0, $metrics->histograms[0][1]);
+        self::assertLessThan(60_000.0, $metrics->histograms[0][1]);
+    }
+}

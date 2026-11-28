@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\EventDispatcher\Tests\Unit\Middleware;
+
+use KaririCode\EventDispatcher\Exception\MiddlewareException;
+use KaririCode\EventDispatcher\Middleware\TimingMiddleware;
+use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
+use PHPUnit\Framework\TestCase;
+
+final class TimingMiddlewareTest extends TestCase
+{
+    public function testRecordsMeasurement(): void
+    {
+        $middleware = new TimingMiddleware();
+
+        $middleware->process(new GenericEvent(), 'Listener::handle', static function (): void {
+            usleep(1000);
+        });
+
+        $measurements = $middleware->measurements;
+        self::assertCount(1, $measurements);
+        self::assertInstanceOf(ListenerTiming::class, $measurements[0]);
+        self::assertSame(GenericEvent::class, $measurements[0]->eventClass);
+        self::assertSame('Listener::handle', $measurements[0]->listenerName);
+        self::assertGreaterThan(0.5, $measurements[0]->durationMs);
+    }
+
+    public function testTotalDurationMs(): void
+    {
+        $middleware = new TimingMiddleware();
+        $noop = static function (): void {
+            usleep(500);
+        };
+
+        $middleware->process(new GenericEvent(), 'A', $noop);
+        $middleware->process(new GenericEvent(), 'B', $noop);
+
+        self::assertGreaterThan(0.0, $middleware->totalDurationMs);
+        self::assertCount(2, $middleware->measurements);
+    }
+
+    public function testRecordsMeasurementEvenOnException(): void
+    {
+        $middleware = new TimingMiddleware();
+
+        try {
+            $middleware->process(new GenericEvent(), 'Failing', static function (): never {
+                throw new \RuntimeException('fail');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        self::assertCount(1, $middleware->measurements);
+    }
+
+    public function testReset(): void
+    {
+        $middleware = new TimingMiddleware();
+        $middleware->process(new GenericEvent(), 'A', static function (): void {
+        });
+
+        $middleware->reset();
+
+        self::assertSame([], $middleware->measurements);
+        self::assertSame(0.0, $middleware->totalDurationMs);
+    }
+
+    /**
+     * Regression (4.0.x): measurements grew without bound in workers.
+     */
+    public function testCapacityKeepsMostRecentMeasurementsInOrder(): void
+    {
+        $middleware = new TimingMiddleware(capacity: 3);
+
+        foreach (['A', 'B', 'C', 'D', 'E'] as $name) {
+            $middleware->process(new GenericEvent(), $name, static function (): void {
+            });
+        }
+
+        self::assertSame(
+            ['C', 'D', 'E'],
+            array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements),
+        );
+    }
+
+    public function testRejectsNonPositiveCapacity(): void
+    {
+        $this->expectException(MiddlewareException::class);
+        $this->expectExceptionCode(MiddlewareException::INVALID_ARGUMENT);
+
+        new TimingMiddleware(capacity: 0);
+    }
+
+    public function testDefaultCapacityIsOneThousand(): void
+    {
+        $middleware = new TimingMiddleware();
+        $noop = static function (): void {
+        };
+
+        for ($i = 0; $i < 1001; ++$i) {
+            $middleware->process(new GenericEvent(), "L{$i}", $noop);
+        }
+
+        self::assertCount(1000, $middleware->measurements);
+        self::assertSame('L1', $middleware->measurements[0]->listenerName);
+        self::assertSame('L1000', $middleware->measurements[999]->listenerName);
+    }
+
+    public function testCapacityOfOneKeepsOnlyTheLatest(): void
+    {
+        $middleware = new TimingMiddleware(capacity: 1);
+        $middleware->process(new GenericEvent(), 'A', static function (): void {
+        });
+        $middleware->process(new GenericEvent(), 'B', static function (): void {
+        });
+
+        self::assertSame(['B'], array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
+    }
+
+    public function testResetRestartsTheRingBuffer(): void
+    {
+        $middleware = new TimingMiddleware(capacity: 2);
+        $record = static function (TimingMiddleware $m, string $name): void {
+            $m->process(new GenericEvent(), $name, static function (): void {
+            });
+        };
+
+        foreach (['A', 'B', 'C'] as $name) {
+            $record($middleware, $name);
+        }
+        $middleware->reset();
+        foreach (['D', 'E', 'F'] as $name) {
+            $record($middleware, $name);
+        }
+
+        self::assertSame(['E', 'F'], array_map(static fn (ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
+    }
+
+    public function testDurationsArePlausible(): void
+    {
+        $middleware = new TimingMiddleware();
+        $middleware->process(new GenericEvent(), 'A', static function (): void {
+        });
+
+        self::assertGreaterThanOrEqual(0.0, $middleware->measurements[0]->durationMs);
+        self::assertLessThan(60_000.0, $middleware->measurements[0]->durationMs);
+    }
+}

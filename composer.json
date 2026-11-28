@@ -1,0 +1,83 @@
+{
+    "name": "kariricode/event-dispatcher",
+    "description": "PSR-14 event dispatcher with priority, type-hierarchy and wildcard providers, listener middleware, deferred dispatch, attribute and configuration discovery, and optional bridges to the KaririCode ecosystem.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "event",
+        "dispatcher",
+        "psr-14",
+        "event-driven",
+        "listener",
+        "subscriber",
+        "middleware",
+        "async",
+        "kariricode",
+        "arfa"
+    ],
+    "authors": [
+        {
+            "name": "Walmir Silva",
+            "email": "walmir.silva@kariricode.org"
+        }
+    ],
+    "homepage": "https://kariricode.org",
+    "require": {
+        "php": ">=8.4",
+        "psr/event-dispatcher": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.0",
+        "psr/container": "^2.0",
+        "psr/log": "^3.0"
+    },
+    "suggest": {
+        "psr/container": "Required by ContainerProvider and LazyListener; optional for ClassDiscoveryBridge and ConfiguratorBridge (PSR-11)",
+        "psr/log": "Required by LoggingMiddleware (PSR-3)",
+        "kariricode/class-discovery": "Supplies the class lists consumed by ClassDiscoveryBridge (#[EventListener], #[OnEvent])",
+        "kariricode/configurator": "Loads the listener configuration consumed by ConfiguratorBridge",
+        "kariricode/circuit-breaker": "Per-listener circuit breaking through CircuitBreakerBridge",
+        "kariricode/rate-limiter": "Per-listener rate limiting through RateLimiterBridge",
+        "kariricode/observability": "Listener spans and metrics through ObservabilityBridge",
+        "kariricode/processor-pipeline": "In-place event enrichment/validation through ProcessorPipelineBridge"
+    },
+    "autoload": {
+        "psr-4": {
+            "KaririCode\\EventDispatcher\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "KaririCode\\EventDispatcher\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test-coverage": "phpunit --coverage-html coverage",
+        "analyse": "phpstan analyse",
+        "cs-check": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "quality": [
+            "@cs-check",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "extra": {
+        "arfa": {
+            "version": "1.3",
+            "level": 1
+        }
+    }
+}
