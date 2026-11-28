@@ -82,34 +82,67 @@ final readonly class ClassDiscoveryBridge
 
         $reflection = new \ReflectionClass($className);
         $instance = null;
-        $registered = 0;
+        // One instance per class, created on first use and shared by its bindings.
+        $resolve = function () use (&$instance, $className): object {
+            return $instance ??= $this->instances->resolve($className);
+        };
 
-        if ($reflection->implementsInterface(EventSubscriber::class) && $reflection->isInstantiable()) {
-            $instance = $this->instances->resolve($className);
+        return $this->bindSubscriber($reflection, $resolve)
+            + $this->bindClassAttributes($reflection, $resolve)
+            + $this->bindMethodAttributes($reflection, $resolve);
+    }
 
-            if (!$instance instanceof EventSubscriber) {
-                throw InvalidListenerException::notASubscriber($className);
-            }
-
-            // First contribution to the count: a plain assignment.
-            $registered = $this->binder->bind($instance, $this->provider);
+    /**
+     * @param \ReflectionClass<object> $reflection
+     * @param \Closure(): object        $resolve
+     */
+    private function bindSubscriber(\ReflectionClass $reflection, \Closure $resolve): int
+    {
+        if (!$reflection->implementsInterface(EventSubscriber::class) || !$reflection->isInstantiable()) {
+            return 0;
         }
+
+        $instance = $resolve();
+
+        if (!$instance instanceof EventSubscriber) {
+            throw InvalidListenerException::notASubscriber($reflection->getName());
+        }
+
+        return $this->binder->bind($instance, $this->provider);
+    }
+
+    /**
+     * @param \ReflectionClass<object> $reflection
+     * @param \Closure(): object        $resolve
+     */
+    private function bindClassAttributes(\ReflectionClass $reflection, \Closure $resolve): int
+    {
+        $registered = 0;
 
         foreach ($reflection->getAttributes(EventListener::class) as $attribute) {
             $binding = $attribute->newInstance();
-            $instance ??= $this->instances->resolve($className);
-            $method = $binding->method ?? '__invoke';
+            $listener = $this->callable($resolve(), $binding->method ?? '__invoke');
 
-            $this->provider->listen($binding->event, $this->callable($instance, $method), $binding->priority);
+            $this->provider->listen($binding->event, $listener, $binding->priority);
             ++$registered;
         }
+
+        return $registered;
+    }
+
+    /**
+     * @param \ReflectionClass<object> $reflection
+     * @param \Closure(): object        $resolve
+     */
+    private function bindMethodAttributes(\ReflectionClass $reflection, \Closure $resolve): int
+    {
+        $registered = 0;
 
         foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
             foreach ($method->getAttributes(OnEvent::class) as $attribute) {
                 $binding = $attribute->newInstance();
-                $instance ??= $this->instances->resolve($className);
 
-                $this->provider->listen($binding->event, $this->callable($instance, $method->getName()), $binding->priority);
+                $this->provider->listen($binding->event, $this->callable($resolve(), $method->getName()), $binding->priority);
                 ++$registered;
             }
         }

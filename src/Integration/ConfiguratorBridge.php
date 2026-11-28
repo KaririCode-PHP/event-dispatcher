@@ -87,30 +87,40 @@ final readonly class ConfiguratorBridge
     {
         $registered = 0;
 
-        foreach ($listeners as $eventName => $bindings) {
-            if (!is_string($eventName) || !is_array($bindings)) {
-                throw ProviderException::invalidConfiguration("listeners.{$eventName}", 'a list of bindings');
-            }
-
-            foreach ($bindings as $index => $binding) {
-                $path = "listeners.{$eventName}.{$index}";
-                $serviceId = is_array($binding) ? ($binding['service'] ?? null) : null;
-                $method = is_array($binding) ? ($binding['method'] ?? '__invoke') : null;
-                $priority = is_array($binding) ? ($binding['priority'] ?? 0) : null;
-
-                if (!is_string($serviceId) || !is_string($method) || !is_int($priority)) {
-                    throw ProviderException::invalidConfiguration(
-                        $path,
-                        "['service' => string, 'method' => ?string, 'priority' => ?int]",
-                    );
-                }
-
-                $this->provider->listen($eventName, $this->listener($serviceId, $method), $priority);
-                ++$registered;
-            }
+        foreach (array_keys($listeners) as $eventName) {
+            $registered += $this->registerBindings($eventName, $listeners[$eventName]);
         }
 
         return $registered;
+    }
+
+    private function registerBindings(int|string $eventName, mixed $bindings): int
+    {
+        if (!is_string($eventName) || !is_array($bindings)) {
+            throw ProviderException::invalidConfiguration("listeners.{$eventName}", 'a list of bindings');
+        }
+
+        foreach (array_keys($bindings) as $index) {
+            $this->registerBinding($eventName, "listeners.{$eventName}.{$index}", $bindings[$index]);
+        }
+
+        return count($bindings);
+    }
+
+    private function registerBinding(string $eventName, string $path, mixed $binding): void
+    {
+        $serviceId = is_array($binding) ? ($binding['service'] ?? null) : null;
+        $method = is_array($binding) ? ($binding['method'] ?? '__invoke') : null;
+        $priority = is_array($binding) ? ($binding['priority'] ?? 0) : null;
+
+        if (!is_string($serviceId) || !is_string($method) || !is_int($priority)) {
+            throw ProviderException::invalidConfiguration(
+                $path,
+                "['service' => string, 'method' => ?string, 'priority' => ?int]",
+            );
+        }
+
+        $this->provider->listen($eventName, $this->listener($serviceId, $method), $priority);
     }
 
     /**

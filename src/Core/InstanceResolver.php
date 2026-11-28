@@ -37,6 +37,7 @@ final readonly class InstanceResolver
     {
         if ($this->container !== null && $this->container->has($className)) {
             try {
+                /** @var mixed $service PSR-11 get() returns mixed; checked below. */
                 $service = $this->container->get($className);
             } catch (\Throwable $e) {
                 throw ProviderException::resolutionFailed($className, $e);
@@ -53,6 +54,6 @@ final readonly class InstanceResolver
             throw InvalidListenerException::classNotFound($className);
         }
 
-        return new $className();
+        return new \ReflectionClass($className)->newInstance();
     }
 }

@@ -1,43 +1,41 @@
 # Contributing to KaririCode EventDispatcher
 
+Part of the KaririCode Framework. Contributions follow **ARFA 1.3 (Level 1)**
+and the **KaririCode Specification V4.3.3**. A pull request is mergeable only
+when `composer check` passes.
+
 ## Requirements
 
-- PHP 8.4+
-- Composer 2.x
-
-## Setup
+- PHP 8.4+ and Composer 2
+- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
+  1.2.2, checked against its published SHA-256; pcov or Xdebug for mutation
+  testing
 
 ```bash
-git clone git@github.com:kariricode-framework/kariricode-event-dispatcher.git
-cd kariricode-event-dispatcher
-composer install
+git clone https://github.com/KaririCode-PHP/event-dispatcher.git
+cd event-dispatcher
+composer install     # the runtime and psr/container, psr/log for the tests, from composer.lock
+kcode init           # the toolchain pinned in devkit.php, into .kcode/ (ADR-009)
+composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
+composer security    # validate, audit of both locks, secret scan
 ```
 
 ## Quality Gates
 
-Every pull request must pass:
-
-```bash
-composer quality       # cs-check + analyse + test
-```
-
-| Gate | Command | Configuration |
+| Gate | Command | Must report |
 |---|---|---|
-| Code style | `composer cs-check` (`composer cs-fix` to apply) | `.php-cs-fixer.dist.php` — PSR-12, alphabetical imports, no unused imports, `declare(strict_types=1)` |
-| Static analysis | `composer analyse` | `phpstan.neon` — level max + phpstan-strict-rules on `src/` |
-| Tests | `composer test` | `phpunit.xml.dist` — suites Unit, Integration, Conformance |
+| Tests | `composer test` (`kcode test --testsuite=unit` for one suite) | OK, no warnings, risky tests or deprecations |
+| Conformance | `composer test-conformance` | OK |
+| PHPStan, level max, strict rules, cognitive complexity ≤ 15 | `composer phpstan` | `[OK] No errors` |
+| Psalm, error level 1 | `composer psalm` | `No errors found!` |
+| PER Coding Style | `composer cs-check` (`composer cs-fix` to apply) | 0 files to fix |
+| Complexity (§13) | `composer complexity` | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4; `tools/complexity-baseline.json` may only shrink |
+| Mutation testing | `composer mutation` | MSI ≥ 80 and covered MSI ≥ 95 |
+| Security | `composer security` | valid manifest and lock, no advisories in either lock, no secrets |
+| SBOM | `composer sbom` | CycloneDX 1.5 written to `sbom.cdx.json` |
 
-Run a single suite with `vendor/bin/phpunit --testsuite Conformance`.
-
-Two further gates need a coverage driver (pcov or Xdebug):
-
-| Gate | Command | Target |
-|---|---|---|
-| Coverage | `php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text` | 100% of lines and methods |
-| Mutation testing | `infection --threads=max` (Infection as PHAR or global install; reads `infection.json5`) | covered MSI >= 95 (`minCoveredMsi`) |
-
-A new surviving mutant is either killed with a test or documented as
-equivalent in SPEC-001 §13.
+A surviving mutant is either killed with a test or documented as equivalent
+in SPEC-001.
 
 ## Code Standards
 
@@ -110,7 +108,7 @@ YYYY-MM-DD
 
 1. Branch from `main`.
 2. Write the failing test first.
-3. Implement, then run `composer quality`.
+3. Implement, then run `composer check`.
 4. Add an entry under `[Unreleased]` in `CHANGELOG.md`.
 5. Reference the ADRs/SPEC sections your change touches.
 

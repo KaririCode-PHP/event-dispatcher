@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Core;
 
 use KaririCode\EventDispatcher\Contract\NamedListener;
+use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 
 /**
  * Derives a stable, human-readable identity for any PHP callable.
@@ -39,6 +40,28 @@ final readonly class ListenerNameResolver
 {
     public function resolve(callable $listener): string
     {
+        /**
+         * PHPStan does not narrow `callable` to its three forms and needs the
+         * last two arms; Psalm narrows it and sees the default as unreachable.
+         *
+         * @psalm-suppress TypeDoesNotContainType
+         */
+        return match (true) {
+            is_object($listener) => $this->objectName($listener),
+            is_array($listener) => self::methodName($listener[0], $listener[1]),
+            is_string($listener) => $listener,
+            // A callable is an object, an array or a string; nothing else reaches here.
+            default => throw InvalidListenerException::notCallable($listener),
+        };
+    }
+
+    private static function methodName(object|string $target, string $method): string
+    {
+        return (is_object($target) ? $target::class : $target) . '::' . $method;
+    }
+
+    private function objectName(object $listener): string
+    {
         if ($listener instanceof NamedListener) {
             return $listener->listenerName;
         }
@@ -47,17 +70,7 @@ final readonly class ListenerNameResolver
             return $this->closureName($listener);
         }
 
-        if (is_array($listener)) {
-            [$target, $method] = $listener;
-
-            return (is_object($target) ? $target::class : $target) . '::' . $method;
-        }
-
-        if (is_object($listener)) {
-            return $listener::class . '::__invoke';
-        }
-
-        return is_string($listener) ? $listener : get_debug_type($listener);
+        return $listener::class . '::__invoke';
     }
 
     private function closureName(\Closure $closure): string

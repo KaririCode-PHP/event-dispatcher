@@ -73,7 +73,7 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
 
             throw $e;
         } finally {
-            $this->record($labels, (hrtime(true) - $start) / 1e6, $error !== null);
+            $this->record($labels, (float) (hrtime(true) - $start) / 1e6, $error !== null);
             if ($span !== null) {
                 $this->endSpan($span, $error);
             }

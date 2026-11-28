@@ -1,7 +1,21 @@
 includes:
-    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    # phpstan-strict-rules, as before (ADR-009), and Spec V4.3.3 §13:
+    # cognitive complexity <= 15 per method. kcode installs both with the
+    # toolchain (devkit.php).
+    - .kcode/vendor/phpstan/phpstan-strict-rules/rules.neon
+    - .kcode/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
 
 parameters:
     level: max
+    phpVersion: 80400
+    # src only: the strict rules flag two idioms in the shared tools, which
+    # the components without them analyse at level max (ADR-009), as
+    # kariricode/authenticator does.
     paths:
         - src
+    treatPhpDocTypesAsCertain: false
+    cognitive_complexity:
+        function: 15
+        class: 1000
+        dependency_tree: 1000
+        dependency_tree_types: []

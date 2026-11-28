@@ -62,6 +62,7 @@ final class EventDispatcher implements EventDispatcherInterface
      */
     public function dispatch(object $event): object
     {
+        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 break;
@@ -89,6 +90,7 @@ final class EventDispatcher implements EventDispatcherInterface
         $listenerResults = [];
         $propagationStopped = false;
 
+        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 $propagationStopped = true;
@@ -104,13 +106,13 @@ final class EventDispatcher implements EventDispatcherInterface
                 $this->invokeListener($event, $listener);
                 $listenerResults[] = new ListenerResult(
                     listenerName: $listenerName,
-                    durationMs: (hrtime(true) - $listenerStart) / 1e6,
+                    durationMs: (float) (hrtime(true) - $listenerStart) / 1e6,
                     succeeded: true,
                 );
             } catch (\Throwable $e) {
                 $listenerResults[] = new ListenerResult(
                     listenerName: $listenerName,
-                    durationMs: (hrtime(true) - $listenerStart) / 1e6,
+                    durationMs: (float) (hrtime(true) - $listenerStart) / 1e6,
                     succeeded: false,
                     error: $e,
                 );
@@ -122,7 +124,7 @@ final class EventDispatcher implements EventDispatcherInterface
             metadata: $metadata,
             listenersInvoked: count($listenerResults),
             propagationStopped: $propagationStopped,
-            durationMs: (hrtime(true) - $start) / 1e6,
+            durationMs: (float) (hrtime(true) - $start) / 1e6,
             listenerResults: $listenerResults,
         );
     }
@@ -138,6 +140,7 @@ final class EventDispatcher implements EventDispatcherInterface
      */
     public function dispatchUntil(object $event, \Closure $condition): object
     {
+        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 break;

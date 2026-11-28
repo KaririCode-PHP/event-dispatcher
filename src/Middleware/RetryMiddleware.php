@@ -38,15 +38,6 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  */
 final readonly class RetryMiddleware implements ListenerMiddleware
 {
-    /** @var \Closure(\Throwable): bool */
-    private \Closure $retryable;
-
-    /** @var \Closure(int): void */
-    private \Closure $sleep;
-
-    /** @var \Closure(): float */
-    private \Closure $random;
-
     /**
      * @param \Closure(\Throwable): bool|null $retryable decides whether a throwable is retried (default: every throwable)
      * @param \Closure(int): void|null        $sleep     waits the given number of microseconds (default: usleep)
@@ -56,9 +47,9 @@ final readonly class RetryMiddleware implements ListenerMiddleware
         private int $maxAttempts = 3,
         private int $baseDelayMs = 100,
         private float $multiplier = 2.0,
-        ?\Closure $retryable = null,
-        ?\Closure $sleep = null,
-        ?\Closure $random = null,
+        private ?\Closure $retryable = null,
+        private ?\Closure $sleep = null,
+        private ?\Closure $random = null,
     ) {
         if ($maxAttempts < 1) {
             throw MiddlewareException::invalidArgument(self::class, 'maxAttempts', $maxAttempts, '>= 1');
@@ -69,12 +60,6 @@ final readonly class RetryMiddleware implements ListenerMiddleware
         if ($multiplier < 1.0) {
             throw MiddlewareException::invalidArgument(self::class, 'multiplier', $multiplier, '>= 1.0');
         }
-
-        $this->retryable = $retryable ?? static fn (\Throwable $e): bool => true;
-        $this->sleep = $sleep ?? static function (int $microseconds): void {
-            usleep($microseconds);
-        };
-        $this->random = $random ?? static fn (): float => mt_rand() / (mt_getrandmax() + 1);
     }
 
     public function process(object $event, string $listener, \Closure $next): void
@@ -85,7 +70,7 @@ final readonly class RetryMiddleware implements ListenerMiddleware
 
                 return;
             } catch (\Throwable $e) {
-                if ($attempt >= $this->maxAttempts || !($this->retryable)($e)) {
+                if ($attempt >= $this->maxAttempts || !$this->isRetryable($e)) {
                     throw $e;
                 }
 
@@ -94,11 +79,23 @@ final readonly class RetryMiddleware implements ListenerMiddleware
         }
     }
 
+    private function isRetryable(\Throwable $error): bool
+    {
+        return $this->retryable === null || ($this->retryable)($error);
+    }
+
     private function backoff(int $attempt): void
     {
-        $delayMs = $this->baseDelayMs * ($this->multiplier ** ($attempt - 1));
-        $jitter = 0.5 + ($this->random)();
+        $delayMs = (float) $this->baseDelayMs * $this->multiplier ** (float) ($attempt - 1);
+        $jitter = 0.5 + ($this->random === null ? (float) mt_rand() / (float) (mt_getrandmax() + 1) : ($this->random)());
+        $microseconds = (int) round($delayMs * $jitter * 1000.0);
 
-        ($this->sleep)((int) round($delayMs * $jitter * 1000));
+        if ($this->sleep === null) {
+            usleep($microseconds);
+
+            return;
+        }
+
+        ($this->sleep)($microseconds);
     }
 }

@@ -29,10 +29,15 @@ final readonly class EventTypeResolver
      */
     public function resolve(object $event): array
     {
+        // Both return false only for a class name that cannot be loaded; an
+        // object's class is always loaded.
+        $parents = class_parents($event);
+        $interfaces = class_implements($event);
+
         return [
             $event::class,
-            ...array_values(class_parents($event)),
-            ...array_values(class_implements($event)),
+            ...array_values($parents === false ? [] : $parents),
+            ...array_values($interfaces === false ? [] : $interfaces),
         ];
     }
 }

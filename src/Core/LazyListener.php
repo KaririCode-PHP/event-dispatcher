@@ -42,6 +42,7 @@ final readonly class LazyListener implements NamedListener
     public function __invoke(object $event): void
     {
         try {
+            /** @var mixed $service PSR-11 get() returns mixed; checked below. */
             $service = $this->container->get($this->serviceId);
         } catch (\Throwable $e) {
             throw ProviderException::resolutionFailed($this->serviceId, $e);

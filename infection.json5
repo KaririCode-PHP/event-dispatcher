@@ -1,16 +1,22 @@
 {
-    "$schema": "https://raw.githubusercontent.com/infection/infection/master/resources/schema.json",
-    "source": {
-        "directories": ["src"]
-    },
-    "timeout": 20,
+    "$schema": ".kcode/vendor/infection/infection/resources/schema.json",
+    // Spec V4.3.3 §19.4 and §29.1: MSI >= 80; this package keeps its own
+    // covered-MSI target of 95 (ADR-009). The suites keep no state outside
+    // the process, so mutant runs can share the machine.
+    "source": { "directories": ["src"] },
+    "timeout": 30,
     "logs": {
         "text": "build/infection/infection.log",
         "summary": "build/infection/summary.log"
     },
-    "mutators": {
-        "@default": true
+    "tmpDir": "build/infection/tmp",
+    "phpUnit": {
+        "configDir": ".",
+        "customPath": ".kcode/vendor/bin/phpunit"
     },
-    "minCoveredMsi": 95,
-    "testFramework": "phpunit"
+    "mutators": { "@default": true },
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=unit,integration",
+    "minMsi": 80,
+    "minCoveredMsi": 95
 }

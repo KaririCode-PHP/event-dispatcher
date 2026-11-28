@@ -61,7 +61,7 @@ final class TimingMiddleware implements ListenerMiddleware
         try {
             $next($event);
         } finally {
-            $this->record(new ListenerTiming($event::class, $listener, (hrtime(true) - $start) / 1e6));
+            $this->record(new ListenerTiming($event::class, $listener, (float) (hrtime(true) - $start) / 1e6));
         }
     }
 

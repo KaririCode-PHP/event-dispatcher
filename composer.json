@@ -21,18 +21,12 @@
             "email": "walmir.silva@kariricode.org"
         }
     ],
-    "homepage": "https://kariricode.org",
     "require": {
-        "php": ">=8.4",
+        "php": "^8.4",
         "kariricode/contract": "^2.11",
         "psr/event-dispatcher": "^1.0"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.64",
-        "phpstan/phpstan": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0",
-        "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^11.0",
         "psr/container": "^2.0",
         "psr/log": "^3.0"
     },
@@ -59,26 +53,57 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "config": {
-        "optimize-autoloader": true,
-        "preferred-install": "dist",
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit",
-        "test-coverage": "phpunit --coverage-html coverage",
-        "analyse": "phpstan analyse",
-        "cs-check": "php-cs-fixer fix --dry-run --diff",
-        "cs-fix": "php-cs-fixer fix",
-        "quality": [
+        "test": "kcode test",
+        "test-unit": "kcode test --testsuite=unit,integration",
+        "test-conformance": "kcode test --testsuite=conformance",
+        "phpstan": "kcode run phpstan analyse --no-progress --memory-limit=1G",
+        "psalm": "kcode run psalm --no-cache --show-info=false",
+        "complexity": "@php tools/complexity.php",
+        "mutation": [
+            "Composer\\Config::disableProcessTimeout",
+            "kcode run infection --threads=max --no-progress --show-mutations=0"
+        ],
+        "security": [
+            "@composer validate --strict",
+            "@composer audit --locked",
+            "@composer audit --locked --working-dir=.kcode",
+            "@php tools/secret-scan.php",
+            "@php tools/secret-scan.php --self-test"
+        ],
+        "sbom": "@php tools/sbom.php sbom.cdx.json",
+        "cs-check": "kcode cs:fix --check",
+        "cs-fix": "kcode cs:fix",
+        "check": [
             "@cs-check",
-            "@analyse",
-            "@test"
+            "@phpstan",
+            "@psalm",
+            "@complexity",
+            "@test",
+            "@mutation"
         ]
     },
     "extra": {
-        "arfa": {
-            "version": "1.3",
-            "level": 1
+        "kariricode": {
+            "arfa": {
+                "version": "1.3",
+                "level": 1
+            },
+            "asvs": {
+                "version": "5.0",
+                "level": 2
+            },
+            "spec": "4.3.3",
+            "error-code-range": "ED 8100–8199"
+        },
+        "branch-alias": {
+            "dev-main": "4.x-dev"
         }
+    },
+    "support": {
+        "issues": "https://github.com/KaririCode-PHP/event-dispatcher/issues",
+        "source": "https://github.com/KaririCode-PHP/event-dispatcher"
     }
 }

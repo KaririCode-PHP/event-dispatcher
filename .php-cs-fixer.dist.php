@@ -2,21 +2,15 @@
 
 declare(strict_types=1);
 
-/*
- * Code style gate for kariricode/event-dispatcher.
- *
- * PSR-12 baseline plus the KaririCode Spec V4.0 import rules
- * (alphabetical, no unused imports) and strict types in every file.
- */
-$finder = PhpCsFixer\Finder::create()
-    ->in([__DIR__ . '/src', __DIR__ . '/tests']);
-
+// PER Coding Style (Spec V4.3.3 §25 pins 3.1). php-cs-fixer 3.95 implements up to 3.0;
+// the three points E-046 names — `fn(` without a space, a blank line after
+// `namespace`, no hard line limit — are already enforced by the 3.0 rules.
 return (new PhpCsFixer\Config())
-    ->setRiskyAllowed(true)
+    ->setRiskyAllowed(false)
     ->setRules([
-        '@PSR12' => true,
-        'declare_strict_types' => true,
-        'no_unused_imports' => true,
-        'ordered_imports' => ['sort_algorithm' => 'alpha', 'imports_order' => ['class', 'function', 'const']],
+        '@PER-CS3.0' => true,
     ])
-    ->setFinder($finder);
+    ->setFinder(
+        PhpCsFixer\Finder::create()
+            ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/tools']),
+    );

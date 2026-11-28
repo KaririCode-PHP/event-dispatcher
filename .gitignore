@@ -1,6 +1,7 @@
 /vendor/
-/composer.lock
-/.phpunit.cache/
-/.php-cs-fixer.cache
-/coverage/
+/.kcode/
 /build/
+/.phpunit.cache/
+/.phpstan.cache/
+/.php-cs-fixer.cache
+/sbom.cdx.json

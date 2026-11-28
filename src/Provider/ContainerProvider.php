@@ -85,6 +85,7 @@ final class ContainerProvider implements ListenerProviderInterface
     private function resolve(string $serviceId, ?string $method): callable
     {
         try {
+            /** @var mixed $service PSR-11 get() returns mixed; checked below. */
             $service = $this->container->get($serviceId);
         } catch (\Throwable $e) {
             throw ProviderException::resolutionFailed($serviceId, $e);

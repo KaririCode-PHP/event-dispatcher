@@ -61,9 +61,9 @@ final readonly class AsyncDispatcher
      */
     public function dispatch(object $event): object
     {
-        /** @var list<\Fiber<mixed, mixed, mixed, mixed>> $running */
         $running = [];
 
+        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 break;
@@ -105,6 +105,7 @@ final readonly class AsyncDispatcher
         $listenerResults = [];
         $propagationStopped = false;
 
+        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 $propagationStopped = true;
@@ -126,13 +127,13 @@ final readonly class AsyncDispatcher
 
                 $listenerResults[] = new ListenerResult(
                     listenerName: $listenerName,
-                    durationMs: (hrtime(true) - $listenerStart) / 1e6,
+                    durationMs: (float) (hrtime(true) - $listenerStart) / 1e6,
                     succeeded: true,
                 );
             } catch (\Throwable $e) {
                 $listenerResults[] = new ListenerResult(
                     listenerName: $listenerName,
-                    durationMs: (hrtime(true) - $listenerStart) / 1e6,
+                    durationMs: (float) (hrtime(true) - $listenerStart) / 1e6,
                     succeeded: false,
                     error: $e,
                 );
@@ -144,13 +145,14 @@ final readonly class AsyncDispatcher
             metadata: $metadata,
             listenersInvoked: count($listenerResults),
             propagationStopped: $propagationStopped,
-            durationMs: (hrtime(true) - $start) / 1e6,
+            durationMs: (float) (hrtime(true) - $start) / 1e6,
             listenerResults: $listenerResults,
         );
     }
 
     /**
-     * @return \Fiber<mixed, mixed, mixed, mixed>
+     * @phpstan-return \Fiber<mixed, mixed, mixed, mixed>
+     * @psalm-return \Fiber Psalm 6 declares no template parameters on Fiber
      */
     private function fiberFor(mixed $listener, object $event): \Fiber
     {

@@ -48,7 +48,7 @@ final class LoggingMiddleware implements ListenerMiddleware
 
         try {
             $next($event);
-            $durationMs = (hrtime(true) - $start) / 1e6;
+            $durationMs = (float) (hrtime(true) - $start) / 1e6;
 
             $this->logger->log($this->successLevel, 'Listener completed', [
                 'event' => $eventClass,
@@ -56,7 +56,7 @@ final class LoggingMiddleware implements ListenerMiddleware
                 'duration_ms' => round($durationMs, 3),
             ]);
         } catch (\Throwable $e) {
-            $durationMs = (hrtime(true) - $start) / 1e6;
+            $durationMs = (float) (hrtime(true) - $start) / 1e6;
 
             $this->logger->log($this->errorLevel, 'Listener failed', [
                 'event' => $eventClass,
