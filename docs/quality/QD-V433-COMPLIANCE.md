@@ -13,6 +13,12 @@ dependencies, at `0d6d58b`. The status turns FAIL if a gate fails. PASS
 covers the automated gates (G1, G4, G5, G6); G3 needs a second reviewer
 (§8). No score is assigned (E-006).
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change.
+
 ## 1. Gates (Spec V4.3.3 §29.1)
 
 Measured locally on 2026-11-28 (§2). CI reported the same tests and the
@@ -110,7 +116,7 @@ requires.
 | Rate-limit keys of distinct listeners never collide | `RateLimiterBridgeTest::testDistinctListenersNeverShareABucket` |
 | Timing data is bounded in long-running workers | `TimingMiddlewareTest::testCapacityKeepsMostRecentMeasurementsInOrder` |
 | Container failures do not leak the container's message | `ExceptionTest::testResolutionFailedKeepsTheContainerErrorAsPrevious` |
-| No secrets committed | `tools/secret-scan.php` and its self-test |
+| No secrets committed | `kcode secret:scan` and its self-test |
 
 SECURITY.md keeps the threat model, the residual risks and the supply-chain
 controls.

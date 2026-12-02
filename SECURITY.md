@@ -57,7 +57,7 @@ with a test:
 | Rate-limit keys of distinct listeners never collide | `RateLimiterBridgeTest::testDistinctListenersNeverShareABucket` |
 | Timing data stays within its capacity | `TimingMiddlewareTest::testCapacityKeepsMostRecentMeasurementsInOrder` |
 | Every exception carries its code and belongs to one contract family | `ArfaConformanceTest`, `ExceptionTest` |
-| No secrets committed | `tools/secret-scan.php` and its self-test |
+| No secrets committed | `kcode secret:scan` and its self-test |
 
 ## Supply Chain
 

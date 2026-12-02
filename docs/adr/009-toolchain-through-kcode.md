@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — V4.1.0
+Accepted; amended 2026-12-02 (KaririCode Devkit 1.3.1) — V4.1.0
 
 ## Date
 
@@ -43,7 +43,7 @@ packages run their gates this way and share `tools/complexity.php`,
 | Style | PSR-12 with sorted, used imports | PER Coding Style 3.0 (`@PER-CS3.0`), the version php-cs-fixer implements of the 3.1 the Spec pins (E-046) |
 | PHPStan | level max and the strict rules on `src` | the same, plus the cognitive rule; the shared tools stay out, because the strict rules flag two idioms in them, which the components without those rules analyse at level max |
 | Psalm | none | error level 1 on `src`, no baseline; `PropertyNotSetInConstructor` suppressed by name for the two virtual properties of TimingMiddleware, which Psalm 6.19 does not model |
-| Complexity | none | `tools/complexity.php` over `src`, empty baseline |
+| Complexity | none | `kcode complexity` over `src`, empty baseline |
 | Mutation testing | covered MSI ≥ 95, run by hand | `composer mutation` through kcode, every thread: MSI ≥ 80 (the Spec) and covered MSI ≥ 95 (this package's target, kept) |
 | `composer security` | none | `composer validate --strict`, the audit of the runtime lock and of `.kcode/composer.lock`, the secret scan and its self-test |
 | CI | none | the gates on PHP 8.4 with pcov, kcode pinned by version and SHA-256; the suites on PHP 8.5 with the lowest versions the constraints allow; dependency review on pull requests |
@@ -65,6 +65,13 @@ same commit fixes them without changing behaviour:
 - `ListenerNameResolver::resolve()` matches the three forms of a callable.
   PHPStan does not narrow `callable` and needs the explicit arms, Psalm does
   and calls the last one unreachable: the one `@psalm-suppress` in `src`.
+
+Amended 2026-12-02: the complexity check, the secret scan and the SBOM
+run from KaririCode Devkit 1.3.1 (`kcode complexity`, `kcode secret:scan`,
+`kcode sbom`), which ships them since 1.3.0. The copies in `tools/` are
+gone, `tools/complexity-baseline.json` lists the accepted breaches, CI
+pins kcode 1.3.1 by version and SHA-256, and the tool versions pinned in
+`devkit.php` do not change.
 
 ## Consequences
 
@@ -91,5 +98,5 @@ same commit fixes them without changing behaviour:
 ## References
 
 - KaririCode Specification V4.3.3 §13, §19, §24, §25, §29, §31, §32; errata E-045, E-046.
-- KaririCode Devkit 1.2.2: https://github.com/KaririCode-PHP/devkit/releases/tag/v1.2.2
+- KaririCode Devkit 1.3.1: https://github.com/KaririCode-PHP/devkit/releases/tag/v1.3.1
 - kariricode/authenticator ADR-011, kariricode/template ADR-010.

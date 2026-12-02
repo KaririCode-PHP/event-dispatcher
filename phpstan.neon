@@ -8,9 +8,8 @@ includes:
 parameters:
     level: max
     phpVersion: 80400
-    # src only: the strict rules flag two idioms in the shared tools, which
-    # the components without them analyse at level max (ADR-009), as
-    # kariricode/authenticator does.
+    # src only, with the strict rules (ADR-009), as kariricode/authenticator
+    # does; the shared checks run from kcode.
     paths:
         - src
     treatPhpDocTypesAsCertain: false
