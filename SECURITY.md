@@ -42,22 +42,26 @@ PSR-11 container ─────────► LazyListener ──────�
 | Data in logs and traces | `LoggingMiddleware` logs the event class, the listener name and timings, never the event; `ObservabilityBridge` labels spans and metrics with the event class and the listener name only | On failure both record the listener exception's message (`error` log field, span status description): keep secrets out of exception messages | V14 Data Protection, V16 Security Logging and Error Handling |
 | Incompatible collaborator behind a bridge | Circuit, limiter and processor bridges are typed on kariricode/contract (ADR-011); the duck-typed `ObservabilityBridge` checks its collaborators when constructed (ED_8153) and the span it receives (ED_8154) | A collaborator that implements a port incorrectly is outside this package's control | V15.2 Security Architecture and Dependencies |
 
-## ASVS 5.0
+## ASVS 5.0 requirement map
 
-Level 2 is the target. The controls above map to these requirements, each
-with a test:
+The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so each
+row names what the package does toward a requirement and what stays with the
+application; the threat model above gives the reasoning. Requirement texts:
+[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
 
-| Control | Test |
-|---|---|
-| Malformed configuration fails fast with the offending path | `ConfiguratorBridgeTest::testMalformedConfigurationFailsFastWithPath` |
-| Unknown classes, non-subscribers and unknown methods are rejected at registration | `ConfiguratorBridgeTest::testUnknownListenerClassFailsFastWithoutContainer`, `::testNonSubscriberClassFailsFast`, `::testUnknownMethodWithoutContainerFailsFast`, `ClassDiscoveryBridgeTest` |
-| Only trailing-`*` wildcard patterns are accepted | `WildcardProviderTest::testRejectsInvalidPatterns` |
-| The same event instance reaches every listener; a stopped event reaches no further listener | `Psr14ConformanceTest::testDispatchReturnsSameInstanceWithListeners`, `::testStoppableEventIsRespected` |
-| A pipeline cannot replace the event | `ProcessorPipelineBridgeTest::testPipelineReturningDifferentEventIsRejected` |
-| Rate-limit keys of distinct listeners never collide | `RateLimiterBridgeTest::testDistinctListenersNeverShareABucket` |
-| Timing data stays within its capacity | `TimingMiddlewareTest::testCapacityKeepsMostRecentMeasurementsInOrder` |
-| Every exception carries its code and belongs to one contract family | `ArfaConformanceTest`, `ExceptionTest` |
-| No secrets committed | `kcode secret:scan` and its self-test |
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V1.2.9 regular expressions | 2 | wildcard listeners accept only `prefix*` and match with `str_starts_with()`; no regular expression is built from a pattern | — | `WildcardProviderTest::testRejectsInvalidPatterns` |
+| V1.3.2 dynamic code | 1 | configuration and discovery build only classes that exist, through the container or a no-argument constructor; subscribers must implement `EventSubscriber` and methods must be public; a malformed entry fails at boot with its path | treat listener configuration as code; never build it from request data | `ConfiguratorBridgeTest::testMalformedConfigurationFailsFastWithPath`, `testUnknownListenerClassFailsFastWithoutContainer`, `testNonSubscriberClassFailsFast`, `testUnknownMethodWithoutContainerFailsFast`, `ClassDiscoveryBridgeTest` |
+| V2.4.1 anti-automation | 2 | `RateLimiterBridge` limits each listener in its own bucket; keys are `rawurlencode()`d, so distinct listeners never share one | set the limits on listeners that call external systems | `RateLimiterBridgeTest::testDistinctListenersNeverShareABucket` |
+| V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; `composer security` audits both locks (see Supply Chain) | keep the application's own inventory | CI, `composer sbom` |
+| V15.1.3, V15.2.2 resource-demanding functionality | 2 | the threat model names it; `TimingMiddleware` keeps a fixed-size ring buffer; `RetryMiddleware` validates its options and takes a non-blocking `sleep` | flush or discard each `DeferredDispatcher`, which has no bound; pass `sleep:` under an event loop | `TimingMiddlewareTest::testCapacityKeepsMostRecentMeasurementsInOrder`, `RetryMiddlewareTest::testRejectsInvalidOptions` |
+| V16.2.5 sensitive data in logs | 2 | `LoggingMiddleware` records the event class, the listener and the duration, never the event; `ObservabilityBridge` labels spans and metrics the same way | keep secrets out of listener exception messages, which failure records carry | `LoggingMiddlewareTest::testRecordsCarryEventListenerAndDuration`, `testFailureRecordCarriesErrorDetails` |
+| V16.5.1 generic error messages | 2 | messages carry an `[ED_81xx]` code and name classes, methods, listeners, service ids and configuration paths, never event data or configuration values; container failures stay in `getPrevious()` | answer clients without exception messages | `ExceptionTest`, `ArfaConformanceTest` |
+| V16.5.2 external resource failures | 2 | `CircuitBreakerBridge` keeps a circuit per listener and skips an open one, silently or with an exception | wrap listeners that call external systems | `CircuitBreakerBridgeTest::testResolvesCircuitPerListenerName`, `testSkipsSilentlyWhenCircuitOpen` |
+| V16.5.3 fail securely | 2 | every listener gets the same event instance and a stopped event reaches no further listener; a pipeline that replaces the event is refused; a failed `flush()` re-queues the rest in order | — | `Psr14ConformanceTest::testDispatchReturnsSameInstanceWithListeners`, `testStoppableEventIsRespected`, `ProcessorPipelineBridgeTest::testPipelineReturningDifferentEventIsRejected`, `DeferredDispatcherTest::testEveryRemainingEventIsRequeuedInOrder` |
+
+No secrets are committed: `kcode secret:scan` and its self-test run in CI.
 
 ## Supply Chain
 
