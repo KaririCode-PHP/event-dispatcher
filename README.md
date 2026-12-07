@@ -334,8 +334,17 @@ $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $me
 ```
 
 The processor may enrich the event in place, never replace it (ED_8152).
-A kariricode/processor-pipeline `Pipeline` has `process()` but does not
-declare the port yet, so it goes through a small adapter:
+A kariricode/processor-pipeline `Pipeline` implements the port from
+processor-pipeline 3.1.0 and goes in directly:
+
+```php
+use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
+
+$dispatcher->addMiddleware(new ProcessorPipelineBridge($pipeline));
+```
+
+With processor-pipeline 3.0, which has `process()` without declaring the
+port, wrap the pipeline in a small adapter:
 
 ```php
 use KaririCode\Contract\Processor\Processor;
