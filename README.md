@@ -27,6 +27,7 @@ PSR-14 event dispatcher with priorities, wildcard listeners, listener middleware
 - [Configuration-driven registration](#configuration-driven-registration)
 - [Ecosystem bridges](#ecosystem-bridges)
 - [Architecture](#architecture)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -414,6 +415,13 @@ dispatch($event)
        └─ throwable → propagates unchanged, no further listener runs
   └─ returns the same $event instance
 ```
+
+## Limits
+
+- Deferred dispatch keeps events in memory: a crash between the commit and the flush loses them. Use a transactional outbox when that matters ([ADR-004](docs/adr/004-deferred-dispatch.md)).
+- Fiber dispatch interleaves listeners; a stoppable event stopped after a suspension cannot prevent listeners that already started ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
+- A wildcard is a prefix with exactly one `*`, at the end: `App\Event\User\*` works, `App\*\Created` is refused. There are no regular expressions or mid-name globs ([ADR-003](docs/adr/003-wildcard-patterns.md)).
+- Listener return values are discarded: the middleware chain ends in a `void` link ([ADR-002](docs/adr/002-middleware-architecture.md)).
 
 ## Errors
 
