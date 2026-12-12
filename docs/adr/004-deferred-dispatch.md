@@ -35,6 +35,8 @@ buffer the events and dispatch them only after a successful commit.
 | `pendingCount(): int`      | Number of buffered events.                           |
 
 ```php
+use KaririCode\EventDispatcher\Deferred\DeferredDispatcher;
+
 $deferred = new DeferredDispatcher($dispatcher);
 
 $db->beginTransaction();
