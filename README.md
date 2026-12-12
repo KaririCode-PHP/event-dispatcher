@@ -128,6 +128,7 @@ Higher values run first; equal priorities keep registration order. Listeners
 registered for a parent class or an interface receive every matching subtype.
 
 ```php
+// illustrative — $securityGate comes from your application or an earlier example
 use KaririCode\EventDispatcher\Enum\ListenerPriority;
 
 $dispatcher->listen(UserRegistered::class, $securityGate, ListenerPriority::Critical->weight()); // 256
@@ -138,6 +139,7 @@ $dispatcher->listen(DomainEvent::class, $auditLog, ListenerPriority::Monitor->we
 ## Subscribers
 
 ```php
+// illustrative — shows the exception this call throws
 use KaririCode\EventDispatcher\Contract\EventSubscriber;
 
 final class OrderSubscriber implements EventSubscriber
@@ -162,6 +164,7 @@ registration time.
 ## Attribute discovery
 
 ```php
+// illustrative — $container comes from your application or an earlier example
 use KaririCode\EventDispatcher\Attribute\EventListener;
 use KaririCode\EventDispatcher\Attribute\OnEvent;
 use KaririCode\EventDispatcher\Integration\ClassDiscoveryBridge;
@@ -191,10 +194,12 @@ not callable fail fast.
 ## Wildcards and provider composition
 
 ```php
+// illustrative — a fragment: it needs the imports of the full example
 use KaririCode\EventDispatcher\Core\SubscriberBinder;
 use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
+use KaririCode\EventDispatcher\Core\EventDispatcher;
 
 $exact = new ListenerProvider();
 $wildcard = new WildcardProvider();
@@ -214,6 +219,7 @@ priorities across providers; it yields them provider by provider.
 ## Per-listener middleware
 
 ```php
+// illustrative — $psrLogger comes from your application or an earlier example
 use KaririCode\EventDispatcher\Middleware\LoggingMiddleware;
 use KaririCode\EventDispatcher\Middleware\RetryMiddleware;
 use KaririCode\EventDispatcher\Middleware\TimingMiddleware;
@@ -236,6 +242,7 @@ testable.
 ## Deferred (after-commit) dispatch
 
 ```php
+// illustrative — OrderPlaced is a class of your application
 use KaririCode\EventDispatcher\Deferred\DeferredDispatcher;
 
 $deferred = new DeferredDispatcher($dispatcher);
@@ -252,6 +259,7 @@ the throwable propagates. `DeferredDispatcher` is not a PSR-14 dispatcher.
 ## Dispatch results
 
 ```php
+// illustrative — OrderPlaced is a class of your application
 $result = $dispatcher->dispatchWithResult(new OrderPlaced('ORD-1', 99.90));
 
 foreach ($result->listenerResults as $r) {
@@ -266,6 +274,7 @@ fire-and-forget notifications.
 ## Cooperative Fiber dispatch
 
 ```php
+// illustrative — $event comes from your application or an earlier example
 use KaririCode\EventDispatcher\Async\AsyncDispatcher;
 
 (new AsyncDispatcher($provider))->dispatch($event);
@@ -278,6 +287,7 @@ owned by Revolt/AMPHP/Swoole here. The first throwable propagates unchanged.
 ## PSR-11 container listeners
 
 ```php
+// illustrative — $psrContainer comes from your application or an earlier example
 use KaririCode\EventDispatcher\Provider\ContainerProvider;
 
 $provider = new ContainerProvider($psrContainer);
@@ -287,6 +297,7 @@ $provider->listen(OrderPlaced::class, 'App\Listener\OrderHandler', 'handle', pri
 ## Configuration-driven registration
 
 ```php
+// illustrative — $container comes from your application or an earlier example
 use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
 
 (new ConfiguratorBridge($provider, $container))->registerFromConfig([
@@ -323,6 +334,7 @@ $dispatcher->addMiddleware(new CircuitBreakerBridge(
 ```
 
 ```php
+// illustrative — $limiter comes from your application or an earlier example
 use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
 
 // $limiter: any KaririCode\Contract\Resilience\RateLimiter, such as a
@@ -331,6 +343,7 @@ $dispatcher->addMiddleware(new RateLimiterBridge($limiter, keyPrefix: 'listeners
 ```
 
 ```php
+// illustrative — $tracer comes from your application or an earlier example
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 
 // tracer: startSpan(string, array) returning a span with end()
@@ -343,6 +356,7 @@ A kariricode/processor-pipeline `Pipeline` implements the port from
 processor-pipeline 3.1.0 and goes in directly:
 
 ```php
+// illustrative — $pipeline comes from your application or an earlier example
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 
 $dispatcher->addMiddleware(new ProcessorPipelineBridge($pipeline));
@@ -352,6 +366,7 @@ With processor-pipeline 3.0, which has `process()` without declaring the
 port, wrap the pipeline in a small adapter:
 
 ```php
+// illustrative — $pipeline comes from your application or an earlier example
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 use KaririCode\ProcessorPipeline\Pipeline\Pipeline;

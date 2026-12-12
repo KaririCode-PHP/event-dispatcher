@@ -46,6 +46,9 @@ Split the base class in two:
 Plain objects stay valid events; both base classes are conveniences.
 
 ```php
+use KaririCode\EventDispatcher\Core\Event;
+use KaririCode\EventDispatcher\Core\StoppableEvent;
+
 final readonly class UserRegistered extends Event
 {
     public function __construct(public int $userId, public string $email)
