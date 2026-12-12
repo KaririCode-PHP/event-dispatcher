@@ -38,6 +38,8 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
  * metrics and traces attributable.
  *
  * @see https://www.php.net/manual/en/reflectionfunction.construct.php
+ *
+ * @api
  */
 final readonly class ListenerNameResolver
 {

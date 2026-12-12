@@ -33,6 +33,8 @@ use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
  * getters), §12. ARFA 1.3 P5: listener durations are observable.
  *
  * @see https://www.php.net/manual/en/function.hrtime.php
+ *
+ * @api
  */
 final class TimingMiddleware implements ListenerMiddleware
 {

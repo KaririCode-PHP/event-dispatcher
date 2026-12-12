@@ -32,6 +32,8 @@ use KaririCode\EventDispatcher\ValueObject\EventMetadata;
  * cannot change after construction.
  *
  * @see https://www.php-fig.org/psr/psr-14/#events
+ *
+ * @api
  */
 abstract readonly class Event
 {

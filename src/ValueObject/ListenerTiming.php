@@ -21,6 +21,8 @@ namespace KaririCode\EventDispatcher\ValueObject;
  * observable record.
  *
  * @see https://www.php.net/manual/en/function.hrtime.php
+ *
+ * @api
  */
 final readonly class ListenerTiming
 {

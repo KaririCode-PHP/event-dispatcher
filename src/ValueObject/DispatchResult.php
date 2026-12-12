@@ -26,6 +26,8 @@ namespace KaririCode\EventDispatcher\ValueObject;
  * immutable, observable record.
  *
  * @see https://www.php-fig.org/psr/psr-14/#error-handling
+ *
+ * @api
  */
 final readonly class DispatchResult
 {

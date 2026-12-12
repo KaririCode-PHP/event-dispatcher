@@ -30,6 +30,8 @@ use KaririCode\Exception\ConfigurationException;
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 final class ProviderException extends ConfigurationException implements EventDispatcherException
 {

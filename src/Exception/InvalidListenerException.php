@@ -31,6 +31,8 @@ use KaririCode\Exception\ConfigurationException;
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listeners
+ *
+ * @api
  */
 final class InvalidListenerException extends ConfigurationException implements EventDispatcherException
 {

@@ -31,6 +31,8 @@ use Psr\Container\ContainerInterface;
  * container is reached through PSR-11 only.
  *
  * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
  */
 final readonly class InstanceResolver
 {

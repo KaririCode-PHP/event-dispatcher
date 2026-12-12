@@ -29,6 +29,8 @@ use KaririCode\EventDispatcher\Contract\ListenerProvider as ListenerProviderCont
  * types are matched through the PHP type system only.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 final class ListenerProvider implements ListenerProviderContract
 {

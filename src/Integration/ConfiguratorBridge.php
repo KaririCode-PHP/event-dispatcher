@@ -40,6 +40,8 @@ use Psr\Container\ContainerInterface;
  * P4: the configuration is plain data.
  *
  * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
  */
 final readonly class ConfiguratorBridge
 {

@@ -30,6 +30,8 @@ use KaririCode\Exception\ProtocolException;
  * identity.
  *
  * @see https://www.php-fig.org/psr/psr-14/#events
+ *
+ * @api
  */
 final class UnexpectedResultException extends ProtocolException implements EventDispatcherException
 {

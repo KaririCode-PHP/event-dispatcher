@@ -35,6 +35,8 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  * on type names.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 final class WildcardProvider implements ListenerProviderInterface
 {

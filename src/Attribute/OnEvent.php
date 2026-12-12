@@ -29,6 +29,8 @@ namespace KaririCode\EventDispatcher\Attribute;
  * plain PHP metadata, independent of transport.
  *
  * @see https://www.php.net/manual/en/language.attributes.php
+ *
+ * @api
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final readonly class OnEvent

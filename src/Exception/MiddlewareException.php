@@ -31,6 +31,8 @@ use KaririCode\Exception\ConfigurationException;
  * failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/
+ *
+ * @api
  */
 final class MiddlewareException extends ConfigurationException implements EventDispatcherException
 {

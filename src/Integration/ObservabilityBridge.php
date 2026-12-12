@@ -39,6 +39,8 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  * invocation is observable.
  *
  * @see https://opentelemetry.io/docs/specs/otel/trace/api/#span
+ *
+ * @api
  */
 final readonly class ObservabilityBridge implements ListenerMiddleware
 {

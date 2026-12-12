@@ -25,6 +25,8 @@ namespace KaririCode\EventDispatcher\ValueObject;
  * correlation data.
  *
  * @see https://www.w3.org/TR/trace-context/
+ *
+ * @api
  */
 final readonly class EventMetadata
 {

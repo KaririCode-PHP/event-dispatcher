@@ -40,6 +40,8 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  * contract, never on a circuit implementation.
  *
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
+ *
+ * @api
  */
 final readonly class CircuitBreakerBridge implements ListenerMiddleware
 {

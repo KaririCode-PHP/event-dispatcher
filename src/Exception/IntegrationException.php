@@ -30,6 +30,8 @@ use KaririCode\Exception\RuntimeException;
  * of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
+ *
+ * @api
  */
 final class IntegrationException extends RuntimeException implements EventDispatcherException
 {

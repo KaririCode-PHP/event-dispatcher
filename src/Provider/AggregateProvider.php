@@ -30,6 +30,8 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  * composes.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 final class AggregateProvider implements ListenerProviderInterface
 {

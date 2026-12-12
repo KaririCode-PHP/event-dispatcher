@@ -31,6 +31,8 @@ namespace KaririCode\EventDispatcher\Contract;
  * ARFA 1.3 P4: bindings independent of transport.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 interface EventSubscriber
 {

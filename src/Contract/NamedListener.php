@@ -23,6 +23,8 @@ namespace KaririCode\EventDispatcher\Contract;
  * attributable.
  *
  * @see https://wiki.php.net/rfc/property-hooks
+ *
+ * @api
  */
 interface NamedListener
 {

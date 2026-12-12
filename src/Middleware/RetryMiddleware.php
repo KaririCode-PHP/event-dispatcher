@@ -38,6 +38,8 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  * same event instance is retried.
  *
  * @see https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+ *
+ * @api
  */
 final readonly class RetryMiddleware implements ListenerMiddleware
 {
