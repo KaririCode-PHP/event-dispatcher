@@ -30,6 +30,8 @@ use Psr\Log\LogLevel;
  * outcomes are logged.
  *
  * @see https://www.php-fig.org/psr/psr-3/
+ *
+ * @api
  */
 final class LoggingMiddleware implements ListenerMiddleware
 {

@@ -36,6 +36,8 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  * through the pipeline.
  *
  * @see https://www.php-fig.org/psr/psr-14/#events
+ *
+ * @api
  */
 final class ProcessorPipelineBridge implements ListenerMiddleware
 {

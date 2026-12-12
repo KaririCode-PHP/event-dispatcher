@@ -30,6 +30,8 @@ use KaririCode\Exception\ContainerException;
  * failures.
  *
  * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
  */
 final class ListenerResolutionException extends ContainerException implements EventDispatcherException
 {

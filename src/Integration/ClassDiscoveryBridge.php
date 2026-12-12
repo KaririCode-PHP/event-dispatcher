@@ -41,6 +41,8 @@ use Psr\Container\ContainerInterface;
  * bindings are read from PHP attributes only.
  *
  * @see https://www.php.net/manual/en/language.attributes.php
+ *
+ * @api
  */
 final readonly class ClassDiscoveryBridge
 {

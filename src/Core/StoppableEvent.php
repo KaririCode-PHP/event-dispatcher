@@ -34,6 +34,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  * immutable; only the control flag changes, through a method.
  *
  * @see https://www.php-fig.org/psr/psr-14/#stoppable-events
+ *
+ * @api
  */
 abstract class StoppableEvent implements StoppableEventInterface
 {

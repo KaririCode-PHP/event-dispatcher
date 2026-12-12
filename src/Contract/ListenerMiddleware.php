@@ -29,6 +29,8 @@ namespace KaririCode\EventDispatcher\Contract;
  * cross-cutting observation without changing listeners.
  *
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
+ *
+ * @api
  */
 interface ListenerMiddleware
 {

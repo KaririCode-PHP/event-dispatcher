@@ -34,6 +34,8 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  * contract, never on a limiter implementation.
  *
  * @see https://www.rfc-editor.org/rfc/rfc6585#section-4
+ *
+ * @api
  */
 final readonly class RateLimiterBridge implements ListenerMiddleware
 {

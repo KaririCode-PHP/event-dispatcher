@@ -25,6 +25,8 @@ namespace KaririCode\EventDispatcher\Enum;
  * transport.
  *
  * @see https://www.php.net/manual/en/language.enumerations.php
+ *
+ * @api
  */
 enum ListenerPriority
 {

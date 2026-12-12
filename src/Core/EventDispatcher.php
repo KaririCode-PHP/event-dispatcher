@@ -47,6 +47,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  * observable through middleware and DispatchResult.
  *
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
+ *
+ * @api
  */
 final class EventDispatcher implements EventDispatcherInterface
 {

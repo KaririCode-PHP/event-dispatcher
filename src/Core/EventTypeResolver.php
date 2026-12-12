@@ -25,6 +25,8 @@ namespace KaririCode\EventDispatcher\Core;
  * on the PHP type system.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 final readonly class EventTypeResolver
 {

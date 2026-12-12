@@ -44,6 +44,8 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * @see https://www.php.net/manual/en/language.fibers.php
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
+ *
+ * @api
  */
 final readonly class AsyncDispatcher
 {

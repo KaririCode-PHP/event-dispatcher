@@ -37,6 +37,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * dispatched unchanged, in the order they were deferred.
  *
  * @see https://www.php-fig.org/psr/psr-14/#dispatcher
+ *
+ * @api
  */
 final class DeferredDispatcher
 {

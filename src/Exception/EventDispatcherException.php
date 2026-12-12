@@ -32,5 +32,7 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * catchable as one.
  *
  * @see https://github.com/KaririCode-PHP/exception
+ *
+ * @api
  */
 interface EventDispatcherException extends ExceptionInterface {}

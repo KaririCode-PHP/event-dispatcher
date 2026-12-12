@@ -34,6 +34,8 @@ use Psr\Container\ContainerInterface;
  * P4: the container is reached through PSR-11 only.
  *
  * @see https://www.php-fig.org/psr/psr-11/
+ *
+ * @api
  */
 final readonly class LazyListener implements NamedListener
 {
