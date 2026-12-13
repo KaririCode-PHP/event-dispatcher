@@ -26,8 +26,8 @@ PSR-14 event dispatcher with priorities, wildcard listeners, listener middleware
 - [PSR-11 container listeners](#psr-11-container-listeners)
 - [Configuration-driven registration](#configuration-driven-registration)
 - [Ecosystem bridges](#ecosystem-bridges)
-- [Architecture](#architecture)
 - [Limits](#limits)
+- [Architecture](#architecture)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -55,7 +55,7 @@ non-blocking I/O use `kariricode/async`, for out-of-process work use
 **ARFA 1.3:** Level 1 (structural) — P1 the dispatched instance reaches every
 listener unchanged, P4 any object is an event and providers match through the
 PHP type system, P5 stable listener identities, coded failures and
-observability hooks. **KaririCode Spec:** V4.3.3, measured by the gates in
+observability hooks. **KaririCode Spec:** 4.6.0, measured by the gates in
 [Development](#development).
 
 ## Requirements
@@ -387,6 +387,13 @@ Open circuits and spent limits skip the listener by default; pass
 `silentOnOpen: false` / `silentOnLimit: false` to get `IntegrationException`
 (ED_8150 / ED_8151) instead.
 
+## Limits
+
+- Deferred dispatch keeps events in memory: a crash between the commit and the flush loses them. Use a transactional outbox when that matters ([ADR-004](docs/adr/004-deferred-dispatch.md)).
+- Fiber dispatch interleaves listeners; a stoppable event stopped after a suspension cannot prevent listeners that already started ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
+- A wildcard is a prefix with exactly one `*`, at the end: `App\Event\User\*` works, `App\*\Created` is refused. There are no regular expressions or mid-name globs ([ADR-003](docs/adr/003-wildcard-patterns.md)).
+- Listener return values are discarded: the middleware chain ends in a `void` link ([ADR-002](docs/adr/002-middleware-architecture.md)).
+
 ## Architecture
 
 ```
@@ -415,13 +422,6 @@ dispatch($event)
        └─ throwable → propagates unchanged, no further listener runs
   └─ returns the same $event instance
 ```
-
-## Limits
-
-- Deferred dispatch keeps events in memory: a crash between the commit and the flush loses them. Use a transactional outbox when that matters ([ADR-004](docs/adr/004-deferred-dispatch.md)).
-- Fiber dispatch interleaves listeners; a stoppable event stopped after a suspension cannot prevent listeners that already started ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
-- A wildcard is a prefix with exactly one `*`, at the end: `App\Event\User\*` works, `App\*\Created` is refused. There are no regular expressions or mid-name globs ([ADR-003](docs/adr/003-wildcard-patterns.md)).
-- Listener return values are discarded: the middleware chain ends in a `void` link ([ADR-002](docs/adr/002-middleware-architecture.md)).
 
 ## Errors
 
@@ -457,7 +457,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | ED 8100–8199 |
@@ -474,8 +474,7 @@ All providers treat parent classes and interfaces like the event's own type.
 Both rules are covered by `tests/Conformance/Psr14ConformanceTest.php`.
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
@@ -513,6 +512,7 @@ durations, jitter constants, re-indexing that is not observable); SPEC-001
 ## Documentation
 
 - [SPEC-001: KaririCode EventDispatcher](docs/spec/SPEC-001.md)
+- [QD-V460-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433-COMPLIANCE: kariricode/event-dispatcher 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 
 ## Security

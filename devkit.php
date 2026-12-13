@@ -8,6 +8,7 @@ declare(strict_types=1);
 // psr/container and psr/log in require-dev are not tools: the tests of
 // ContainerProvider, LazyListener and LoggingMiddleware need them.
 return [
+    'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [
         'phpunit' => '11.5.56',
