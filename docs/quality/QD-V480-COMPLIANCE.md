@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/event-dispatcher
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `9a4f3ffda8567ebae8dc0f105fe97a59074c3ee4`
-(2026-12-17), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `b81361658e6b6cc43c7a7119b2c66cbddfdab588`
+(2026-12-17), [run 50168607291](https://github.com/KaririCode-PHP/event-dispatcher/actions/runs/50168607291), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 5.1.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,10 +19,10 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 141 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 43 file(s) in 42 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 43 file(s) in 47 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | event-dispatcher-dispatch 16,395,092 (opcache) and 13,580,424 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline with `opcache.file_update_protection=0`; 5.0.0 counts the same on this lane (local run; ADR-012) | pass |
-| Unit tests | `composer test` | every suite passes; failOn* set | 346 tests, 3060 assertions | pass |
-| Mutation | `composer mutation` | MSI ≥ 80%, covered MSI ≥ 95% (ADR-009) | covered-code MSI 96%, mutation code coverage 100%, 28 escaped | pass |
+| Unit tests | `composer test` | every suite passes; failOn* set | 346 tests, 3062 assertions | pass |
+| Mutation | `composer mutation` | MSI ≥ 80%, covered MSI ≥ 95% (ADR-009) | covered-code MSI 96%, mutation code coverage 100%, 27 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 18 examples: 4 passed, 0 failed, 14 illustrative not run. | pass |
