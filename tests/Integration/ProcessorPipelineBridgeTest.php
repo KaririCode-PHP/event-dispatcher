@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\CallbackProcessor;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProcessorPipelineBridge::class)]
@@ -21,7 +22,8 @@ final class ProcessorPipelineBridgeTest extends TestCase
         return new CallbackProcessor($processor);
     }
 
-    public function testPreProcessTransformsEventBeforeListener(): void
+    #[Test]
+    public function preProcessTransformsEventBeforeListener(): void
     {
         $pipeline = $this->createMockPipeline(static function (GenericEvent $event): GenericEvent {
             $event->handled = true; // Pipeline "enriches" the event
@@ -44,7 +46,8 @@ final class ProcessorPipelineBridgeTest extends TestCase
         self::assertTrue($receivedHandled);
     }
 
-    public function testPostProcessRunsAfterListener(): void
+    #[Test]
+    public function postProcessRunsAfterListener(): void
     {
         $order = [];
 
@@ -67,7 +70,8 @@ final class ProcessorPipelineBridgeTest extends TestCase
         self::assertSame(['listener', 'pipeline'], $order);
     }
 
-    public function testPipelineReturningDifferentEventIsRejected(): void
+    #[Test]
+    public function pipelineReturningDifferentEventIsRejected(): void
     {
         $pipeline = $this->createMockPipeline(static fn() => new GenericEvent());
         $bridge = new ProcessorPipelineBridge($pipeline, preProcess: true);
@@ -89,7 +93,8 @@ final class ProcessorPipelineBridgeTest extends TestCase
         self::assertFalse($listenerCalled, 'listener must not receive a substituted event');
     }
 
-    public function testPreProcessRunsOncePerEventInstance(): void
+    #[Test]
+    public function preProcessRunsOncePerEventInstance(): void
     {
         $runs = 0;
         $pipeline = $this->createMockPipeline(static function (object $event) use (&$runs): object {
@@ -107,7 +112,8 @@ final class ProcessorPipelineBridgeTest extends TestCase
         self::assertSame(2, $runs);
     }
 
-    public function testPreProcessingIsTheDefault(): void
+    #[Test]
+    public function preProcessingIsTheDefault(): void
     {
         $order = [];
         $pipeline = $this->createMockPipeline(static function (object $event) use (&$order): object {

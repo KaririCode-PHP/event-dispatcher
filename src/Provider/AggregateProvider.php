@@ -54,7 +54,7 @@ final class AggregateProvider implements ListenerProviderInterface
     public function getListenersForEvent(object $event): iterable
     {
         foreach ($this->providers as $provider) {
-            /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
+            /** @var mixed $listener Psalm reports MixedAssignment for any mixed value, even one narrowed next; PSR-14 types the listeners as iterable, and each is checked before use (E-077). */
             foreach ($provider->getListenersForEvent($event) as $listener) {
                 if (!is_callable($listener)) {
                     throw InvalidListenerException::notCallable($listener);

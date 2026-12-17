@@ -17,7 +17,7 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  * Preconditions: the resolver returns a kariricode/contract
  * `CircuitBreaker` for every listener name; kariricode/circuit-breaker
  * provides one per name through its registry. Anything else fails with
- * MiddlewareException::incompatibleCollaborator() (ED_8153).
+ * MiddlewareException::notACircuitBreaker() (ED_8153).
  *
  * Thread-safety: holds no state; the circuits keep their own.
  *
@@ -59,7 +59,7 @@ final readonly class CircuitBreakerBridge implements ListenerMiddleware
         $circuit = ($this->circuitResolver)($listener);
 
         if (!$circuit instanceof CircuitBreaker) {
-            throw MiddlewareException::incompatibleCollaborator(bridge: self::class, role: 'circuit', expected: CircuitBreaker::class);
+            throw MiddlewareException::notACircuitBreaker(self::class);
         }
 
         if ($circuit->isOpen()) {

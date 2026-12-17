@@ -8,6 +8,7 @@ use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerNameResolver;
 use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -20,7 +21,8 @@ final class ListenerNameResolverTest extends TestCase
         $this->resolver = new ListenerNameResolver();
     }
 
-    public function testArrayCallableWithInstance(): void
+    #[Test]
+    public function arrayCallableWithInstance(): void
     {
         self::assertSame(
             UserLifecycleHandler::class . '::onCreated',
@@ -28,18 +30,21 @@ final class ListenerNameResolverTest extends TestCase
         );
     }
 
-    public function testStringCallables(): void
+    #[Test]
+    public function stringCallables(): void
     {
         self::assertSame('strlen', $this->resolver->resolve('strlen'));
         self::assertSame('DateTime::createFromFormat', $this->resolver->resolve('DateTime::createFromFormat'));
     }
 
-    public function testInvokableObject(): void
+    #[Test]
+    public function invokableObject(): void
     {
         self::assertSame(SendWelcomeEmail::class . '::__invoke', $this->resolver->resolve(new SendWelcomeEmail()));
     }
 
-    public function testFirstClassCallableResolvesToMethod(): void
+    #[Test]
+    public function firstClassCallableResolvesToMethod(): void
     {
         $handler = new UserLifecycleHandler();
 
@@ -47,7 +52,8 @@ final class ListenerNameResolverTest extends TestCase
         self::assertSame('strlen', $this->resolver->resolve(strlen(...)));
     }
 
-    public function testAnonymousClosuresAreNamedByDefinitionSite(): void
+    #[Test]
+    public function anonymousClosuresAreNamedByDefinitionSite(): void
     {
         $first = static function (): void {};
         $second = static function (): void {};
@@ -60,7 +66,8 @@ final class ListenerNameResolverTest extends TestCase
         self::assertSame($a, $this->resolver->resolve($first), 'names are stable');
     }
 
-    public function testNamedListenerDeclaresItsOwnIdentity(): void
+    #[Test]
+    public function namedListenerDeclaresItsOwnIdentity(): void
     {
         $listener = new LazyListener($this->createStub(ContainerInterface::class), 'mailer.welcome', 'send');
 

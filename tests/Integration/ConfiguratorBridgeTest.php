@@ -18,12 +18,14 @@ use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 final class ConfiguratorBridgeTest extends TestCase
 {
-    public function testRegistersListenersFromConfigWithContainer(): void
+    #[Test]
+    public function registersListenersFromConfigWithContainer(): void
     {
         $handler = new SendWelcomeEmail();
 
@@ -53,7 +55,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertTrue($handler->invoked);
     }
 
-    public function testCountsTheListenersOfEveryEventType(): void
+    #[Test]
+    public function countsTheListenersOfEveryEventType(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ConfiguratorBridge($provider);
@@ -70,7 +73,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(1, $provider->listenerCount(OrderPlaced::class));
     }
 
-    public function testRegistersSubscribersFromConfig(): void
+    #[Test]
+    public function registersSubscribersFromConfig(): void
     {
         $subscriber = new OrderSubscriber();
 
@@ -96,7 +100,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertTrue($subscriber->placedHandled);
     }
 
-    public function testMixedListenersAndSubscribers(): void
+    #[Test]
+    public function mixedListenersAndSubscribers(): void
     {
         $handler = new SendWelcomeEmail();
         $subscriber = new OrderSubscriber();
@@ -126,7 +131,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertGreaterThan(1, $registered);
     }
 
-    public function testEmptyConfigRegistersNothing(): void
+    #[Test]
+    public function emptyConfigRegistersNothing(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ConfiguratorBridge($provider);
@@ -156,7 +162,8 @@ final class ConfiguratorBridgeTest extends TestCase
      * @param array<mixed> $config
      */
     #[DataProvider('malformedConfigs')]
-    public function testMalformedConfigurationFailsFastWithPath(array $config, string $pathFragment): void
+    #[Test]
+    public function malformedConfigurationFailsFastWithPath(array $config, string $pathFragment): void
     {
         try {
             (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig($config);
@@ -167,7 +174,8 @@ final class ConfiguratorBridgeTest extends TestCase
         }
     }
 
-    public function testNonSubscriberClassFailsFast(): void
+    #[Test]
+    public function nonSubscriberClassFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::NotASubscriber->value);
@@ -175,7 +183,8 @@ final class ConfiguratorBridgeTest extends TestCase
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig(['subscribers' => [\stdClass::class]]);
     }
 
-    public function testUnknownListenerClassFailsFastWithoutContainer(): void
+    #[Test]
+    public function unknownListenerClassFailsFastWithoutContainer(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::ListenerClassNotFound->value);
@@ -189,7 +198,8 @@ final class ConfiguratorBridgeTest extends TestCase
      * With a container, services are resolved on first dispatch and keep
      * their own identity (4.0.x wrapped them in anonymous closures).
      */
-    public function testContainerListenersAreLazyAndNamedAfterTheService(): void
+    #[Test]
+    public function containerListenersAreLazyAndNamedAfterTheService(): void
     {
         $resolved = 0;
         $container = $this->createMock(ContainerInterface::class);
@@ -224,15 +234,18 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(1, $resolved);
     }
 
-    public function testSubscribersMustBeAList(): void
+    #[Test]
+    public function subscribersMustBeAList(): void
     {
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(EdCode::InvalidConfiguration->value);
+        $this->expectExceptionMessage("at 'subscribers': expected a list of subscriber class names");
 
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig(['subscribers' => 'App\\Subscriber']);
     }
 
-    public function testListenersWithoutContainerAreInstantiatedAtRegistration(): void
+    #[Test]
+    public function listenersWithoutContainerAreInstantiatedAtRegistration(): void
     {
         $provider = new ListenerProvider();
 
@@ -253,7 +266,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame('onCreated', $listeners[1][1]);
     }
 
-    public function testUnknownMethodWithoutContainerFailsFast(): void
+    #[Test]
+    public function unknownMethodWithoutContainerFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
@@ -263,7 +277,8 @@ final class ConfiguratorBridgeTest extends TestCase
         ]);
     }
 
-    public function testBindingWithoutPriorityDefaultsToZero(): void
+    #[Test]
+    public function bindingWithoutPriorityDefaultsToZero(): void
     {
         $provider = new ListenerProvider();
         $first = static function (): void {};
@@ -282,7 +297,8 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame($last, $listeners[2]);
     }
 
-    public function testCountsBindingsOfEverySubscriber(): void
+    #[Test]
+    public function countsBindingsOfEverySubscriber(): void
     {
         $registered = (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig([
             'subscribers' => [OrderSubscriber::class, OrderSubscriber::class],

@@ -14,6 +14,7 @@ use KaririCode\EventDispatcher\Provider\WildcardProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -44,7 +45,8 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── §1: Any object is a valid event ──────────────────────────────────
 
-    public function testDispatchAcceptsAnyObject(): void
+    #[Test]
+    public function dispatchAcceptsAnyObject(): void
     {
         $event = new \stdClass();
         $returned = $this->dispatcher->dispatch($event);
@@ -52,7 +54,8 @@ final class Psr14ConformanceTest extends TestCase
         self::assertSame($event, $returned);
     }
 
-    public function testDispatchAcceptsAnonymousClass(): void
+    #[Test]
+    public function dispatchAcceptsAnonymousClass(): void
     {
         $event = new class {
             public bool $touched = false;
@@ -69,13 +72,15 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── §2: dispatch() returns same event object ─────────────────────────
 
-    public function testDispatchReturnsSameInstance(): void
+    #[Test]
+    public function dispatchReturnsSameInstance(): void
     {
         $event = new \stdClass();
         self::assertSame($event, $this->dispatcher->dispatch($event));
     }
 
-    public function testDispatchReturnsSameInstanceWithListeners(): void
+    #[Test]
+    public function dispatchReturnsSameInstanceWithListeners(): void
     {
         $event = new \stdClass();
         $this->provider->listen(\stdClass::class, static function (): void {});
@@ -85,7 +90,8 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── §3: StoppableEventInterface ──────────────────────────────────────
 
-    public function testStoppableEventIsRespected(): void
+    #[Test]
+    public function stoppableEventIsRespected(): void
     {
         $event = new class implements StoppableEventInterface {
             public int $count = 0;
@@ -118,7 +124,8 @@ final class Psr14ConformanceTest extends TestCase
         self::assertSame(1, $event->count);
     }
 
-    public function testAlreadyStoppedEventSkipsAllListeners(): void
+    #[Test]
+    public function alreadyStoppedEventSkipsAllListeners(): void
     {
         $event = new class implements StoppableEventInterface {
             public bool $called = false;
@@ -141,7 +148,8 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── §4: Exceptions propagate ─────────────────────────────────────────
 
-    public function testListenerExceptionPropagates(): void
+    #[Test]
+    public function listenerExceptionPropagates(): void
     {
         $event = new \stdClass();
         $this->provider->listen(\stdClass::class, static function (): never {
@@ -154,7 +162,8 @@ final class Psr14ConformanceTest extends TestCase
         $this->dispatcher->dispatch($event);
     }
 
-    public function testExceptionPreventsSubsequentListeners(): void
+    #[Test]
+    public function exceptionPreventsSubsequentListeners(): void
     {
         $event = new class {
             public bool $secondCalled = false;
@@ -180,7 +189,8 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── §5: Provider determines listeners ────────────────────────────────
 
-    public function testNoListenersReturnsEventUnmodified(): void
+    #[Test]
+    public function noListenersReturnsEventUnmodified(): void
     {
         $event = new class {
             public bool $modified = false;
@@ -191,7 +201,8 @@ final class Psr14ConformanceTest extends TestCase
         self::assertFalse($event->modified);
     }
 
-    public function testMultipleListenersAllExecute(): void
+    #[Test]
+    public function multipleListenersAllExecute(): void
     {
         $event = new class {
             public int $count = 0;
@@ -212,12 +223,14 @@ final class Psr14ConformanceTest extends TestCase
 
     // ── Interface compliance ─────────────────────────────────────────────
 
-    public function testDispatcherImplementsInterface(): void
+    #[Test]
+    public function dispatcherImplementsInterface(): void
     {
         self::assertInstanceOf(EventDispatcherInterface::class, $this->dispatcher);
     }
 
-    public function testProviderImplementsInterface(): void
+    #[Test]
+    public function providerImplementsInterface(): void
     {
         self::assertInstanceOf(ListenerProviderInterface::class, $this->provider);
     }
@@ -274,7 +287,8 @@ final class Psr14ConformanceTest extends TestCase
      * @param \Closure(string, callable): ListenerProviderInterface $factory
      */
     #[DataProvider('providers')]
-    public function testProvidersTreatParentTypesIdentically(\Closure $factory): void
+    #[Test]
+    public function providersTreatParentTypesIdentically(\Closure $factory): void
     {
         foreach ([Event::class, DomainEvent::class] as $parentType) {
             $calls = 0;

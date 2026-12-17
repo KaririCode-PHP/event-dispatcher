@@ -18,6 +18,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
 use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
 use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class FullPipelineTest extends TestCase
@@ -26,7 +27,8 @@ final class FullPipelineTest extends TestCase
      * Scenario: exact-match + wildcard providers composed via aggregate,
      * with timing + retry middleware, subscriber pattern, and observability.
      */
-    public function testCompleteDispatchPipeline(): void
+    #[Test]
+    public function completeDispatchPipeline(): void
     {
         // ── Setup Providers ──────────────────────────────────────────────────
         $exact = new ListenerProvider();
@@ -80,7 +82,8 @@ final class FullPipelineTest extends TestCase
      * Scenario: deferred dispatch buffers events, then flushes after
      * simulated "transaction commit".
      */
-    public function testDeferredDispatchAfterTransaction(): void
+    #[Test]
+    public function deferredDispatchAfterTransaction(): void
     {
         $provider = new ListenerProvider();
         $inner = new EventDispatcher($provider);
@@ -109,7 +112,8 @@ final class FullPipelineTest extends TestCase
     /**
      * Scenario: deferred dispatch with rollback (discard).
      */
-    public function testDeferredDispatchWithRollback(): void
+    #[Test]
+    public function deferredDispatchWithRollback(): void
     {
         $provider = new ListenerProvider();
         $inner = new EventDispatcher($provider);
@@ -130,7 +134,8 @@ final class FullPipelineTest extends TestCase
     /**
      * Scenario: dispatchWithResult captures partial failures.
      */
-    public function testDispatchWithResultPartialFailure(): void
+    #[Test]
+    public function dispatchWithResultPartialFailure(): void
     {
         $provider = new ListenerProvider();
         $dispatcher = new EventDispatcher($provider);
@@ -154,7 +159,8 @@ final class FullPipelineTest extends TestCase
     /**
      * Scenario: propagation stop with observability.
      */
-    public function testPropagationStopWithObservability(): void
+    #[Test]
+    public function propagationStopWithObservability(): void
     {
         $provider = new ListenerProvider();
         $dispatcher = new EventDispatcher($provider);
@@ -178,7 +184,8 @@ final class FullPipelineTest extends TestCase
     /**
      * Scenario: cached provider warm-up for daemon mode.
      */
-    public function testCachedProviderDaemonMode(): void
+    #[Test]
+    public function cachedProviderDaemonMode(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(UserCreated::class, static function (): void {});
@@ -203,7 +210,8 @@ final class FullPipelineTest extends TestCase
     /**
      * Scenario: retry middleware recovers from transient failure.
      */
-    public function testRetryMiddlewareRecovery(): void
+    #[Test]
+    public function retryMiddlewareRecovery(): void
     {
         $provider = new ListenerProvider();
         $dispatcher = new EventDispatcher($provider);

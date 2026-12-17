@@ -69,15 +69,24 @@ final class DeferredDispatcher
         $batch = $this->buffer;
         $this->buffer = [];
         $dispatched = [];
+        $remaining = [];
+        $failure = null;
 
         foreach ($batch as $index => $event) {
             try {
                 $dispatched[] = $this->inner->dispatch($event);
-            } catch (\Throwable $e) {
-                $this->buffer = [...array_slice($batch, $index + 1), ...$this->buffer];
+            } catch (\Throwable $failure) {
+                $remaining = array_slice($batch, $index + 1);
 
-                throw $e;
+                break;
             }
+        }
+
+        if ($failure !== null) {
+            // The events after the failing one go back in front of those deferred meanwhile.
+            $this->buffer = [...$remaining, ...$this->buffer];
+
+            throw $failure;
         }
 
         return $dispatched;

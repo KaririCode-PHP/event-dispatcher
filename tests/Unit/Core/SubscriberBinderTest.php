@@ -11,6 +11,7 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SubscriberBinderTest extends TestCase
@@ -44,7 +45,8 @@ final class SubscriberBinderTest extends TestCase
         };
     }
 
-    public function testAllThreeShapesAndPriorities(): void
+    #[Test]
+    public function allThreeShapesAndPriorities(): void
     {
         $provider = new ListenerProvider();
         $subscriber = $this->subscriber([
@@ -76,7 +78,8 @@ final class SubscriberBinderTest extends TestCase
      * Regression (4.0.x): malformed entries were skipped silently.
      */
     #[DataProvider('malformedSpecs')]
-    public function testMalformedSpecFailsFast(mixed $spec): void
+    #[Test]
+    public function malformedSpecFailsFast(mixed $spec): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::InvalidSubscription->value);
@@ -84,7 +87,8 @@ final class SubscriberBinderTest extends TestCase
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => $spec]), new ListenerProvider());
     }
 
-    public function testUnknownMethodFailsFast(): void
+    #[Test]
+    public function unknownMethodFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
@@ -92,7 +96,8 @@ final class SubscriberBinderTest extends TestCase
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => 'missing']), new ListenerProvider());
     }
 
-    public function testShapesWithoutPriorityDefaultToZero(): void
+    #[Test]
+    public function shapesWithoutPriorityDefaultToZero(): void
     {
         $provider = new ListenerProvider();
         $before = static function (): void {};

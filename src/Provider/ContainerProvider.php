@@ -93,7 +93,7 @@ final class ContainerProvider implements ListenerProviderInterface
     private function resolve(string $serviceId, ?string $method): callable
     {
         try {
-            /** @var mixed $service PSR-11 get() returns mixed; checked below. */
+            /** @var mixed $service Psalm reports MixedAssignment for any mixed value, even one narrowed next; PSR-11 get() returns mixed, checked below (E-077). */
             $service = $this->container->get($serviceId);
         } catch (\Throwable $e) {
             throw ListenerResolutionException::resolutionFailed($serviceId, $e);

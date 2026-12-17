@@ -9,6 +9,7 @@ use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Core\Deferred\DeferredDispatcher;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -23,7 +24,8 @@ final class DeferredDispatcherTest extends TestCase
         $this->deferred = new DeferredDispatcher(new EventDispatcher($this->provider));
     }
 
-    public function testDeferBuffersWithoutInvokingListeners(): void
+    #[Test]
+    public function deferBuffersWithoutInvokingListeners(): void
     {
         $called = false;
         $this->provider->listen(GenericEvent::class, static function () use (&$called): void {
@@ -36,7 +38,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame(1, $this->deferred->pendingCount());
     }
 
-    public function testFlushDispatchesBufferedEvents(): void
+    #[Test]
+    public function flushDispatchesBufferedEvents(): void
     {
         $this->provider->listen(GenericEvent::class, static function (GenericEvent $e): void {
             $e->handled = true;
@@ -51,7 +54,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame(0, $this->deferred->pendingCount());
     }
 
-    public function testFlushDispatchesInFifoOrder(): void
+    #[Test]
+    public function flushDispatchesInFifoOrder(): void
     {
         $order = [];
         $this->provider->listen(UserCreated::class, static function (UserCreated $e) use (&$order): void {
@@ -66,7 +70,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame([1, 2, 3], $order);
     }
 
-    public function testDiscardClearsBuffer(): void
+    #[Test]
+    public function discardClearsBuffer(): void
     {
         $this->deferred->defer(new GenericEvent());
         $this->deferred->defer(new GenericEvent());
@@ -75,7 +80,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame(0, $this->deferred->pendingCount());
     }
 
-    public function testFlushOnEmptyBufferReturnsEmptyList(): void
+    #[Test]
+    public function flushOnEmptyBufferReturnsEmptyList(): void
     {
         self::assertSame([], $this->deferred->flush());
     }
@@ -83,7 +89,8 @@ final class DeferredDispatcherTest extends TestCase
     /**
      * Regression (4.0.x): a failing event dropped every event queued after it.
      */
-    public function testFailedFlushRequeuesRemainingEvents(): void
+    #[Test]
+    public function failedFlushRequeuesRemainingEvents(): void
     {
         $seen = [];
         $this->provider->listen(UserCreated::class, static function (UserCreated $e) use (&$seen): void {
@@ -111,7 +118,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame([1, 2, 3], $seen);
     }
 
-    public function testEventsDeferredDuringFlushWaitForNextFlush(): void
+    #[Test]
+    public function eventsDeferredDuringFlushWaitForNextFlush(): void
     {
         $deferred = $this->deferred;
         $handled = [];
@@ -136,12 +144,14 @@ final class DeferredDispatcherTest extends TestCase
      * Deferral returns before listeners run, which PSR-14 forbids for an
      * EventDispatcherInterface; the class therefore does not claim it.
      */
-    public function testIsNotAPsr14Dispatcher(): void
+    #[Test]
+    public function isNotAPsr14Dispatcher(): void
     {
         self::assertNotInstanceOf(EventDispatcherInterface::class, $this->deferred);
     }
 
-    public function testEveryRemainingEventIsRequeuedInOrder(): void
+    #[Test]
+    public function everyRemainingEventIsRequeuedInOrder(): void
     {
         $seen = [];
         $this->provider->listen(UserCreated::class, static function (UserCreated $e) use (&$seen): void {
@@ -164,7 +174,8 @@ final class DeferredDispatcherTest extends TestCase
         self::assertSame([1, 2, 3, 4], $seen);
     }
 
-    public function testFlushReturnsEveryDispatchedEvent(): void
+    #[Test]
+    public function flushReturnsEveryDispatchedEvent(): void
     {
         $events = [new GenericEvent(), new GenericEvent(), new GenericEvent()];
         foreach ($events as $event) {

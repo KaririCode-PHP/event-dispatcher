@@ -6,6 +6,7 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Core\Middleware;
 
 use KaririCode\EventDispatcher\Core\Middleware\LoggingMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
@@ -13,7 +14,8 @@ use Psr\Log\LogLevel;
 
 final class LoggingMiddlewareTest extends TestCase
 {
-    public function testLogsDispatchStartAndCompletion(): void
+    #[Test]
+    public function logsDispatchStartAndCompletion(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
 
@@ -29,7 +31,8 @@ final class LoggingMiddlewareTest extends TestCase
         $middleware->process(new GenericEvent(), 'TestListener', static function (object $e): void {});
     }
 
-    public function testLogsErrorOnFailure(): void
+    #[Test]
+    public function logsErrorOnFailure(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
 
@@ -55,7 +58,8 @@ final class LoggingMiddlewareTest extends TestCase
         self::assertSame('kaboom', $logCalls[1]['context']['error']);
     }
 
-    public function testExceptionIsRethrown(): void
+    #[Test]
+    public function exceptionIsRethrown(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
         $logger->method('log');
@@ -86,7 +90,8 @@ final class LoggingMiddlewareTest extends TestCase
         };
     }
 
-    public function testRecordsCarryEventListenerAndDuration(): void
+    #[Test]
+    public function recordsCarryEventListenerAndDuration(): void
     {
         $logger = $this->spyLogger();
 
@@ -103,7 +108,8 @@ final class LoggingMiddlewareTest extends TestCase
         self::assertLessThan(60_000.0, $context['duration_ms']);
     }
 
-    public function testFailureRecordCarriesErrorDetails(): void
+    #[Test]
+    public function failureRecordCarriesErrorDetails(): void
     {
         $logger = $this->spyLogger();
 

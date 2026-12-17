@@ -18,6 +18,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
 use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
 use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
@@ -34,7 +35,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── PSR-14 Compliance ────────────────────────────────────────────────
 
-    public function testDispatchReturnsTheSameEventObject(): void
+    #[Test]
+    public function dispatchReturnsTheSameEventObject(): void
     {
         $event = new GenericEvent();
         $result = $this->dispatcher->dispatch($event);
@@ -42,7 +44,8 @@ final class EventDispatcherTest extends TestCase
         self::assertSame($event, $result);
     }
 
-    public function testDispatchInvokesRegisteredListeners(): void
+    #[Test]
+    public function dispatchInvokesRegisteredListeners(): void
     {
         $event = new GenericEvent();
 
@@ -55,7 +58,8 @@ final class EventDispatcherTest extends TestCase
         self::assertTrue($event->handled);
     }
 
-    public function testPropagationStopsWhenEventSignals(): void
+    #[Test]
+    public function propagationStopsWhenEventSignals(): void
     {
         $event = new StoppableGenericEvent();
 
@@ -73,7 +77,8 @@ final class EventDispatcherTest extends TestCase
         self::assertSame(1, $event->handlerCount);
     }
 
-    public function testListenerExceptionPropagatesPerPsr14(): void
+    #[Test]
+    public function listenerExceptionPropagatesPerPsr14(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): void {
             throw new \RuntimeException('boom');
@@ -87,7 +92,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Extended: listen() convenience ───────────────────────────────────
 
-    public function testListenRegistersViaProvider(): void
+    #[Test]
+    public function listenRegistersViaProvider(): void
     {
         $called = false;
         $this->dispatcher->listen(GenericEvent::class, static function () use (&$called): void {
@@ -100,7 +106,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Extended: subscribe() ────────────────────────────────────────────
 
-    public function testSubscriberRegistersMultipleEvents(): void
+    #[Test]
+    public function subscriberRegistersMultipleEvents(): void
     {
         $subscriber = new OrderSubscriber();
         $this->dispatcher->subscribe($subscriber);
@@ -114,7 +121,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Extended: dispatchWithResult() ───────────────────────────────────
 
-    public function testDispatchWithResultCapturesMetrics(): void
+    #[Test]
+    public function dispatchWithResultCapturesMetrics(): void
     {
         $this->provider->listen(GenericEvent::class, static function (GenericEvent $e): void {
             $e->handled = true;
@@ -129,7 +137,8 @@ final class EventDispatcherTest extends TestCase
         self::assertTrue($result->listenerResults[0]->succeeded);
     }
 
-    public function testDispatchWithResultCatchesExceptions(): void
+    #[Test]
+    public function dispatchWithResultCatchesExceptions(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): void {
             throw new \RuntimeException('fail');
@@ -143,7 +152,8 @@ final class EventDispatcherTest extends TestCase
         self::assertInstanceOf(\RuntimeException::class, $result->listenerResults[0]->error);
     }
 
-    public function testDispatchWithResultRecordsPropagationStop(): void
+    #[Test]
+    public function dispatchWithResultRecordsPropagationStop(): void
     {
         $this->provider->listen(StoppableGenericEvent::class, static function (StoppableGenericEvent $e): void {
             $e->stop();
@@ -159,7 +169,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Extended: dispatchUntil() ────────────────────────────────────────
 
-    public function testDispatchUntilStopsOnCondition(): void
+    #[Test]
+    public function dispatchUntilStopsOnCondition(): void
     {
         $order = [];
 
@@ -180,7 +191,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Middleware ───────────────────────────────────────────────────────
 
-    public function testMiddlewareWrapsListenerInvocation(): void
+    #[Test]
+    public function middlewareWrapsListenerInvocation(): void
     {
         $log = [];
 
@@ -205,7 +217,8 @@ final class EventDispatcherTest extends TestCase
         self::assertSame(['before', 'listener', 'after'], $log);
     }
 
-    public function testMultipleMiddlewareExecuteInOrder(): void
+    #[Test]
+    public function multipleMiddlewareExecuteInOrder(): void
     {
         $log = [];
 
@@ -236,7 +249,8 @@ final class EventDispatcherTest extends TestCase
 
     // ── Provider Access ──────────────────────────────────────────────────
 
-    public function testProviderIsExposedAsReadonlyProperty(): void
+    #[Test]
+    public function providerIsExposedAsReadonlyProperty(): void
     {
         self::assertSame($this->provider, $this->dispatcher->provider);
     }
@@ -245,7 +259,8 @@ final class EventDispatcherTest extends TestCase
      * Regression (4.0.x): the constructor required Contract\ListenerProvider,
      * so every other provider of the package raised a TypeError.
      */
-    public function testComposesAnyPsr14Provider(): void
+    #[Test]
+    public function composesAnyPsr14Provider(): void
     {
         $exact = new ListenerProvider();
         $wildcard = new WildcardProvider();
@@ -263,7 +278,8 @@ final class EventDispatcherTest extends TestCase
         self::assertSame(['exact', 'wildcard'], $hits);
     }
 
-    public function testListenOnNonRegistrableProviderFailsFast(): void
+    #[Test]
+    public function listenOnNonRegistrableProviderFailsFast(): void
     {
         $dispatcher = new EventDispatcher(new CachedProvider(new ListenerProvider()));
 
@@ -273,7 +289,8 @@ final class EventDispatcherTest extends TestCase
         $dispatcher->listen(GenericEvent::class, static function (): void {});
     }
 
-    public function testSubscribeReturnsNumberOfRegisteredListeners(): void
+    #[Test]
+    public function subscribeReturnsNumberOfRegisteredListeners(): void
     {
         self::assertSame(2, $this->dispatcher->subscribe(new OrderSubscriber()));
         self::assertSame(2, $this->provider->listenerCount());
@@ -283,7 +300,8 @@ final class EventDispatcherTest extends TestCase
      * Regression (4.0.x): every closure resolved to the name "Closure", so
      * per-listener middleware (circuits, rate limits, metrics) merged them.
      */
-    public function testDistinctClosuresReachMiddlewareWithDistinctNames(): void
+    #[Test]
+    public function distinctClosuresReachMiddlewareWithDistinctNames(): void
     {
         $names = [];
         $this->dispatcher->addMiddleware(new class ($names) implements ListenerMiddleware {
@@ -306,7 +324,8 @@ final class EventDispatcherTest extends TestCase
         self::assertStringStartsWith('{closure:' . self::class . '::', $names[0]);
     }
 
-    public function testNonCallableReturnedByProviderFailsFast(): void
+    #[Test]
+    public function nonCallableReturnedByProviderFailsFast(): void
     {
         $provider = new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
@@ -321,7 +340,8 @@ final class EventDispatcherTest extends TestCase
         (new EventDispatcher($provider))->dispatch(new GenericEvent());
     }
 
-    public function testListenerReturnValueIsIgnoredWithMiddleware(): void
+    #[Test]
+    public function listenerReturnValueIsIgnoredWithMiddleware(): void
     {
         $this->dispatcher->addMiddleware(new class implements ListenerMiddleware {
             public function process(object $event, string $listener, \Closure $next): void
@@ -335,7 +355,8 @@ final class EventDispatcherTest extends TestCase
         self::assertSame($event, $this->dispatcher->dispatch($event));
     }
 
-    public function testDispatchUntilRespectsStoppedPropagation(): void
+    #[Test]
+    public function dispatchUntilRespectsStoppedPropagation(): void
     {
         $this->provider->listen(StoppableGenericEvent::class, static function (StoppableGenericEvent $e): void {
             ++$e->handlerCount;
@@ -395,7 +416,8 @@ final class EventDispatcherTest extends TestCase
      * Once propagation is stopped the dispatcher must stop consuming the
      * provider, so lazy providers do not resolve services for nothing.
      */
-    public function testStopsPullingListenersOnceStopped(): void
+    #[Test]
+    public function stopsPullingListenersOnceStopped(): void
     {
         foreach (['dispatch', 'dispatchWithResult', 'dispatchUntil'] as $method) {
             $pulled = 0;
@@ -411,7 +433,8 @@ final class EventDispatcherTest extends TestCase
         }
     }
 
-    public function testDispatchResultDurationsArePlausible(): void
+    #[Test]
+    public function dispatchResultDurationsArePlausible(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): void {});
 
@@ -424,7 +447,8 @@ final class EventDispatcherTest extends TestCase
         self::assertFalse($result->propagationStopped);
     }
 
-    public function testFailedListenerDurationIsPlausible(): void
+    #[Test]
+    public function failedListenerDurationIsPlausible(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): never {
             throw new \RuntimeException('x');
@@ -436,7 +460,8 @@ final class EventDispatcherTest extends TestCase
         self::assertLessThan(60_000.0, $ms);
     }
 
-    public function testDefaultPriorityIsZero(): void
+    #[Test]
+    public function defaultPriorityIsZero(): void
     {
         $order = [];
         $this->dispatcher->listen(GenericEvent::class, static function () use (&$order): void {

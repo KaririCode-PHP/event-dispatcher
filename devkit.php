@@ -8,6 +8,18 @@ declare(strict_types=1);
 // psr/container and psr/log in require-dev are not tools: the tests of
 // ContainerProvider, LazyListener and LoggingMiddleware need them.
 return [
+    // An application dispatches events on the requests it serves: the lane
+    // counts the instructions of dispatching to three listeners, and
+    // `composer perf-cachegrind` fails when it grows more than 1% (§13.4,
+    // E-078; ADR-012).
+    'performance' => [
+        'benchmarks' => [
+            'event-dispatcher-dispatch' => ['script' => 'tools/quality/lane-dispatch.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [

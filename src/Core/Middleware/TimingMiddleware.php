@@ -59,7 +59,7 @@ final class TimingMiddleware implements ListenerMiddleware
         private readonly int $capacity = 1000,
     ) {
         if ($capacity < 1) {
-            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'capacity', constraint: '>= 1');
+            throw MiddlewareException::argumentBelowMinimum(middleware: self::class, argument: 'capacity', minimum: 1);
         }
     }
 

@@ -10,12 +10,14 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 final class InstanceResolverTest extends TestCase
 {
-    public function testPrefersContainerWhenItHasTheClass(): void
+    #[Test]
+    public function prefersContainerWhenItHasTheClass(): void
     {
         $instance = new SendWelcomeEmail();
         $container = $this->createMock(ContainerInterface::class);
@@ -25,7 +27,8 @@ final class InstanceResolverTest extends TestCase
         self::assertSame($instance, (new InstanceResolver($container))->resolve(SendWelcomeEmail::class));
     }
 
-    public function testFallsBackToConstructorWhenContainerLacksTheClass(): void
+    #[Test]
+    public function fallsBackToConstructorWhenContainerLacksTheClass(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('has')->willReturn(false);
@@ -34,7 +37,8 @@ final class InstanceResolverTest extends TestCase
         self::assertInstanceOf(SendWelcomeEmail::class, (new InstanceResolver($container))->resolve(SendWelcomeEmail::class));
     }
 
-    public function testUnknownClassFailsFast(): void
+    #[Test]
+    public function unknownClassFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::ListenerClassNotFound->value);
@@ -42,7 +46,8 @@ final class InstanceResolverTest extends TestCase
         (new InstanceResolver())->resolve('App\\Does\\Not\\Exist');
     }
 
-    public function testContainerFailureIsWrapped(): void
+    #[Test]
+    public function containerFailureIsWrapped(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('has')->willReturn(true);
@@ -54,7 +59,8 @@ final class InstanceResolverTest extends TestCase
         (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
     }
 
-    public function testContainerReturningNonObjectIsRejected(): void
+    #[Test]
+    public function containerReturningNonObjectIsRejected(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('has')->willReturn(true);

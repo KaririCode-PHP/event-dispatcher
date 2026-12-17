@@ -11,12 +11,14 @@ use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 final class AggregateProviderTest extends TestCase
 {
-    public function testAggregatesListenersFromMultipleProviders(): void
+    #[Test]
+    public function aggregatesListenersFromMultipleProviders(): void
     {
         $exact = new ListenerProvider();
         $wildcard = new WildcardProvider();
@@ -43,7 +45,8 @@ final class AggregateProviderTest extends TestCase
         self::assertSame(['exact', 'wildcard'], $order);
     }
 
-    public function testAddProviderDynamically(): void
+    #[Test]
+    public function addProviderDynamically(): void
     {
         $aggregate = new AggregateProvider();
         $provider = new ListenerProvider();
@@ -62,7 +65,8 @@ final class AggregateProviderTest extends TestCase
         self::assertTrue($called);
     }
 
-    public function testEmptyAggregateYieldsNothing(): void
+    #[Test]
+    public function emptyAggregateYieldsNothing(): void
     {
         $aggregate = new AggregateProvider();
         $listeners = iterator_to_array($aggregate->getListenersForEvent(new GenericEvent()));
@@ -75,7 +79,8 @@ final class AggregateProviderTest extends TestCase
      * each provider, so iterator_to_array() with preserved keys lost
      * listeners.
      */
-    public function testYieldedKeysDoNotCollideAcrossProviders(): void
+    #[Test]
+    public function yieldedKeysDoNotCollideAcrossProviders(): void
     {
         $a = new ListenerProvider();
         $b = new ListenerProvider();
@@ -87,7 +92,8 @@ final class AggregateProviderTest extends TestCase
         self::assertCount(2, $listeners);
     }
 
-    public function testNonCallableFromInnerProviderFailsFast(): void
+    #[Test]
+    public function nonCallableFromInnerProviderFailsFast(): void
     {
         $provider = new AggregateProvider(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable

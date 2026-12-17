@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "event-dispatcher-dispatch/jit": {
+            "instructions": 13580424,
+            "ratio": null
+        },
+        "event-dispatcher-dispatch/opcache": {
+            "instructions": 16395092,
+            "ratio": null
+        }
+    }
+}

@@ -21,12 +21,14 @@ use KaririCode\EventDispatcher\Tests\Fixture\SharedStateListener;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserDeleted;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 final class ClassDiscoveryBridgeTest extends TestCase
 {
-    public function testRegisterClassLevelAttribute(): void
+    #[Test]
+    public function registerClassLevelAttribute(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ClassDiscoveryBridge($provider);
@@ -44,7 +46,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         // but we can verify no exceptions thrown and listeners exist
     }
 
-    public function testRegisterMethodLevelAttributes(): void
+    #[Test]
+    public function registerMethodLevelAttributes(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ClassDiscoveryBridge($provider);
@@ -56,7 +59,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertSame(1, $provider->listenerCount(UserDeleted::class));
     }
 
-    public function testRegisterWithContainerIntegration(): void
+    #[Test]
+    public function registerWithContainerIntegration(): void
     {
         $handler = new SendWelcomeEmail();
 
@@ -76,7 +80,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertTrue($handler->invoked);
     }
 
-    public function testUnknownClassFailsFast(): void
+    #[Test]
+    public function unknownClassFailsFast(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ClassDiscoveryBridge($provider);
@@ -91,7 +96,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertSame(0, $provider->listenerCount());
     }
 
-    public function testMixedClassAndMethodAttributes(): void
+    #[Test]
+    public function mixedClassAndMethodAttributes(): void
     {
         $provider = new ListenerProvider();
         $bridge = new ClassDiscoveryBridge($provider);
@@ -109,7 +115,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
      * Regression (4.0.x): each attribute created its own instance, so the
      * methods of one listener class did not share state.
      */
-    public function testOneInstanceIsSharedByAllBindingsOfAClass(): void
+    #[Test]
+    public function oneInstanceIsSharedByAllBindingsOfAClass(): void
     {
         $provider = new ListenerProvider();
         (new ClassDiscoveryBridge($provider))->registerFromClasses([SharedStateListener::class]);
@@ -124,7 +131,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertCount(1, array_unique($instances));
     }
 
-    public function testClassLevelAttributeWithoutInvokeFailsFast(): void
+    #[Test]
+    public function classLevelAttributeWithoutInvokeFailsFast(): void
     {
         $this->expectException(InvalidListenerException::class);
         $this->expectExceptionCode(EdCode::InvalidListenerMethod->value);
@@ -132,7 +140,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         (new ClassDiscoveryBridge(new ListenerProvider()))->registerFromClasses([NotInvokableListener::class]);
     }
 
-    public function testRegistersEventSubscriberImplementations(): void
+    #[Test]
+    public function registersEventSubscriberImplementations(): void
     {
         $provider = new ListenerProvider();
 
@@ -145,7 +154,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertSame('onOrderPlaced', $listeners[0][1]);
     }
 
-    public function testSubscriptionAndAttributesShareOneInstance(): void
+    #[Test]
+    public function subscriptionAndAttributesShareOneInstance(): void
     {
         $provider = new ListenerProvider();
 
@@ -159,7 +169,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertCount(1, array_unique($instances));
     }
 
-    public function testInterfacesAndAbstractSubscribersAreSkipped(): void
+    #[Test]
+    public function interfacesAndAbstractSubscribersAreSkipped(): void
     {
         $provider = new ListenerProvider();
 
@@ -169,7 +180,8 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertSame(0, $provider->listenerCount());
     }
 
-    public function testContainerReturningANonSubscriberIsRejected(): void
+    #[Test]
+    public function containerReturningANonSubscriberIsRejected(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('has')->willReturn(true);

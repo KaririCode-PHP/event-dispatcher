@@ -9,11 +9,13 @@ use KaririCode\EventDispatcher\Core\EventTypeResolver;
 use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class EventTypeResolverTest extends TestCase
 {
-    public function testClassComesFirstThenParentsThenInterfaces(): void
+    #[Test]
+    public function classComesFirstThenParentsThenInterfaces(): void
     {
         $types = (new EventTypeResolver())->resolve(new PaymentReceived('p'));
 
@@ -23,7 +25,8 @@ final class EventTypeResolverTest extends TestCase
         self::assertSame(array_values(array_unique($types)), $types, 'no duplicates');
     }
 
-    public function testPlainObjectResolvesToItsClassOnly(): void
+    #[Test]
+    public function plainObjectResolvesToItsClassOnly(): void
     {
         self::assertSame([GenericEvent::class], (new EventTypeResolver())->resolve(new GenericEvent()));
     }

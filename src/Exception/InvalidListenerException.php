@@ -27,7 +27,7 @@ use KaririCode\Exception\ConfigurationException;
  *         $missing = $e->errorCode === EdCode::ListenerClassNotFound;
  *     }
  *
- * References: ADR-010; Spec V4.3.3 §8.4, errata E-047; family
+ * References: ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listeners
@@ -36,6 +36,18 @@ use KaririCode\Exception\ConfigurationException;
  */
 final class InvalidListenerException extends ConfigurationException implements EventDispatcherException
 {
+    /** The type of a listener that is not callable. */
+    public private(set) ?string $listenerType = null;
+
+    /** The listener or subscriber class. */
+    public private(set) ?string $className = null;
+
+    /** The method that is not a public callable one. */
+    public private(set) ?string $method = null;
+
+    /** The event name of a subscriber binding of the wrong shape. */
+    public private(set) ?string $eventName = null;
+
     private function __construct(EdCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -43,30 +55,48 @@ final class InvalidListenerException extends ConfigurationException implements E
 
     public static function notCallable(mixed $listener): self
     {
-        return new self(EdCode::ListenerNotCallable, "A listener of type '" . get_debug_type($listener) . "' is not callable");
+        $type = get_debug_type($listener);
+        $invalid = new self(EdCode::ListenerNotCallable, "A listener of type '{$type}' is not callable");
+        $invalid->listenerType = $type;
+
+        return $invalid;
     }
 
     public static function invalidMethod(string $className, string $method): self
     {
-        return new self(EdCode::InvalidListenerMethod, "Listener '{$className}::{$method}' is not a public callable method");
+        $invalid = new self(EdCode::InvalidListenerMethod, "Listener '{$className}::{$method}' is not a public callable method");
+        $invalid->className = $className;
+        $invalid->method = $method;
+
+        return $invalid;
     }
 
     public static function classNotFound(string $className): self
     {
-        return new self(EdCode::ListenerClassNotFound, "Listener class '{$className}' does not exist");
+        $missing = new self(EdCode::ListenerClassNotFound, "Listener class '{$className}' does not exist");
+        $missing->className = $className;
+
+        return $missing;
     }
 
     public static function notASubscriber(string $className): self
     {
-        return new self(EdCode::NotASubscriber, "Class '{$className}' does not implement EventSubscriber");
+        $invalid = new self(EdCode::NotASubscriber, "Class '{$className}' does not implement EventSubscriber");
+        $invalid->className = $className;
+
+        return $invalid;
     }
 
     public static function invalidSubscription(string $subscriberClass, string $eventName): self
     {
-        return new self(
+        $invalid = new self(
             EdCode::InvalidSubscription,
             "Subscriber '{$subscriberClass}' declares an invalid binding for '{$eventName}':"
             . " expected 'method', ['method', int] or [['method', int], ...]",
         );
+        $invalid->className = $subscriberClass;
+        $invalid->eventName = $eventName;
+
+        return $invalid;
     }
 }

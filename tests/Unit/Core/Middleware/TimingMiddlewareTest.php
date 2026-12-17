@@ -9,11 +9,13 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class TimingMiddlewareTest extends TestCase
 {
-    public function testRecordsMeasurement(): void
+    #[Test]
+    public function recordsMeasurement(): void
     {
         $middleware = new TimingMiddleware();
 
@@ -29,7 +31,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertGreaterThan(0.5, $measurements[0]->durationMs);
     }
 
-    public function testTotalDurationMs(): void
+    #[Test]
+    public function totalDurationMs(): void
     {
         $middleware = new TimingMiddleware();
         $noop = static function (): void {
@@ -43,7 +46,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertCount(2, $middleware->measurements);
     }
 
-    public function testRecordsMeasurementEvenOnException(): void
+    #[Test]
+    public function recordsMeasurementEvenOnException(): void
     {
         $middleware = new TimingMiddleware();
 
@@ -57,7 +61,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertCount(1, $middleware->measurements);
     }
 
-    public function testReset(): void
+    #[Test]
+    public function reset(): void
     {
         $middleware = new TimingMiddleware();
         $middleware->process(new GenericEvent(), 'A', static function (): void {});
@@ -71,7 +76,8 @@ final class TimingMiddlewareTest extends TestCase
     /**
      * Regression (4.0.x): measurements grew without bound in workers.
      */
-    public function testCapacityKeepsMostRecentMeasurementsInOrder(): void
+    #[Test]
+    public function capacityKeepsMostRecentMeasurementsInOrder(): void
     {
         $middleware = new TimingMiddleware(capacity: 3);
 
@@ -85,15 +91,18 @@ final class TimingMiddlewareTest extends TestCase
         );
     }
 
-    public function testRejectsNonPositiveCapacity(): void
+    #[Test]
+    public function rejectsNonPositiveCapacity(): void
     {
         $this->expectException(MiddlewareException::class);
         $this->expectExceptionCode(EdCode::InvalidMiddlewareArgument->value);
+        $this->expectExceptionMessage("Invalid 'capacity'");
 
         new TimingMiddleware(capacity: 0);
     }
 
-    public function testDefaultCapacityIsOneThousand(): void
+    #[Test]
+    public function defaultCapacityIsOneThousand(): void
     {
         $middleware = new TimingMiddleware();
         $noop = static function (): void {};
@@ -107,7 +116,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertSame('L1000', $middleware->measurements[999]->listenerName);
     }
 
-    public function testCapacityOfOneKeepsOnlyTheLatest(): void
+    #[Test]
+    public function capacityOfOneKeepsOnlyTheLatest(): void
     {
         $middleware = new TimingMiddleware(capacity: 1);
         $middleware->process(new GenericEvent(), 'A', static function (): void {});
@@ -116,7 +126,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertSame(['B'], array_map(static fn(ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
     }
 
-    public function testResetRestartsTheRingBuffer(): void
+    #[Test]
+    public function resetRestartsTheRingBuffer(): void
     {
         $middleware = new TimingMiddleware(capacity: 2);
         $record = static function (TimingMiddleware $m, string $name): void {
@@ -134,7 +145,8 @@ final class TimingMiddlewareTest extends TestCase
         self::assertSame(['E', 'F'], array_map(static fn(ListenerTiming $t): string => $t->listenerName, $middleware->measurements));
     }
 
-    public function testDurationsArePlausible(): void
+    #[Test]
+    public function durationsArePlausible(): void
     {
         $middleware = new TimingMiddleware();
         $middleware->process(new GenericEvent(), 'A', static function (): void {});

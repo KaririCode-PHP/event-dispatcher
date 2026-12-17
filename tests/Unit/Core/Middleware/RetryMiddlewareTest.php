@@ -9,11 +9,13 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class RetryMiddlewareTest extends TestCase
 {
-    public function testSucceedsOnFirstAttemptWithoutRetry(): void
+    #[Test]
+    public function succeedsOnFirstAttemptWithoutRetry(): void
     {
         $calls = 0;
         $middleware = new RetryMiddleware(maxAttempts: 3, baseDelayMs: 0);
@@ -25,7 +27,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame(1, $calls);
     }
 
-    public function testRetriesOnTransientFailure(): void
+    #[Test]
+    public function retriesOnTransientFailure(): void
     {
         $calls = 0;
         $middleware = new RetryMiddleware(maxAttempts: 3, baseDelayMs: 0);
@@ -40,7 +43,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame(3, $calls);
     }
 
-    public function testThrowsAfterMaxAttemptsExhausted(): void
+    #[Test]
+    public function throwsAfterMaxAttemptsExhausted(): void
     {
         $middleware = new RetryMiddleware(maxAttempts: 2, baseDelayMs: 0);
 
@@ -52,7 +56,8 @@ final class RetryMiddlewareTest extends TestCase
         });
     }
 
-    public function testCustomPredicateSkipsNonRetryable(): void
+    #[Test]
+    public function customPredicateSkipsNonRetryable(): void
     {
         $middleware = new RetryMiddleware(
             maxAttempts: 3,
@@ -67,7 +72,8 @@ final class RetryMiddlewareTest extends TestCase
         });
     }
 
-    public function testExactAttemptCount(): void
+    #[Test]
+    public function exactAttemptCount(): void
     {
         $attempts = 0;
         $middleware = new RetryMiddleware(maxAttempts: 5, baseDelayMs: 0);
@@ -84,25 +90,28 @@ final class RetryMiddlewareTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{int, int, float}>
+     * @return iterable<string, array{int, int, float, string}>
      */
     public static function invalidOptions(): iterable
     {
-        yield 'zero attempts (4.0.x skipped the listener silently)' => [0, 100, 2.0];
-        yield 'negative delay' => [3, -1, 2.0];
-        yield 'shrinking multiplier' => [3, 100, 0.5];
+        yield 'zero attempts (4.0.x skipped the listener silently)' => [0, 100, 2.0, "Invalid 'maxAttempts' for '" . RetryMiddleware::class . "': expected >= 1"];
+        yield 'negative delay' => [3, -1, 2.0, "Invalid 'baseDelayMs' for '" . RetryMiddleware::class . "': expected >= 0"];
+        yield 'shrinking multiplier' => [3, 100, 0.5, "Invalid 'multiplier' for '" . RetryMiddleware::class . "': expected >= 1.0"];
     }
 
     #[DataProvider('invalidOptions')]
-    public function testRejectsInvalidOptions(int $maxAttempts, int $baseDelayMs, float $multiplier): void
+    #[Test]
+    public function rejectsInvalidOptions(int $maxAttempts, int $baseDelayMs, float $multiplier, string $message): void
     {
         $this->expectException(MiddlewareException::class);
         $this->expectExceptionCode(EdCode::InvalidMiddlewareArgument->value);
+        $this->expectExceptionMessage($message);
 
         new RetryMiddleware($maxAttempts, $baseDelayMs, $multiplier);
     }
 
-    public function testSingleAttemptMeansNoRetry(): void
+    #[Test]
+    public function singleAttemptMeansNoRetry(): void
     {
         $calls = 0;
         $middleware = new RetryMiddleware(maxAttempts: 1, baseDelayMs: 0);
@@ -118,7 +127,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame(1, $calls);
     }
 
-    public function testDefaultScheduleIsThreeAttemptsWithExponentialBackoff(): void
+    #[Test]
+    public function defaultScheduleIsThreeAttemptsWithExponentialBackoff(): void
     {
         $sleeps = [];
         $calls = 0;
@@ -143,7 +153,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame([50_000, 100_000], $sleeps);   // 100 ms × 2^(n-1) × 0.5
     }
 
-    public function testJitterScalesTheDelay(): void
+    #[Test]
+    public function jitterScalesTheDelay(): void
     {
         $sleeps = [];
         $middleware = new RetryMiddleware(
@@ -166,7 +177,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame([50_000], $sleeps);              // 40 ms × 1.25
     }
 
-    public function testMultiplierOfOneGivesConstantDelays(): void
+    #[Test]
+    public function multiplierOfOneGivesConstantDelays(): void
     {
         $sleeps = [];
         $middleware = new RetryMiddleware(
@@ -189,7 +201,8 @@ final class RetryMiddlewareTest extends TestCase
         self::assertSame([10_000, 10_000], $sleeps);
     }
 
-    public function testDefaultJitterStaysWithinHalfToOneAndAHalf(): void
+    #[Test]
+    public function defaultJitterStaysWithinHalfToOneAndAHalf(): void
     {
         $sleeps = [];
         $middleware = new RetryMiddleware(
@@ -215,7 +228,8 @@ final class RetryMiddlewareTest extends TestCase
         }
     }
 
-    public function testRejectedThrowableIsNeitherRetriedNorDelayed(): void
+    #[Test]
+    public function rejectedThrowableIsNeitherRetriedNorDelayed(): void
     {
         $calls = 0;
         $sleeps = 0;
@@ -242,7 +256,8 @@ final class RetryMiddlewareTest extends TestCase
      * The default sleep really waits: usleep() never returns before the
      * requested time, so only the lower bound is asserted (not flaky).
      */
-    public function testDefaultSleepActuallyWaits(): void
+    #[Test]
+    public function defaultSleepActuallyWaits(): void
     {
         $middleware = new RetryMiddleware(maxAttempts: 2, baseDelayMs: 20, random: static fn(): float => 0.0);
         $start = hrtime(true);

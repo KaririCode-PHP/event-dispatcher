@@ -14,12 +14,14 @@ use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 final class ContainerProviderTest extends TestCase
 {
-    public function testResolvesInvokableServiceFromContainer(): void
+    #[Test]
+    public function resolvesInvokableServiceFromContainer(): void
     {
         $handler = new class {
             public bool $invoked = false;
@@ -46,7 +48,8 @@ final class ContainerProviderTest extends TestCase
         self::assertTrue($handler->invoked);
     }
 
-    public function testResolvesNamedMethodFromContainer(): void
+    #[Test]
+    public function resolvesNamedMethodFromContainer(): void
     {
         $service = new class {
             public bool $handled = false;
@@ -73,7 +76,8 @@ final class ContainerProviderTest extends TestCase
         self::assertTrue($service->handled);
     }
 
-    public function testPriorityOrderingOfContainerListeners(): void
+    #[Test]
+    public function priorityOrderingOfContainerListeners(): void
     {
         $order = [];
 
@@ -113,7 +117,8 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['high', 'low'], $order);
     }
 
-    public function testResolutionFailureThrowsProviderException(): void
+    #[Test]
+    public function resolutionFailureThrowsProviderException(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')
@@ -128,7 +133,8 @@ final class ContainerProviderTest extends TestCase
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }
 
-    public function testNoListenersForUnregisteredEvent(): void
+    #[Test]
+    public function noListenersForUnregisteredEvent(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $provider = new ContainerProvider($container);
@@ -141,7 +147,8 @@ final class ContainerProviderTest extends TestCase
      * Regression (4.0.x): only exact class names matched, violating the
      * PSR-14 rule that parent types are treated like the event's own type.
      */
-    public function testParentClassAndInterfaceBindingsMatch(): void
+    #[Test]
+    public function parentClassAndInterfaceBindingsMatch(): void
     {
         $calls = [];
         $services = [
@@ -166,7 +173,8 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['iface', 'base'], $calls);
     }
 
-    public function testNonCallableServiceFailsFast(): void
+    #[Test]
+    public function nonCallableServiceFailsFast(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')->willReturn(new \stdClass());
@@ -179,7 +187,8 @@ final class ContainerProviderTest extends TestCase
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }
 
-    public function testDefaultPriorityAndFifoAmongEqualPriorities(): void
+    #[Test]
+    public function defaultPriorityAndFifoAmongEqualPriorities(): void
     {
         $calls = [];
         $container = $this->createMock(ContainerInterface::class);
@@ -202,7 +211,8 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['x', 'y', 'a', 'b', 'c'], $calls);
     }
 
-    public function testInvalidMethodIsNamedInTheMessage(): void
+    #[Test]
+    public function invalidMethodIsNamedInTheMessage(): void
     {
         $container = $this->createMock(ContainerInterface::class);
         $container->method('get')->willReturn(new \stdClass());

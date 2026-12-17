@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
@@ -25,7 +26,8 @@ final class AsyncDispatcherTest extends TestCase
         $this->dispatcher = new AsyncDispatcher($this->provider);
     }
 
-    public function testDispatchInvokesAllListeners(): void
+    #[Test]
+    public function dispatchInvokesAllListeners(): void
     {
         $order = [];
 
@@ -46,7 +48,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertCount(2, $order);
     }
 
-    public function testDispatchRespectsStoppableEvent(): void
+    #[Test]
+    public function dispatchRespectsStoppableEvent(): void
     {
         $this->provider->listen(StoppableGenericEvent::class, static function (StoppableGenericEvent $e): void {
             ++$e->handlerCount;
@@ -63,7 +66,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertSame(1, $event->handlerCount);
     }
 
-    public function testDispatchWithResultTracksOutcomes(): void
+    #[Test]
+    public function dispatchWithResultTracksOutcomes(): void
     {
         $this->provider->listen(GenericEvent::class, static function (GenericEvent $e): void {
             $e->handled = true;
@@ -76,7 +80,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertGreaterThan(0.0, $result->durationMs);
     }
 
-    public function testDispatchWithResultCapturesErrors(): void
+    #[Test]
+    public function dispatchWithResultCapturesErrors(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): void {
             throw new \RuntimeException('async fail');
@@ -89,7 +94,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertInstanceOf(\RuntimeException::class, $result->listenerResults[0]->error);
     }
 
-    public function testDispatchWithNoListeners(): void
+    #[Test]
+    public function dispatchWithNoListeners(): void
     {
         $event = new GenericEvent();
         $returned = $this->dispatcher->dispatch($event);
@@ -98,7 +104,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertFalse($event->handled);
     }
 
-    public function testSuspendedListenersAreInterleaved(): void
+    #[Test]
+    public function suspendedListenersAreInterleaved(): void
     {
         $trace = [];
         $this->provider->listen(GenericEvent::class, static function () use (&$trace): void {
@@ -115,7 +122,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertSame(['a1', 'b1', 'a2'], $trace);
     }
 
-    public function testExceptionBeforeSuspensionPropagatesAndStopsFurtherListeners(): void
+    #[Test]
+    public function exceptionBeforeSuspensionPropagatesAndStopsFurtherListeners(): void
     {
         $started = [];
         $this->provider->listen(GenericEvent::class, static function () use (&$started): never {
@@ -140,7 +148,8 @@ final class AsyncDispatcherTest extends TestCase
      * Regression (4.0.x): a throwable raised after a suspension was
      * collected into a local array and silently discarded.
      */
-    public function testExceptionAfterSuspensionPropagates(): void
+    #[Test]
+    public function exceptionAfterSuspensionPropagates(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): never {
             \Fiber::suspend();
@@ -153,7 +162,8 @@ final class AsyncDispatcherTest extends TestCase
         $this->dispatcher->dispatch(new GenericEvent());
     }
 
-    public function testSuspendedListenersAreReleasedWhenAnotherFails(): void
+    #[Test]
+    public function suspendedListenersAreReleasedWhenAnotherFails(): void
     {
         $log = [];
         $this->provider->listen(GenericEvent::class, static function () use (&$log): void {
@@ -181,12 +191,14 @@ final class AsyncDispatcherTest extends TestCase
      * PSR-14 demands strictly sequential listeners; interleaving is not
      * that, so the class must not claim the interface.
      */
-    public function testIsNotAPsr14Dispatcher(): void
+    #[Test]
+    public function isNotAPsr14Dispatcher(): void
     {
         self::assertNotInstanceOf(EventDispatcherInterface::class, $this->dispatcher);
     }
 
-    public function testListenerSuspendingSeveralTimesRunsToCompletion(): void
+    #[Test]
+    public function listenerSuspendingSeveralTimesRunsToCompletion(): void
     {
         $steps = [];
         $this->provider->listen(GenericEvent::class, static function () use (&$steps): void {
@@ -202,7 +214,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertSame([1, 2, 3, 'done'], $steps);
     }
 
-    public function testDispatchWithResultDrivesSuspendingListener(): void
+    #[Test]
+    public function dispatchWithResultDrivesSuspendingListener(): void
     {
         $this->provider->listen(GenericEvent::class, static function (GenericEvent $e): void {
             \Fiber::suspend();
@@ -216,7 +229,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertTrue($result->listenerResults[0]->succeeded);
     }
 
-    public function testDispatchWithResultReportsStoppedPropagation(): void
+    #[Test]
+    public function dispatchWithResultReportsStoppedPropagation(): void
     {
         $this->provider->listen(StoppableGenericEvent::class, static function (StoppableGenericEvent $e): void {
             ++$e->handlerCount;
@@ -234,7 +248,8 @@ final class AsyncDispatcherTest extends TestCase
         self::assertSame(1, $event->handlerCount);
     }
 
-    public function testNonCallableFromProviderFailsFast(): void
+    #[Test]
+    public function nonCallableFromProviderFailsFast(): void
     {
         $dispatcher = new AsyncDispatcher(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
@@ -289,7 +304,8 @@ final class AsyncDispatcherTest extends TestCase
         ];
     }
 
-    public function testStopsPullingListenersOnceStopped(): void
+    #[Test]
+    public function stopsPullingListenersOnceStopped(): void
     {
         foreach (['dispatch', 'dispatchWithResult'] as $method) {
             $pulled = 0;
@@ -301,7 +317,8 @@ final class AsyncDispatcherTest extends TestCase
         }
     }
 
-    public function testDispatchResultReportsNotStoppedAndPlausibleDurations(): void
+    #[Test]
+    public function dispatchResultReportsNotStoppedAndPlausibleDurations(): void
     {
         $this->provider->listen(GenericEvent::class, static function (): void {});
         $this->provider->listen(GenericEvent::class, static function (): never {
