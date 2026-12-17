@@ -10,10 +10,10 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Provider\ContainerProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\DomainEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\PaymentReceived;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 

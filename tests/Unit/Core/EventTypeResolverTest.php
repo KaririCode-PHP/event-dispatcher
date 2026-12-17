@@ -6,9 +6,9 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
 use KaririCode\EventDispatcher\Core\Event;
 use KaririCode\EventDispatcher\Core\EventTypeResolver;
-use KaririCode\EventDispatcher\Tests\Fixtures\DomainEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\PaymentReceived;
+use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use PHPUnit\Framework\TestCase;
 
 final class EventTypeResolverTest extends TestCase

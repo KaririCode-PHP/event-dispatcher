@@ -18,8 +18,8 @@
              initialization; Psalm 6.19 does not model them. Listed one by one on purpose. -->
         <PropertyNotSetInConstructor>
             <errorLevel type="suppress">
-                <referencedProperty name="KaririCode\EventDispatcher\Middleware\TimingMiddleware::$measurements"/>
-                <referencedProperty name="KaririCode\EventDispatcher\Middleware\TimingMiddleware::$totalDurationMs"/>
+                <referencedProperty name="KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware::$measurements"/>
+                <referencedProperty name="KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware::$totalDurationMs"/>
             </errorLevel>
         </PropertyNotSetInConstructor>
     </issueHandlers>

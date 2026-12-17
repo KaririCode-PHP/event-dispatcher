@@ -197,11 +197,11 @@ not callable fail fast.
 
 ```php
 // illustrative — a fragment: it needs the imports of the full example
+use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\SubscriberBinder;
 use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
-use KaririCode\EventDispatcher\Core\EventDispatcher;
 
 $exact = new ListenerProvider();
 $wildcard = new WildcardProvider();
@@ -222,9 +222,9 @@ priorities across providers; it yields them provider by provider.
 
 ```php
 // illustrative — $psrLogger comes from your application or an earlier example
-use KaririCode\EventDispatcher\Middleware\LoggingMiddleware;
-use KaririCode\EventDispatcher\Middleware\RetryMiddleware;
-use KaririCode\EventDispatcher\Middleware\TimingMiddleware;
+use KaririCode\EventDispatcher\Core\Middleware\LoggingMiddleware;
+use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
+use KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware;
 
 $timing = new TimingMiddleware(capacity: 1000);          // ring buffer
 $dispatcher->addMiddleware($timing);                     // outermost
@@ -245,7 +245,7 @@ testable.
 
 ```php
 // illustrative — OrderPlaced is a class of your application
-use KaririCode\EventDispatcher\Deferred\DeferredDispatcher;
+use KaririCode\EventDispatcher\Core\Deferred\DeferredDispatcher;
 
 $deferred = new DeferredDispatcher($dispatcher);
 
@@ -277,7 +277,7 @@ fire-and-forget notifications.
 
 ```php
 // illustrative — $event comes from your application or an earlier example
-use KaririCode\EventDispatcher\Async\AsyncDispatcher;
+use KaririCode\EventDispatcher\Core\Async\AsyncDispatcher;
 
 (new AsyncDispatcher($provider))->dispatch($event);
 ```
@@ -478,7 +478,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 42 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 

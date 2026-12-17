@@ -78,15 +78,15 @@ provider that runs the parent-type rule against every provider.
 
 | Directory | Files |
 |---|---|
-| `Async/` | AsyncDispatcher |
 | `Attribute/` | EventListener, OnEvent |
 | `Contract/` | EventSubscriber, ListenerMiddleware, ListenerProvider, NamedListener |
 | `Core/` | Event, StoppableEvent, EventDispatcher, ListenerProvider, EventTypeResolver, ListenerNameResolver, SubscriberBinder, LazyListener, InstanceResolver |
-| `Deferred/` | DeferredDispatcher |
+| `Core/Async/` | AsyncDispatcher |
+| `Core/Deferred/` | DeferredDispatcher |
+| `Core/Middleware/` | LoggingMiddleware, RetryMiddleware, TimingMiddleware |
 | `Enum/` | ListenerPriority |
 | `Exception/` | EdCode, EventDispatcherException (interface), InvalidListenerException, ProviderException, MiddlewareException, ListenerResolutionException, IntegrationException, UnexpectedResultException |
 | `Integration/` | CircuitBreakerBridge, RateLimiterBridge, ObservabilityBridge, ProcessorPipelineBridge, ClassDiscoveryBridge, ConfiguratorBridge |
-| `Middleware/` | LoggingMiddleware, RetryMiddleware, TimingMiddleware |
 | `Provider/` | AggregateProvider, CachedProvider, ContainerProvider, WildcardProvider |
 | `ValueObject/` | DispatchResult, EventMetadata, ListenerResult, ListenerTiming |
 
@@ -329,7 +329,7 @@ scheduling loop of `AsyncDispatcher`, three in the retry loop of
 `RetryMiddleware`. Infection counts them as detected.
 
 Test layout: `tests/Unit` (20 files), `tests/Integration` (7),
-`tests/Conformance` (3), `tests/Fixtures` (19, one class per file — the 4.0.x
+`tests/Conformance` (3), `tests/Fixture` (19, one class per file — the 4.0.x
 single fixtures file broke PSR-4 autoloading and the suite never ran).
 
 ---

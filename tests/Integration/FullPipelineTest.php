@@ -7,17 +7,17 @@ namespace KaririCode\EventDispatcher\Tests\Integration;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
 use KaririCode\EventDispatcher\Core\SubscriberBinder;
-use KaririCode\EventDispatcher\Deferred\DeferredDispatcher;
-use KaririCode\EventDispatcher\Middleware\RetryMiddleware;
-use KaririCode\EventDispatcher\Middleware\TimingMiddleware;
+use KaririCode\EventDispatcher\Core\Deferred\DeferredDispatcher;
+use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
+use KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware;
 use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\OrderPlaced;
-use KaririCode\EventDispatcher\Tests\Fixtures\OrderSubscriber;
-use KaririCode\EventDispatcher\Tests\Fixtures\StoppableGenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
+use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
+use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use PHPUnit\Framework\TestCase;
 
 final class FullPipelineTest extends TestCase
@@ -50,7 +50,7 @@ final class FullPipelineTest extends TestCase
         }, 100);
 
         $wildcard->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function (object $e) use (&$log): void {
                 $log[] = 'wildcard:user.*';
             },

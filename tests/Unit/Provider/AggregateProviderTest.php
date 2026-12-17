@@ -9,8 +9,8 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
@@ -28,7 +28,7 @@ final class AggregateProviderTest extends TestCase
         });
 
         $wildcard->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function () use (&$order): void {
                 $order[] = 'wildcard';
             },

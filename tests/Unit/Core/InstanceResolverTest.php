@@ -9,7 +9,7 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
-use KaririCode\EventDispatcher\Tests\Fixtures\SendWelcomeEmail;
+use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 

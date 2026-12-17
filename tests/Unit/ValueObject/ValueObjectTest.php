@@ -6,7 +6,7 @@ namespace KaririCode\EventDispatcher\Tests\Unit\ValueObject;
 
 use KaririCode\EventDispatcher\Attribute\EventListener;
 use KaririCode\EventDispatcher\Attribute\OnEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\ValueObject\DispatchResult;
 use KaririCode\EventDispatcher\ValueObject\EventMetadata;
 use KaririCode\EventDispatcher\ValueObject\ListenerResult;

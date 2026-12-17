@@ -13,11 +13,11 @@ use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\OrderPlaced;
-use KaririCode\EventDispatcher\Tests\Fixtures\OrderSubscriber;
-use KaririCode\EventDispatcher\Tests\Fixtures\StoppableGenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
+use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
+use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
@@ -253,7 +253,7 @@ final class EventDispatcherTest extends TestCase
         $exact->listen(GenericEvent::class, static function () use (&$hits): void {
             $hits[] = 'exact';
         });
-        $wildcard->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\*', static function () use (&$hits): void {
+        $wildcard->listen('KaririCode\\EventDispatcher\\Tests\\Fixture\\*', static function () use (&$hits): void {
             $hits[] = 'wildcard';
         });
 

@@ -6,8 +6,8 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
 use KaririCode\EventDispatcher\Core\Event;
 use KaririCode\EventDispatcher\Core\StoppableEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\RouteRequested;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\RouteRequested;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\ValueObject\EventMetadata;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\StoppableEventInterface;
