@@ -371,7 +371,7 @@ port, wrap the pipeline in a small adapter:
 // illustrative — $pipeline comes from your application or an earlier example
 use KaririCode\Contract\Processor\Processor;
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
-use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
+use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
 
 $dispatcher->addMiddleware(new ProcessorPipelineBridge(new readonly class ($pipeline) implements Processor {
     public function __construct(private Pipeline $pipeline) {}
