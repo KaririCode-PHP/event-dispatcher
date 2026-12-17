@@ -6,8 +6,8 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerNameResolver;
-use KaririCode\EventDispatcher\Tests\Fixtures\SendWelcomeEmail;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserLifecycleHandler;
+use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
+use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 

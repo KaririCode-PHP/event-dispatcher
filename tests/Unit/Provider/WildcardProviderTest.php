@@ -7,11 +7,11 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Provider;
 use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\OrderPlaced;
-use KaririCode\EventDispatcher\Tests\Fixtures\PaymentReceived;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserDeleted;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
+use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\UserDeleted;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,9 +28,9 @@ final class WildcardProviderTest extends TestCase
     {
         $called = false;
 
-        // UserCreated FQCN: KaririCode\EventDispatcher\Tests\Fixtures\UserCreated
+        // UserCreated FQCN: KaririCode\EventDispatcher\Tests\Fixture\UserCreated
         $this->provider->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function () use (&$called): void {
                 $called = true;
             },
@@ -46,7 +46,7 @@ final class WildcardProviderTest extends TestCase
     {
         $count = 0;
         $this->provider->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function () use (&$count): void {
                 ++$count;
             },
@@ -65,7 +65,7 @@ final class WildcardProviderTest extends TestCase
     public function testDoesNotMatchUnrelatedEvents(): void
     {
         $this->provider->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function (): void {},
         );
 
@@ -78,7 +78,7 @@ final class WildcardProviderTest extends TestCase
         $order = [];
 
         $this->provider->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function () use (&$order): void {
                 $order[] = 'low';
             },
@@ -86,7 +86,7 @@ final class WildcardProviderTest extends TestCase
         );
 
         $this->provider->listen(
-            'KaririCode\\EventDispatcher\\Tests\\Fixtures\\User*',
+            'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
             static function () use (&$order): void {
                 $order[] = 'high';
             },
@@ -112,7 +112,7 @@ final class WildcardProviderTest extends TestCase
     {
         $provider = new WildcardProvider();
         $provider->listen('KaririCode\\EventDispatcher\\Core\\*', static function (): void {});
-        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\Domain*', static function (): void {});
+        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixture\\Domain*', static function (): void {});
 
         // PaymentReceived extends Core\Event and implements Fixtures\DomainEvent.
         self::assertCount(2, iterator_to_array($provider->getListenersForEvent(new PaymentReceived('p'))));
@@ -156,7 +156,7 @@ final class WildcardProviderTest extends TestCase
     public function testThePrefixIsMatchedUpToTheStar(): void
     {
         $provider = new WildcardProvider();
-        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixtures\\UserC*', static function (): void {});
+        $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixture\\UserC*', static function (): void {});
 
         self::assertCount(1, iterator_to_array($provider->getListenersForEvent(new UserCreated(1, 'a@b.c')), false));
         self::assertCount(0, iterator_to_array($provider->getListenersForEvent(new UserDeleted(1)), false));

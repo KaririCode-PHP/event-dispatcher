@@ -43,7 +43,7 @@ The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
 `ArfaConformanceTest` checks the rules below that a tool can check:
 
 1. `declare(strict_types=1)` in every file; one class, interface or enum per
-   file — test fixtures included (`tests/Fixtures/<Name>.php`).
+   file — test fixtures included (`tests/Fixture/<Name>.php`).
 2. Concrete classes are `final`; value objects and stateless services are
    `readonly`. Only the abstract event bases are extendable;
    `EventDispatcherException` is an interface.

@@ -8,8 +8,8 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
-use KaririCode\EventDispatcher\Tests\Fixtures\FakeRateLimiter;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\FakeRateLimiter;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

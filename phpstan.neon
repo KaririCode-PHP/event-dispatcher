@@ -12,6 +12,9 @@ parameters:
     # does; the shared checks run from kcode.
     paths:
         - src
+    # kcode installs the parser the conformance tests read src/ with.
+    scanDirectories:
+        - .kcode/vendor/nikic/php-parser/lib
     treatPhpDocTypesAsCertain: false
     cognitive_complexity:
         function: 15

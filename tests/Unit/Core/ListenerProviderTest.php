@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Tests\Unit\Core;
 
 use KaririCode\EventDispatcher\Core\ListenerProvider;
-use KaririCode\EventDispatcher\Tests\Fixtures\DomainEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
-use KaririCode\EventDispatcher\Tests\Fixtures\PaymentReceived;
-use KaririCode\EventDispatcher\Tests\Fixtures\UserCreated;
+use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
+use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use PHPUnit\Framework\TestCase;
 
 final class ListenerProviderTest extends TestCase

@@ -7,8 +7,8 @@ namespace KaririCode\EventDispatcher\Tests\Integration;
 use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
-use KaririCode\EventDispatcher\Tests\Fixtures\CallbackProcessor;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\CallbackProcessor;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 

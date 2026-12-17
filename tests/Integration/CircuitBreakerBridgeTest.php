@@ -8,8 +8,8 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
-use KaririCode\EventDispatcher\Tests\Fixtures\FakeCircuit;
-use KaririCode\EventDispatcher\Tests\Fixtures\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\FakeCircuit;
+use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
