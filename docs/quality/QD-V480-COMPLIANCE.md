@@ -56,4 +56,3 @@ Open, not scored (E-006):
 | Item | Owner |
 |---|---|
 | Signed tag for the release (§32.2) | author |
-| Dependency review in CI needs the repository's dependency graph | author |
