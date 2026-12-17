@@ -101,7 +101,7 @@
             "error-code-range": "ED 8100–8199"
         },
         "branch-alias": {
-            "dev-main": "4.x-dev"
+            "dev-main": "5.x-dev"
         }
     },
     "support": {
