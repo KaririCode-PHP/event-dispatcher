@@ -25,7 +25,7 @@ use KaririCode\Exception\ContainerException;
  *         $cause = $e->getPrevious();
  *     }
  *
- * References: ADR-010; Spec V4.3.3 §8.4, errata E-047; family
+ * References: ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * ContainerFailure of kariricode/contract; PSR-11. ARFA 1.3 P5: coded
  * failures.
  *
@@ -35,6 +35,9 @@ use KaririCode\Exception\ContainerException;
  */
 final class ListenerResolutionException extends ContainerException implements EventDispatcherException
 {
+    /** The listener service the container failed to build. */
+    public private(set) string $serviceId = '';
+
     private function __construct(EdCode $code, string $message, \Throwable $previous)
     {
         parent::__construct(errorCode: $code, message: $message, previous: $previous);
@@ -42,10 +45,13 @@ final class ListenerResolutionException extends ContainerException implements Ev
 
     public static function resolutionFailed(string $serviceId, \Throwable $previous): self
     {
-        return new self(
+        $failed = new self(
             code: EdCode::ListenerResolutionFailed,
             message: "The container failed to build listener service '{$serviceId}'",
             previous: $previous,
         );
+        $failed->serviceId = $serviceId;
+
+        return $failed;
     }
 }

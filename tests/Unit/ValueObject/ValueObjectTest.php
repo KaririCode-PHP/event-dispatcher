@@ -10,13 +10,15 @@ use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\ValueObject\DispatchResult;
 use KaririCode\EventDispatcher\ValueObject\EventMetadata;
 use KaririCode\EventDispatcher\ValueObject\ListenerResult;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ValueObjectTest extends TestCase
 {
     // ── EventMetadata ────────────────────────────────────────────────────
 
-    public function testEventMetadataCreate(): void
+    #[Test]
+    public function eventMetadataCreate(): void
     {
         $event = new GenericEvent();
         $metadata = EventMetadata::create($event, 'corr-1', 'cause-2');
@@ -30,7 +32,8 @@ final class ValueObjectTest extends TestCase
         self::assertInstanceOf(\DateTimeImmutable::class, $metadata->occurredAt);
     }
 
-    public function testEventMetadataCreateDefaults(): void
+    #[Test]
+    public function eventMetadataCreateDefaults(): void
     {
         $metadata = EventMetadata::create(new GenericEvent());
 
@@ -38,7 +41,8 @@ final class ValueObjectTest extends TestCase
         self::assertNull($metadata->causationId);
     }
 
-    public function testEventMetadataImmutability(): void
+    #[Test]
+    public function eventMetadataImmutability(): void
     {
         $metadata = new EventMetadata(
             eventId: 'id-1',
@@ -52,7 +56,8 @@ final class ValueObjectTest extends TestCase
 
     // ── ListenerResult ───────────────────────────────────────────────────
 
-    public function testListenerResultSuccess(): void
+    #[Test]
+    public function listenerResultSuccess(): void
     {
         $result = new ListenerResult(
             listenerName: 'MyListener::handle',
@@ -66,7 +71,8 @@ final class ValueObjectTest extends TestCase
         self::assertNull($result->error);
     }
 
-    public function testListenerResultFailure(): void
+    #[Test]
+    public function listenerResultFailure(): void
     {
         $error = new \RuntimeException('fail');
         $result = new ListenerResult(
@@ -82,7 +88,8 @@ final class ValueObjectTest extends TestCase
 
     // ── DispatchResult ───────────────────────────────────────────────────
 
-    public function testDispatchResult(): void
+    #[Test]
+    public function dispatchResult(): void
     {
         $event = new GenericEvent();
         $metadata = EventMetadata::create($event);
@@ -105,13 +112,15 @@ final class ValueObjectTest extends TestCase
         self::assertCount(1, $result->listenerResults);
     }
 
-    public function testDispatchResultImmutability(): void
+    #[Test]
+    public function dispatchResultImmutability(): void
     {
         $reflection = new \ReflectionClass(DispatchResult::class);
         self::assertTrue($reflection->isReadOnly());
     }
 
-    public function testAttributeDefaults(): void
+    #[Test]
+    public function attributeDefaults(): void
     {
         $listener = new EventListener('App\\Event');
         $onEvent = new OnEvent('App\\Event');

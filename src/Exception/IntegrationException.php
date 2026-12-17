@@ -26,7 +26,7 @@ use KaririCode\Exception\RuntimeException;
  *         $later = $e->errorCode === EdCode::RateLimitExceeded;
  *     }
  *
- * References: ADR-005, ADR-010, ADR-011; Spec V4.3.3 §8.4; family Runtime
+ * References: ADR-005, ADR-010, ADR-011, ADR-012; Specification 4.8.1 §8.4; family Runtime
  * of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://martinfowler.com/bliki/CircuitBreaker.html
@@ -35,6 +35,12 @@ use KaririCode\Exception\RuntimeException;
  */
 final class IntegrationException extends RuntimeException implements EventDispatcherException
 {
+    /** The listener whose circuit or rate limit refused the call. */
+    public private(set) string $listener = '';
+
+    /** Seconds until the rate limit lets the listener run again. */
+    public private(set) ?int $retryAfter = null;
+
     private function __construct(EdCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -42,14 +48,21 @@ final class IntegrationException extends RuntimeException implements EventDispat
 
     public static function circuitOpen(string $listener): self
     {
-        return new self(EdCode::CircuitOpen, "The circuit of listener '{$listener}' is open");
+        $open = new self(EdCode::CircuitOpen, "The circuit of listener '{$listener}' is open");
+        $open->listener = $listener;
+
+        return $open;
     }
 
     public static function rateLimitExceeded(string $listener, int $retryAfter): self
     {
-        return new self(
+        $limited = new self(
             EdCode::RateLimitExceeded,
             "The rate limit of listener '{$listener}' is spent; retry after {$retryAfter}s",
         );
+        $limited->listener = $listener;
+        $limited->retryAfter = $retryAfter;
+
+        return $limited;
     }
 }

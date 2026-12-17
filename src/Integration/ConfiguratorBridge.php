@@ -69,10 +69,10 @@ final readonly class ConfiguratorBridge
         $subscribers = $config['subscribers'] ?? [];
 
         if (!is_array($listeners)) {
-            throw ProviderException::invalidConfiguration('listeners', 'an array keyed by event type');
+            throw ProviderException::listenersNotAnArray();
         }
         if (!is_array($subscribers)) {
-            throw ProviderException::invalidConfiguration('subscribers', 'a list of subscriber class names');
+            throw ProviderException::subscribersNotAList();
         }
 
         return $this->registerListeners($listeners) + $this->registerSubscribers($subscribers);
@@ -95,7 +95,7 @@ final readonly class ConfiguratorBridge
     private function registerBindings(int|string $eventName, mixed $bindings): int
     {
         if (!is_string($eventName) || !is_array($bindings)) {
-            throw ProviderException::invalidConfiguration("listeners.{$eventName}", 'a list of bindings');
+            throw ProviderException::bindingsNotAList("listeners.{$eventName}");
         }
 
         foreach (array_keys($bindings) as $index) {
@@ -112,10 +112,7 @@ final readonly class ConfiguratorBridge
         $priority = is_array($binding) ? ($binding['priority'] ?? 0) : null;
 
         if (!is_string($serviceId) || !is_string($method) || !is_int($priority)) {
-            throw ProviderException::invalidConfiguration(
-                $path,
-                "['service' => string, 'method' => ?string, 'priority' => ?int]",
-            );
+            throw ProviderException::bindingMalformed($path);
         }
 
         $this->provider->listen(eventName: $eventName, listener: $this->listener($serviceId, $method), priority: $priority);
@@ -130,7 +127,7 @@ final readonly class ConfiguratorBridge
 
         foreach ($subscribers as $index => $subscriberClass) {
             if (!is_string($subscriberClass)) {
-                throw ProviderException::invalidConfiguration("subscribers.{$index}", 'a class name');
+                throw ProviderException::subscriberNotAClassName("subscribers.{$index}");
             }
 
             $subscriber = $this->instances->resolve($subscriberClass);

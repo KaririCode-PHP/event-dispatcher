@@ -27,7 +27,7 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  *         $logger->error($e->getMessage(), ['code' => $e->getCode()]);
  *     }
  *
- * References: ADR-010; Spec V4.3.3 §8.4; kariricode/contract
+ * References: ADR-010; Specification 4.8.1 §8.4; kariricode/contract
  * `Exception\ExceptionInterface`. ARFA 1.3 P5: every failure is coded and
  * catchable as one.
  *

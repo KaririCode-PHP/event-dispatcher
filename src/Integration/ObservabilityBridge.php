@@ -49,18 +49,10 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         private ?object $metrics = null,
     ) {
         if ($tracer !== null && !method_exists($tracer, 'startSpan')) {
-            throw MiddlewareException::incompatibleCollaborator(
-                bridge: self::class,
-                role: 'tracer',
-                expected: 'startSpan(string $name, array $attributes)',
-            );
+            throw MiddlewareException::tracerWithoutStartSpan(self::class);
         }
         if ($metrics !== null && (!method_exists($metrics, 'increment') || !method_exists($metrics, 'histogram'))) {
-            throw MiddlewareException::incompatibleCollaborator(
-                bridge: self::class,
-                role: 'metrics collector',
-                expected: 'increment(string, array) and histogram(string, float, array)',
-            );
+            throw MiddlewareException::metricsWithoutIncrementAndHistogram(self::class);
         }
     }
 
@@ -103,7 +95,7 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         ]);
 
         if (!is_object($span) || !method_exists($span, 'end')) {
-            throw UnexpectedResultException::unexpectedResult(self::class, 'a span exposing end()');
+            throw UnexpectedResultException::spanWithoutEnd(self::class);
         }
 
         return $span;

@@ -11,12 +11,14 @@ use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\FakeRateLimiter;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(RateLimiterBridge::class)]
 final class RateLimiterBridgeTest extends TestCase
 {
-    public function testAllowsWhenWithinLimit(): void
+    #[Test]
+    public function allowsWhenWithinLimit(): void
     {
         $limiter = new FakeRateLimiter(allowed: true);
         $bridge = new RateLimiterBridge(rateLimiter: $limiter);
@@ -31,7 +33,8 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertSame('evt_listener:' . rawurlencode('App\\Listener\\SendEmail::__invoke'), $limiter->attempts[0][0]);
     }
 
-    public function testSkipsSilentlyWhenLimitExceeded(): void
+    #[Test]
+    public function skipsSilentlyWhenLimitExceeded(): void
     {
         $called = false;
 
@@ -43,7 +46,8 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertFalse($called);
     }
 
-    public function testDefaultsAreCostOneAndSilentOnLimit(): void
+    #[Test]
+    public function defaultsAreCostOneAndSilentOnLimit(): void
     {
         $limiter = new FakeRateLimiter(allowed: false);
         $called = false;
@@ -56,7 +60,8 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertSame(1, $limiter->attempts[0][1]);
     }
 
-    public function testCustomKeyPrefixAndCost(): void
+    #[Test]
+    public function customKeyPrefixAndCost(): void
     {
         $limiter = new FakeRateLimiter(allowed: true);
 
@@ -66,7 +71,8 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertSame(5, $limiter->attempts[0][1]);
     }
 
-    public function testDeniedAndNotSilentThrowsWithTheRetryAfterOfTheDecision(): void
+    #[Test]
+    public function deniedAndNotSilentThrowsWithTheRetryAfterOfTheDecision(): void
     {
         $bridge = new RateLimiterBridge(new FakeRateLimiter(allowed: false, retryAfter: 37), silentOnLimit: false);
 
@@ -79,7 +85,8 @@ final class RateLimiterBridgeTest extends TestCase
         }
     }
 
-    public function testAllowedCallRunsTheListenerEvenWhenNotSilent(): void
+    #[Test]
+    public function allowedCallRunsTheListenerEvenWhenNotSilent(): void
     {
         $called = false;
 
@@ -91,7 +98,8 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertTrue($called);
     }
 
-    public function testDistinctListenersNeverShareABucket(): void
+    #[Test]
+    public function distinctListenersNeverShareABucket(): void
     {
         $limiter = new FakeRateLimiter(allowed: true);
         $bridge = new RateLimiterBridge($limiter);
@@ -102,14 +110,17 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertNotSame($limiter->attempts[0][0], $limiter->attempts[1][0]);
     }
 
-    public function testRejectsNonPositiveCost(): void
+    #[Test]
+    public function rejectsNonPositiveCost(): void
     {
         $this->expectException(MiddlewareException::class);
+        $this->expectExceptionMessage("Invalid 'cost'");
 
         new RateLimiterBridge(new FakeRateLimiter(allowed: true), cost: 0);
     }
 
-    public function testACostOfOneIsAccepted(): void
+    #[Test]
+    public function aCostOfOneIsAccepted(): void
     {
         $limiter = new FakeRateLimiter(allowed: true);
 

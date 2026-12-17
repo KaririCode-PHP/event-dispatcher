@@ -47,7 +47,8 @@ final readonly class ListenerNameResolver
     {
         /**
          * PHPStan does not narrow `callable` to its three forms and needs the
-         * last two arms; Psalm narrows it and sees the default as unreachable.
+         * last two arms; Psalm narrows it and sees the default as unreachable
+         * (E-077).
          *
          * @psalm-suppress TypeDoesNotContainType
          */

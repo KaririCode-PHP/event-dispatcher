@@ -10,12 +10,14 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 final class CachedProviderTest extends TestCase
 {
-    public function testCachesListenerResolution(): void
+    #[Test]
+    public function cachesListenerResolution(): void
     {
         $inner = new ListenerProvider();
         $callCount = 0;
@@ -36,7 +38,8 @@ final class CachedProviderTest extends TestCase
         self::assertSame($listeners1[0], $listeners2[0]);
     }
 
-    public function testWarmUpPrePopulatesCache(): void
+    #[Test]
+    public function warmUpPrePopulatesCache(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(GenericEvent::class, static function (): void {});
@@ -52,7 +55,8 @@ final class CachedProviderTest extends TestCase
         self::assertCount(1, $listeners);
     }
 
-    public function testInvalidateSpecificEvent(): void
+    #[Test]
+    public function invalidateSpecificEvent(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(GenericEvent::class, static function (): void {});
@@ -67,7 +71,8 @@ final class CachedProviderTest extends TestCase
         self::assertCount(1, $listeners);
     }
 
-    public function testInvalidateAll(): void
+    #[Test]
+    public function invalidateAll(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(GenericEvent::class, static function (): void {});
@@ -83,7 +88,8 @@ final class CachedProviderTest extends TestCase
         self::assertEmpty($listeners);
     }
 
-    public function testFreezePreventsCacheInvalidation(): void
+    #[Test]
+    public function freezePreventsCacheInvalidation(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(GenericEvent::class, static function (): void {});
@@ -100,7 +106,8 @@ final class CachedProviderTest extends TestCase
         self::assertCount(1, $listeners);
     }
 
-    public function testFrozenProviderDoesNotCacheNewEventTypes(): void
+    #[Test]
+    public function frozenProviderDoesNotCacheNewEventTypes(): void
     {
         $inner = new ListenerProvider();
         $inner->listen(GenericEvent::class, static function (): void {});
@@ -122,7 +129,8 @@ final class CachedProviderTest extends TestCase
         self::assertEmpty($listeners);
     }
 
-    public function testNonCallableFromInnerProviderFailsFast(): void
+    #[Test]
+    public function nonCallableFromInnerProviderFailsFast(): void
     {
         $provider = new CachedProvider(new class implements ListenerProviderInterface {
             public function getListenersForEvent(object $event): iterable
@@ -137,7 +145,8 @@ final class CachedProviderTest extends TestCase
         iterator_to_array($provider->getListenersForEvent(new GenericEvent()));
     }
 
-    public function testWarmUpDoesNotRecollectCachedClasses(): void
+    #[Test]
+    public function warmUpDoesNotRecollectCachedClasses(): void
     {
         $calls = 0;
         $inner = new class ($calls) implements ListenerProviderInterface {

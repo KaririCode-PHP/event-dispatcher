@@ -11,12 +11,14 @@ use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\FakeCircuit;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CircuitBreakerBridge::class)]
 final class CircuitBreakerBridgeTest extends TestCase
 {
-    public function testDelegatesToCircuitBreakerOnSuccess(): void
+    #[Test]
+    public function delegatesToCircuitBreakerOnSuccess(): void
     {
         $circuit = new FakeCircuit();
         $bridge = new CircuitBreakerBridge(static fn(string $name): FakeCircuit => $circuit);
@@ -31,7 +33,8 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertTrue($circuit->lastCallSucceeded);
     }
 
-    public function testSkipsSilentlyWhenCircuitOpen(): void
+    #[Test]
+    public function skipsSilentlyWhenCircuitOpen(): void
     {
         $circuit = new FakeCircuit(open: true);
         $bridge = new CircuitBreakerBridge(static fn(string $name): FakeCircuit => $circuit, silentOnOpen: true);
@@ -45,7 +48,8 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertSame(0, $circuit->callCount);
     }
 
-    public function testOpenCircuitIsSilentByDefault(): void
+    #[Test]
+    public function openCircuitIsSilentByDefault(): void
     {
         $called = false;
         $bridge = new CircuitBreakerBridge(static fn(string $name): FakeCircuit => new FakeCircuit(open: true));
@@ -57,7 +61,8 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertFalse($called);
     }
 
-    public function testOpenCircuitThrowsWhenNotSilent(): void
+    #[Test]
+    public function openCircuitThrowsWhenNotSilent(): void
     {
         $bridge = new CircuitBreakerBridge(static fn(string $name): FakeCircuit => new FakeCircuit(open: true), silentOnOpen: false);
 
@@ -70,7 +75,8 @@ final class CircuitBreakerBridgeTest extends TestCase
         }
     }
 
-    public function testPropagatesListenerExceptionAfterTheCircuitRecordedIt(): void
+    #[Test]
+    public function propagatesListenerExceptionAfterTheCircuitRecordedIt(): void
     {
         $circuit = new FakeCircuit();
         $bridge = new CircuitBreakerBridge(static fn(string $name): FakeCircuit => $circuit);
@@ -88,7 +94,8 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertFalse($circuit->lastCallSucceeded);
     }
 
-    public function testResolvesCircuitPerListenerName(): void
+    #[Test]
+    public function resolvesCircuitPerListenerName(): void
     {
         $circuits = [];
         $bridge = new CircuitBreakerBridge(static function (string $name) use (&$circuits): FakeCircuit {
@@ -104,12 +111,14 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertSame(1, $circuits['ListenerB']->callCount);
     }
 
-    public function testAResolverReturningSomethingElseIsReported(): void
+    #[Test]
+    public function aResolverReturningSomethingElseIsReported(): void
     {
         $bridge = new CircuitBreakerBridge(static fn(string $name): object => new \stdClass());
 
         $this->expectException(MiddlewareException::class);
         $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
+        $this->expectExceptionMessage('requires a circuit providing');
 
         $bridge->process(new GenericEvent(), 'L', static function (): void {});
     }

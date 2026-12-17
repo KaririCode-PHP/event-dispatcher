@@ -13,6 +13,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserDeleted;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class WildcardProviderTest extends TestCase
@@ -24,7 +25,8 @@ final class WildcardProviderTest extends TestCase
         $this->provider = new WildcardProvider();
     }
 
-    public function testMatchesNamespacePrefix(): void
+    #[Test]
+    public function matchesNamespacePrefix(): void
     {
         $called = false;
 
@@ -42,7 +44,8 @@ final class WildcardProviderTest extends TestCase
         self::assertTrue($called);
     }
 
-    public function testMatchesMultipleEventsUnderPrefix(): void
+    #[Test]
+    public function matchesMultipleEventsUnderPrefix(): void
     {
         $count = 0;
         $this->provider->listen(
@@ -62,7 +65,8 @@ final class WildcardProviderTest extends TestCase
         self::assertSame(2, $count);
     }
 
-    public function testDoesNotMatchUnrelatedEvents(): void
+    #[Test]
+    public function doesNotMatchUnrelatedEvents(): void
     {
         $this->provider->listen(
             'KaririCode\\EventDispatcher\\Tests\\Fixture\\User*',
@@ -73,7 +77,8 @@ final class WildcardProviderTest extends TestCase
         self::assertEmpty($listeners);
     }
 
-    public function testPriorityOrdering(): void
+    #[Test]
+    public function priorityOrdering(): void
     {
         $order = [];
 
@@ -100,7 +105,8 @@ final class WildcardProviderTest extends TestCase
         self::assertSame(['high', 'low'], $order);
     }
 
-    public function testInvalidPatternThrows(): void
+    #[Test]
+    public function invalidPatternThrows(): void
     {
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(EdCode::InvalidPattern->value);
@@ -108,7 +114,8 @@ final class WildcardProviderTest extends TestCase
         $this->provider->listen('NoWildcard', static function (): void {});
     }
 
-    public function testPatternMatchesParentAndInterfaceNames(): void
+    #[Test]
+    public function patternMatchesParentAndInterfaceNames(): void
     {
         $provider = new WildcardProvider();
         $provider->listen('KaririCode\\EventDispatcher\\Core\\*', static function (): void {});
@@ -118,7 +125,8 @@ final class WildcardProviderTest extends TestCase
         self::assertCount(2, iterator_to_array($provider->getListenersForEvent(new PaymentReceived('p'))));
     }
 
-    public function testListenerMatchingSeveralTypesIsYieldedOnce(): void
+    #[Test]
+    public function listenerMatchingSeveralTypesIsYieldedOnce(): void
     {
         $provider = new WildcardProvider();
         $provider->listen('KaririCode\\*', static function (): void {});
@@ -126,7 +134,8 @@ final class WildcardProviderTest extends TestCase
         self::assertCount(1, iterator_to_array($provider->getListenersForEvent(new PaymentReceived('p')), false));
     }
 
-    public function testCatchAllPattern(): void
+    #[Test]
+    public function catchAllPattern(): void
     {
         $provider = new WildcardProvider();
         $provider->listen('*', static function (): void {});
@@ -145,7 +154,8 @@ final class WildcardProviderTest extends TestCase
     }
 
     #[DataProvider('invalidPatterns')]
-    public function testRejectsInvalidPatterns(string $pattern): void
+    #[Test]
+    public function rejectsInvalidPatterns(string $pattern): void
     {
         $this->expectException(ProviderException::class);
         $this->expectExceptionCode(EdCode::InvalidPattern->value);
@@ -153,7 +163,8 @@ final class WildcardProviderTest extends TestCase
         (new WildcardProvider())->listen($pattern, static function (): void {});
     }
 
-    public function testThePrefixIsMatchedUpToTheStar(): void
+    #[Test]
+    public function thePrefixIsMatchedUpToTheStar(): void
     {
         $provider = new WildcardProvider();
         $provider->listen('KaririCode\\EventDispatcher\\Tests\\Fixture\\UserC*', static function (): void {});
@@ -162,7 +173,8 @@ final class WildcardProviderTest extends TestCase
         self::assertCount(0, iterator_to_array($provider->getListenersForEvent(new UserDeleted(1)), false));
     }
 
-    public function testDefaultPriorityAndFifoAmongEqualPriorities(): void
+    #[Test]
+    public function defaultPriorityAndFifoAmongEqualPriorities(): void
     {
         $provider = new WildcardProvider();
         $a = static function (): void {};
@@ -183,7 +195,8 @@ final class WildcardProviderTest extends TestCase
      * Equal priorities larger than the registration sequence make sure the
      * tiebreak really uses the sequence, not the priority.
      */
-    public function testFifoAmongEqualPrioritiesAboveTheSequenceRange(): void
+    #[Test]
+    public function fifoAmongEqualPrioritiesAboveTheSequenceRange(): void
     {
         $provider = new WildcardProvider();
         $first = static function (): void {};

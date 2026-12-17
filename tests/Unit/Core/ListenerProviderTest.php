@@ -9,6 +9,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ListenerProviderTest extends TestCase
@@ -20,7 +21,8 @@ final class ListenerProviderTest extends TestCase
         $this->provider = new ListenerProvider();
     }
 
-    public function testListenAndRetrieveForExactType(): void
+    #[Test]
+    public function listenAndRetrieveForExactType(): void
     {
         $called = false;
         $this->provider->listen(UserCreated::class, static function () use (&$called): void {
@@ -35,7 +37,8 @@ final class ListenerProviderTest extends TestCase
         self::assertTrue($called);
     }
 
-    public function testPriorityOrdering(): void
+    #[Test]
+    public function priorityOrdering(): void
     {
         $order = [];
 
@@ -59,7 +62,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(['high', 'normal', 'low'], $order);
     }
 
-    public function testFifoForEqualPriority(): void
+    #[Test]
+    public function fifoForEqualPriority(): void
     {
         $order = [];
 
@@ -79,7 +83,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(['first', 'second'], $order);
     }
 
-    public function testPolymorphicDispatchViaInterface(): void
+    #[Test]
+    public function polymorphicDispatchViaInterface(): void
     {
         $called = false;
         $this->provider->listen(DomainEvent::class, static function () use (&$called): void {
@@ -94,7 +99,8 @@ final class ListenerProviderTest extends TestCase
         self::assertTrue($called);
     }
 
-    public function testRemoveListener(): void
+    #[Test]
+    public function removeListener(): void
     {
         $listener = static function (): void {};
         $this->provider->listen(UserCreated::class, $listener);
@@ -105,13 +111,15 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(0, $this->provider->listenerCount(UserCreated::class));
     }
 
-    public function testRemoveNonexistentReturnsFalse(): void
+    #[Test]
+    public function removeNonexistentReturnsFalse(): void
     {
         $removed = $this->provider->remove('NonExistent', static function (): void {});
         self::assertFalse($removed);
     }
 
-    public function testListenerCount(): void
+    #[Test]
+    public function listenerCount(): void
     {
         self::assertSame(0, $this->provider->listenerCount());
 
@@ -124,7 +132,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(3, $this->provider->listenerCount());
     }
 
-    public function testClearSpecificEvent(): void
+    #[Test]
+    public function clearSpecificEvent(): void
     {
         $this->provider->listen(UserCreated::class, static function (): void {});
         $this->provider->listen(GenericEvent::class, static function (): void {});
@@ -135,7 +144,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(1, $this->provider->listenerCount(GenericEvent::class));
     }
 
-    public function testClearAll(): void
+    #[Test]
+    public function clearAll(): void
     {
         $this->provider->listen(UserCreated::class, static function (): void {});
         $this->provider->listen(GenericEvent::class, static function (): void {});
@@ -145,7 +155,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame(0, $this->provider->listenerCount());
     }
 
-    public function testNoListenersYieldsEmpty(): void
+    #[Test]
+    public function noListenersYieldsEmpty(): void
     {
         $event = new GenericEvent();
         $listeners = iterator_to_array($this->provider->getListenersForEvent($event));
@@ -153,7 +164,8 @@ final class ListenerProviderTest extends TestCase
         self::assertEmpty($listeners);
     }
 
-    public function testRemoveKeepsTheOtherListenersOfTheEvent(): void
+    #[Test]
+    public function removeKeepsTheOtherListenersOfTheEvent(): void
     {
         $provider = new ListenerProvider();
         $keep = static function (): void {};
@@ -166,7 +178,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame([$keep], iterator_to_array($provider->getListenersForEvent(new GenericEvent()), false));
     }
 
-    public function testDefaultPriorityIsZero(): void
+    #[Test]
+    public function defaultPriorityIsZero(): void
     {
         $provider = new ListenerProvider();
         $first = static function (): void {};
@@ -179,7 +192,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame([$first, $default, $last], iterator_to_array($provider->getListenersForEvent(new GenericEvent()), false));
     }
 
-    public function testFifoAmongEqualNonZeroPriorities(): void
+    #[Test]
+    public function fifoAmongEqualNonZeroPriorities(): void
     {
         $provider = new ListenerProvider();
         $low = [static function (): void {}, static function (): void {}, static function (): void {}];
@@ -194,7 +208,8 @@ final class ListenerProviderTest extends TestCase
         self::assertSame([...$high, ...$low], iterator_to_array($provider->getListenersForEvent(new GenericEvent()), false));
     }
 
-    public function testRemovingAnUnregisteredListenerReturnsFalse(): void
+    #[Test]
+    public function removingAnUnregisteredListenerReturnsFalse(): void
     {
         $provider = new ListenerProvider();
         $provider->listen(GenericEvent::class, static function (): void {});

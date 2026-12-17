@@ -57,13 +57,13 @@ final readonly class RetryMiddleware implements ListenerMiddleware
         private ?\Closure $random = null,
     ) {
         if ($maxAttempts < 1) {
-            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'maxAttempts', constraint: '>= 1');
+            throw MiddlewareException::argumentBelowMinimum(middleware: self::class, argument: 'maxAttempts', minimum: 1);
         }
         if ($baseDelayMs < 0) {
-            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'baseDelayMs', constraint: '>= 0');
+            throw MiddlewareException::argumentBelowMinimum(middleware: self::class, argument: 'baseDelayMs', minimum: 0);
         }
         if ($multiplier < 1.0) {
-            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'multiplier', constraint: '>= 1.0');
+            throw MiddlewareException::argumentBelowMinimum(middleware: self::class, argument: 'multiplier', minimum: 1.0);
         }
     }
 

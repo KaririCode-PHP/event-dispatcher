@@ -25,7 +25,7 @@ use KaririCode\Exception\ProtocolException;
  *         $replaced = $e->errorCode === EdCode::EventSubstituted;
  *     }
  *
- * References: ADR-005, ADR-010; Spec V4.3.3 §8.4; family Protocol of
+ * References: ADR-005, ADR-010, ADR-012; Specification 4.8.1 §8.4; family Protocol of
  * kariricode/contract. ARFA 1.3 P1: the dispatched event keeps its
  * identity.
  *
@@ -35,6 +35,15 @@ use KaririCode\Exception\ProtocolException;
  */
 final class UnexpectedResultException extends ProtocolException implements EventDispatcherException
 {
+    /** The class of the event that was dispatched. */
+    public private(set) ?string $eventClass = null;
+
+    /** The type the pipeline returned in its place. */
+    public private(set) ?string $returnedType = null;
+
+    /** The bridge that received the result. */
+    public private(set) ?string $bridge = null;
+
     private function __construct(EdCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -42,15 +51,33 @@ final class UnexpectedResultException extends ProtocolException implements Event
 
     public static function eventSubstituted(string $eventClass, string $returnedType): self
     {
-        return new self(
+        $substituted = new self(
             EdCode::EventSubstituted,
             "The pipeline returned '{$returnedType}' for event '{$eventClass}'"
             . '; PSR-14 gives every listener the dispatched instance, so change it in place',
         );
+        $substituted->eventClass = $eventClass;
+        $substituted->returnedType = $returnedType;
+
+        return $substituted;
     }
 
+    public static function spanWithoutEnd(string $bridge): self
+    {
+        $unexpected = new self(EdCode::UnexpectedResult, "'{$bridge}' received an unexpected result: expected a span exposing end()");
+        $unexpected->bridge = $bridge;
+
+        return $unexpected;
+    }
+
+    /**
+     * @deprecated 5.1.0 Removed in 6.0.0: use spanWithoutEnd() (Specification 4.8.1 §8.4; ADR-012).
+     */
     public static function unexpectedResult(string $bridge, string $expected): self
     {
-        return new self(EdCode::UnexpectedResult, "'{$bridge}' received an unexpected result: expected {$expected}");
+        $unexpected = new self(EdCode::UnexpectedResult, "'{$bridge}' received an unexpected result: expected {$expected}");
+        $unexpected->bridge = $bridge;
+
+        return $unexpected;
     }
 }

@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 PSR-14 event dispatcher with priorities, wildcard listeners, listener middleware and deferred dispatch.
 
@@ -55,7 +56,7 @@ non-blocking I/O use `kariricode/async`, for out-of-process work use
 **ARFA 1.3:** Level 1 (structural) — P1 the dispatched instance reaches every
 listener unchanged, P4 any object is an event and providers match through the
 PHP type system, P5 stable listener identities, coded failures and
-observability hooks. **KaririCode Spec:** 4.6.0, measured by the gates in
+observability hooks. **KaririCode Spec:** 4.8.1, measured by the gates in
 [Development](#development).
 
 ## Requirements
@@ -429,7 +430,11 @@ Every exception carries an `EdCode` case in `$errorCode` (`getCode()` is its
 integer), a message that starts with `[ED_81xx]`, and extends the
 kariricode/exception base of exactly one kariricode/contract family; all
 implement `EventDispatcherException` (ADR-010). Block 8100–8199, prefix ED,
-from the ecosystem registry.
+from the ecosystem registry. Each named constructor states one rule and sets
+typed data that a handler reads instead of the message — `$className`,
+`$method`, `$serviceId`, `$path`, `$middleware`, `$argument`, `$minimum`,
+`$role`, `$listener`, `$retryAfter`, `$eventClass`, `$bridge`; SPEC-001 §11
+lists the constructors of each code (ADR-012).
 
 | Code | Exception | Family | Meaning |
 |---|---|---|---|
@@ -453,11 +458,11 @@ Retired codes (never thrown, not reused): 8100, 8101, 8111–8113, 8120.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | ED 8100–8199 |
@@ -478,7 +483,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -486,32 +491,37 @@ The toolchain comes from `devkit.php` through
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-009):
 
 ```bash
-composer install     # the runtime, from composer.lock
-kcode init           # the pinned toolchain, into .kcode/
-composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
-composer security    # validate, audit of both locks, secret scan
+composer install          # the runtime, from composer.lock
+kcode init                # the pinned toolchain, into .kcode/
+composer check            # cs-check, phpstan, psalm, complexity, the three suites, mutation
+composer security         # validate, audit of both locks, secret scan
+composer perf-cachegrind  # the instructions of a dispatch, where Valgrind is installed (ADR-012)
 ```
 
-Measured on PHP 8.4.28 (2026-11-28); CI runs the same gates, and the suites
-again on PHP 8.5 with the lowest dependencies. The full report is
-[QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+| Gate (Spec 4.8.1 §29.1) | Command | Budget |
+|---|---|---|
+| Tests (unit, integration, conformance) | `composer test` | all pass |
+| Static analysis | `composer phpstan` · `composer psalm` | level max with strict rules · level 1 |
+| Coding standard | `composer cs-check` | PER-CS 3.0 |
+| Complexity | `composer complexity` | §13 budgets, empty baseline |
+| Mutation testing | `composer mutation` | MSI ≥ 80, covered MSI ≥ 95 |
+| Security | `composer security` | audit of the runtime and toolchain locks, secret scan |
+| Algorithmic cost | `composer perf-audit` | no finding outside the baseline (§13.3) |
+| Instruction counts | `composer perf-cachegrind` | the dispatch lane within 1% of its baseline (§13.4) |
 
-| Gate | Result |
-|---|---|
-| PHPUnit | 298 tests: unit 193, integration 66, conformance 39; 100% of lines covered (PCOV) |
-| PHPStan level max, strict rules, cognitive complexity ≤ 15 | 0 errors |
-| Psalm error level 1 | 0 errors |
-| PER Coding Style | 0 files to fix |
-| Complexity (§13) | 131 methods within the budgets, empty baseline |
-| Mutation testing (Infection 0.35.5) | 688 mutants, MSI and covered MSI 96.80% (gates: MSI 80, covered MSI 95) |
-
-The surviving mutants are equivalent or precision-only (rounding of logged
+CI runs them on PHP 8.4, and the suites again on PHP 8.5 with the lowest
+dependencies, with `kcode spec:check` and `kcode docs:examples:run`;
+`composer perf-cachegrind` needs Valgrind, which CI does not install. The
+surviving mutants are equivalent or precision-only (rounding of logged
 durations, jitter constants, re-indexing that is not observable); SPEC-001
-§13 lists them.
+§13 lists them. The measured results of 5.1.0 are in
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 ## Documentation
 
 - [SPEC-001: KaririCode EventDispatcher](docs/spec/SPEC-001.md)
+- [Architecture decision records](docs/adr) (12)
+- [QD-V480-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433-COMPLIANCE: kariricode/event-dispatcher 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 

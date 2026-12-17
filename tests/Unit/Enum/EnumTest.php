@@ -5,18 +5,21 @@ declare(strict_types=1);
 namespace KaririCode\EventDispatcher\Tests\Unit\Enum;
 
 use KaririCode\EventDispatcher\Enum\ListenerPriority;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class EnumTest extends TestCase
 {
-    public function testListenerPriorityCases(): void
+    #[Test]
+    public function listenerPriorityCases(): void
     {
         $cases = ListenerPriority::cases();
 
         self::assertCount(4, $cases);
     }
 
-    public function testListenerPriorityWeights(): void
+    #[Test]
+    public function listenerPriorityWeights(): void
     {
         self::assertSame(-256, ListenerPriority::Monitor->weight());
         self::assertSame(0, ListenerPriority::Normal->weight());
@@ -24,7 +27,8 @@ final class EnumTest extends TestCase
         self::assertSame(256, ListenerPriority::Critical->weight());
     }
 
-    public function testPriorityWeightsAreStrictlyOrdered(): void
+    #[Test]
+    public function priorityWeightsAreStrictlyOrdered(): void
     {
         self::assertLessThan(
             ListenerPriority::Normal->weight(),

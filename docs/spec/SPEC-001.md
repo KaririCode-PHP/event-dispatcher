@@ -257,13 +257,15 @@ never wrapped.
 | 8121 | `ListenerResolutionFailed` | `ListenerResolutionException` (ContainerFailure) | `resolutionFailed()` | PSR-11 container failed (its exception in `getPrevious()`) |
 | 8122 | `InvalidPattern` | `ProviderException` (Configuration) | `invalidPattern()` | Wildcard is not `prefix*` |
 | 8123 | `RegistrationNotSupported` | `ProviderException` | `registrationNotSupported()` | `listen()`/`subscribe()` on a provider without registration |
-| 8124 | `InvalidConfiguration` | `ProviderException` | `invalidConfiguration()` | Malformed configuration entry (path in message) |
-| 8130 | `InvalidMiddlewareArgument` | `MiddlewareException` (Configuration) | `invalidArgument()` | Invalid middleware or bridge option |
+| 8124 | `InvalidConfiguration` | `ProviderException` | `listenersNotAnArray()`, `subscribersNotAList()`, `bindingsNotAList()`, `bindingMalformed()`, `subscriberNotAClassName()` | Malformed configuration entry (path in message and in `$path`) |
+| 8130 | `InvalidMiddlewareArgument` | `MiddlewareException` (Configuration) | `argumentBelowMinimum()` | Middleware or bridge option below its minimum |
 | 8150 | `CircuitOpen` | `IntegrationException` (Runtime) | `circuitOpen()` | Open circuit, `silentOnOpen: false` |
 | 8151 | `RateLimitExceeded` | `IntegrationException` | `rateLimitExceeded()` | Denied, `silentOnLimit: false` |
 | 8152 | `EventSubstituted` | `UnexpectedResultException` (Protocol) | `eventSubstituted()` | Pipeline returned a different object |
-| 8153 | `IncompatibleCollaborator` | `MiddlewareException` | `incompatibleCollaborator()` | Collaborator of the wrong type or without a required method |
-| 8154 | `UnexpectedResult` | `UnexpectedResultException` | `unexpectedResult()` | Duck-typed collaborator returned an unexpected value |
+| 8153 | `IncompatibleCollaborator` | `MiddlewareException` | `tracerWithoutStartSpan()`, `metricsWithoutIncrementAndHistogram()`, `notACircuitBreaker()` | Collaborator of the wrong type or without a required method |
+| 8154 | `UnexpectedResult` | `UnexpectedResultException` | `spanWithoutEnd()` | The tracer returned a span without `end()` |
+
+Each named constructor states one rule and sets the typed data a handler reads instead of the message: `$listenerType`, `$className`, `$method`, `$eventName`, `$serviceId`, `$providerClass`, `$path`, `$middleware`, `$argument`, `$minimum`, `$role`, `$listener`, `$retryAfter`, `$eventClass`, `$returnedType`, `$bridge` (ADR-012). `invalidConfiguration()`, `invalidArgument()`, `incompatibleCollaborator()` and `unexpectedResult()`, which take a text, are deprecated and go in 6.0.0.
 
 **Retired** (declared in 4.0.x, never thrown, must not be reused): 8100, 8101,
 8111, 8112, 8113, 8120. **Reserved sub-ranges:** 8100–8109 dispatcher,
@@ -349,3 +351,4 @@ single fixtures file broke PSR-4 autoloading and the suite never ran).
 | [009](../adr/009-toolchain-through-kcode.md) | Quality Gates through KaririCode Devkit, with the Root Configs |
 | [010](../adr/010-exceptions-on-the-family-bases.md) | Exceptions on the kariricode/exception Bases, Codes in EdCode |
 | [011](../adr/011-bridges-on-the-contract.md) | Resilience and Processor Bridges on kariricode/contract |
+| [012](../adr/012-specification-4.8.1-failures-and-a-dispatch-lane.md) | Specification 4.8.1: One Rule per Named Constructor, Typed Failure Data, a Dispatch Lane |

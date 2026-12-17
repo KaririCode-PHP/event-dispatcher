@@ -26,7 +26,7 @@ use KaririCode\Exception\ConfigurationException;
  *         $badEntry = $e->errorCode === EdCode::InvalidConfiguration;
  *     }
  *
- * References: ADR-003, ADR-010; Spec V4.3.3 §8.4, errata E-047; family
+ * References: ADR-003, ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
@@ -35,6 +35,12 @@ use KaririCode\Exception\ConfigurationException;
  */
 final class ProviderException extends ConfigurationException implements EventDispatcherException
 {
+    /** The provider class that takes no registrations. */
+    public private(set) ?string $providerClass = null;
+
+    /** The dot path of the configuration entry that is malformed. */
+    public private(set) ?string $path = null;
+
     private function __construct(EdCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -47,15 +53,64 @@ final class ProviderException extends ConfigurationException implements EventDis
 
     public static function registrationNotSupported(string $providerClass): self
     {
-        return new self(
+        $unsupported = new self(
             EdCode::RegistrationNotSupported,
             "Provider '{$providerClass}' does not support listener registration;"
-            . ' register listeners on the provider directly or use a Contract\ListenerProvider',
+            . ' register listeners on the provider directly or use a Contract\\ListenerProvider',
         );
+        $unsupported->providerClass = $providerClass;
+
+        return $unsupported;
     }
 
+    public static function listenersNotAnArray(): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at 'listeners': expected an array keyed by event type");
+        $invalid->path = 'listeners';
+
+        return $invalid;
+    }
+
+    public static function subscribersNotAList(): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at 'subscribers': expected a list of subscriber class names");
+        $invalid->path = 'subscribers';
+
+        return $invalid;
+    }
+
+    public static function bindingsNotAList(string $path): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected a list of bindings");
+        $invalid->path = $path;
+
+        return $invalid;
+    }
+
+    public static function bindingMalformed(string $path): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected ['service' => string, 'method' => ?string, 'priority' => ?int]");
+        $invalid->path = $path;
+
+        return $invalid;
+    }
+
+    public static function subscriberNotAClassName(string $path): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected a class name");
+        $invalid->path = $path;
+
+        return $invalid;
+    }
+
+    /**
+     * @deprecated 5.1.0 Removed in 6.0.0: use the named constructor of the entry, such as bindingMalformed() (Specification 4.8.1 §8.4; ADR-012).
+     */
     public static function invalidConfiguration(string $path, string $expectation): self
     {
-        return new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected {$expectation}");
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': expected {$expectation}");
+        $invalid->path = $path;
+
+        return $invalid;
     }
 }

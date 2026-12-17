@@ -63,7 +63,7 @@ final readonly class AsyncDispatcher
     {
         $running = [];
 
-        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
+        /** @var mixed $listener Psalm reports MixedAssignment for any mixed value, even one narrowed next; PSR-14 types the listeners as iterable, and each is checked before use (E-077). */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 break;
@@ -105,7 +105,7 @@ final readonly class AsyncDispatcher
         $listenerResults = [];
         $propagationStopped = false;
 
-        /** @var mixed $listener PSR-14 types the listeners as iterable[callable]; each is checked before use. */
+        /** @var mixed $listener Psalm reports MixedAssignment for any mixed value, even one narrowed next; PSR-14 types the listeners as iterable, and each is checked before use (E-077). */
         foreach ($this->provider->getListenersForEvent($event) as $listener) {
             if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 $propagationStopped = true;

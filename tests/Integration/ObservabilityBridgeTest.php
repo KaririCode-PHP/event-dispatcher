@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -81,7 +82,8 @@ final class ObservabilityBridgeTest extends TestCase
         };
     }
 
-    public function testSuccessfulListenerEndsSpanWithOkStatusAndRecordsMetrics(): void
+    #[Test]
+    public function successfulListenerEndsSpanWithOkStatusAndRecordsMetrics(): void
     {
         $tracer = $this->tracer();
         $metrics = $this->metrics();
@@ -107,7 +109,8 @@ final class ObservabilityBridgeTest extends TestCase
      * Regression (4.0.x): the bridge called $tracer->endSpan(), which the
      * ecosystem tracer does not have, so every traced listener crashed.
      */
-    public function testFailingListenerRecordsExceptionEndsSpanAndRethrows(): void
+    #[Test]
+    public function failingListenerRecordsExceptionEndsSpanAndRethrows(): void
     {
         $tracer = $this->tracer();
         $metrics = $this->metrics();
@@ -131,7 +134,8 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertContains('event.listener.errors', array_column($metrics->increments, 0));
     }
 
-    public function testWorksWithTracerOnly(): void
+    #[Test]
+    public function worksWithTracerOnly(): void
     {
         $tracer = $this->tracer();
 
@@ -140,7 +144,8 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertCount(1, $tracer->spans);
     }
 
-    public function testWorksWithMetricsOnly(): void
+    #[Test]
+    public function worksWithMetricsOnly(): void
     {
         $metrics = $this->metrics();
 
@@ -149,7 +154,8 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertCount(1, $metrics->histograms);
     }
 
-    public function testMinimalSpanWithOnlyEndIsSupported(): void
+    #[Test]
+    public function minimalSpanWithOnlyEndIsSupported(): void
     {
         $span = new class {
             public bool $ended = false;
@@ -174,25 +180,30 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertTrue($span->ended);
     }
 
-    public function testIncompatibleTracerFailsFast(): void
+    #[Test]
+    public function incompatibleTracerFailsFast(): void
     {
         $this->expectException(MiddlewareException::class);
         $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
+        $this->expectExceptionMessage('requires a tracer providing');
 
         new ObservabilityBridge(tracer: new \stdClass());
     }
 
-    public function testIncompatibleMetricsCollectorFailsFast(): void
+    #[Test]
+    public function incompatibleMetricsCollectorFailsFast(): void
     {
         $this->expectException(MiddlewareException::class);
         $this->expectExceptionCode(EdCode::IncompatibleCollaborator->value);
+        $this->expectExceptionMessage('requires a metrics collector providing');
 
         new ObservabilityBridge(metrics: new class {
             public function increment(string $name): void {}
         });
     }
 
-    public function testSpanWithoutEndIsReported(): void
+    #[Test]
+    public function spanWithoutEndIsReported(): void
     {
         $tracer = new class {
             /** @param array<string, mixed> $attributes */
@@ -204,11 +215,13 @@ final class ObservabilityBridgeTest extends TestCase
 
         $this->expectException(UnexpectedResultException::class);
         $this->expectExceptionCode(EdCode::UnexpectedResult->value);
+        $this->expectExceptionMessage('expected a span exposing end()');
 
         (new ObservabilityBridge(tracer: $tracer))->process(new GenericEvent(), 'L', static function (): void {});
     }
 
-    public function testRecordedDurationIsPlausible(): void
+    #[Test]
+    public function recordedDurationIsPlausible(): void
     {
         $metrics = $this->metrics();
 

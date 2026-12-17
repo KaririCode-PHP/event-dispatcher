@@ -46,7 +46,7 @@ final readonly class RateLimiterBridge implements ListenerMiddleware
         private bool $silentOnLimit = true,
     ) {
         if ($cost < 1) {
-            throw MiddlewareException::invalidArgument(middleware: self::class, argument: 'cost', constraint: '>= 1');
+            throw MiddlewareException::argumentBelowMinimum(middleware: self::class, argument: 'cost', minimum: 1);
         }
     }
 
