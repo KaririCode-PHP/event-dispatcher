@@ -103,6 +103,14 @@ final class ProviderException extends ConfigurationException implements EventDis
         return $invalid;
     }
 
+    public static function bindingRepeated(string $path): self
+    {
+        $invalid = new self(EdCode::InvalidConfiguration, "Invalid listener configuration at '{$path}': the listener is already registered by this bridge");
+        $invalid->path = $path;
+
+        return $invalid;
+    }
+
     /**
      * @deprecated 5.1.0 Removed in 6.0.0: use the named constructor of the entry, such as bindingMalformed() (Specification 4.8.1 §8.4; ADR-012).
      */
