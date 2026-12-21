@@ -20,7 +20,8 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
  *
  * Thread-safety: stateless.
  *
- * Side effects: registers listeners on the provider. A malformed binding
+ * Side effects: registers listeners on the provider, all of a subscriber's or
+ * none; bindings() lists them without registering. A malformed binding
  * throws InvalidListenerException (ED_8117), a method that is not public
  * ED_8114.
  *
@@ -44,7 +45,25 @@ final readonly class SubscriberBinder
      */
     public function bind(EventSubscriber $subscriber, ListenerProvider $provider): int
     {
-        $registered = 0;
+        $bindings = $this->bindings($subscriber);
+
+        foreach ($bindings as [$eventName, , $listener, $priority]) {
+            $provider->listen(eventName: $eventName, listener: $listener, priority: $priority);
+        }
+
+        return count($bindings);
+    }
+
+    /**
+     * Lists the listeners a subscriber declares, each one checked, without registering any.
+     *
+     * @return list<array{string, string, callable, int}> event name, method, listener and priority
+     *
+     * @throws InvalidListenerException on a malformed binding or a non-public method
+     */
+    public function bindings(EventSubscriber $subscriber): array
+    {
+        $bindings = [];
 
         foreach ($subscriber->getSubscribedEvents() as $eventName => $spec) {
             foreach ($this->normalize(subscriber: $subscriber, eventName: $eventName, spec: $spec) as [$method, $priority]) {
@@ -54,12 +73,11 @@ final readonly class SubscriberBinder
                     throw InvalidListenerException::invalidMethod($subscriber::class, $method);
                 }
 
-                $provider->listen(eventName: $eventName, listener: $listener, priority: $priority);
-                ++$registered;
+                $bindings[] = [$eventName, $method, $listener, $priority];
             }
         }
 
-        return $registered;
+        return $bindings;
     }
 
     /**

@@ -5,6 +5,17 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `ConfiguratorBridge::registerFromConfig()` registers all or nothing. Every entry is checked and built before the first registration, and if the provider fails midway the listeners it took are removed. Before, a malformed fifth entry left the first four registered.
+- The bridge refuses a binding (event, service and method) listed twice in one call or registered by an earlier call, with `ProviderException::bindingRepeated()` (`ED_8124`). Before, that listener ran once per registration.
+
+### Added
+
+- `SubscriberBinder::bindings()` lists the checked bindings of a subscriber without registering them; `bind()` now registers all of a subscriber's bindings or none.
+
 ## [5.1.0] - 2026-12-17
 
 Conformance with KaririCode Specification 4.8.1 (ADR-012). Nothing a 5.0

@@ -25,10 +25,14 @@ use Psr\Container\ContainerInterface;
  *
  * Preconditions: the provider supports registration.
  *
- * Thread-safety: stateless; registration mutates the provider.
+ * Thread-safety: keeps the bindings it registered, to refuse a repeat;
+ * registration mutates the provider.
  *
- * Side effects: registers listeners; may build services. A malformed entry
- * throws ProviderException (ED_8124) with its configuration path.
+ * Side effects: registers listeners; may build services. Every entry is
+ * checked and built before the first registration, and a provider that fails
+ * midway has the earlier ones removed, so a call registers all or nothing.
+ * A malformed entry, or a binding this bridge already registered, throws
+ * ProviderException (ED_8124) with its configuration path.
  *
  * Example:
  *
@@ -47,12 +51,15 @@ final readonly class ConfiguratorBridge
 {
     private InstanceResolver $instances;
 
+    private BindingLedger $ledger;
+
     public function __construct(
         private ListenerProvider $provider,
         private ?ContainerInterface $container = null,
         private SubscriberBinder $binder = new SubscriberBinder(),
     ) {
         $this->instances = new InstanceResolver($container);
+        $this->ledger = new BindingLedger();
     }
 
     /**
@@ -60,7 +67,7 @@ final readonly class ConfiguratorBridge
      *
      * @return int number of listeners registered
      *
-     * @throws ProviderException        on a malformed configuration entry
+     * @throws ProviderException        on a malformed configuration entry or a binding already registered
      * @throws InvalidListenerException on unknown classes or non-callable methods
      */
     public function registerFromConfig(array $config): int
@@ -75,37 +82,48 @@ final readonly class ConfiguratorBridge
             throw ProviderException::subscribersNotAList();
         }
 
-        return $this->registerListeners($listeners) + $this->registerSubscribers($subscribers);
+        // Every entry is checked and built before the first registration, so a bad one registers nothing.
+        $plan = [...$this->planListeners($listeners), ...$this->planSubscribers($subscribers)];
+        $this->refuseRepeats($plan);
+        $this->commit($plan);
+
+        return count($plan);
     }
 
     /**
      * @param array<mixed> $listeners
+     *
+     * @return list<array{event: string, listener: callable, priority: int, key: string, path: string}>
      */
-    private function registerListeners(array $listeners): int
+    private function planListeners(array $listeners): array
     {
-        $registered = 0;
+        $plan = [];
 
         foreach (array_keys($listeners) as $eventName) {
-            $registered += $this->registerBindings($eventName, $listeners[$eventName]);
+            array_push($plan, ...$this->planBindings($eventName, $listeners[$eventName]));
         }
 
-        return $registered;
+        return $plan;
     }
 
-    private function registerBindings(int|string $eventName, mixed $bindings): int
+    /** @return list<array{event: string, listener: callable, priority: int, key: string, path: string}> */
+    private function planBindings(int|string $eventName, mixed $bindings): array
     {
         if (!is_string($eventName) || !is_array($bindings)) {
             throw ProviderException::bindingsNotAList("listeners.{$eventName}");
         }
 
+        $plan = [];
+
         foreach (array_keys($bindings) as $index) {
-            $this->registerBinding(eventName: $eventName, path: "listeners.{$eventName}.{$index}", binding: $bindings[$index]);
+            $plan[] = $this->planBinding(eventName: $eventName, path: "listeners.{$eventName}.{$index}", binding: $bindings[$index]);
         }
 
-        return count($bindings);
+        return $plan;
     }
 
-    private function registerBinding(string $eventName, string $path, mixed $binding): void
+    /** @return array{event: string, listener: callable, priority: int, key: string, path: string} */
+    private function planBinding(string $eventName, string $path, mixed $binding): array
     {
         $serviceId = is_array($binding) ? ($binding['service'] ?? null) : null;
         $method = is_array($binding) ? ($binding['method'] ?? '__invoke') : null;
@@ -115,15 +133,19 @@ final readonly class ConfiguratorBridge
             throw ProviderException::bindingMalformed($path);
         }
 
-        $this->provider->listen(eventName: $eventName, listener: $this->listener($serviceId, $method), priority: $priority);
+        $listener = $this->listener($serviceId, $method);
+
+        return ['event' => $eventName, 'listener' => $listener, 'priority' => $priority, 'key' => "{$eventName} {$serviceId}::{$method}", 'path' => $path];
     }
 
     /**
      * @param array<mixed> $subscribers
+     *
+     * @return list<array{event: string, listener: callable, priority: int, key: string, path: string}>
      */
-    private function registerSubscribers(array $subscribers): int
+    private function planSubscribers(array $subscribers): array
     {
-        $registered = 0;
+        $plan = [];
 
         foreach ($subscribers as $index => $subscriberClass) {
             if (!is_string($subscriberClass)) {
@@ -136,10 +158,57 @@ final readonly class ConfiguratorBridge
                 throw InvalidListenerException::notASubscriber($subscriberClass);
             }
 
-            $registered += $this->binder->bind($subscriber, $this->provider);
+            foreach ($this->binder->bindings($subscriber) as [$eventName, $method, $listener, $priority]) {
+                $plan[] = ['event' => $eventName, 'listener' => $listener, 'priority' => $priority, 'key' => "{$eventName} {$subscriberClass}::{$method}", 'path' => "subscribers.{$index}"];
+            }
         }
 
-        return $registered;
+        return $plan;
+    }
+
+    /**
+     * Refuses a binding listed twice, or registered by an earlier call, before anything is registered.
+     *
+     * @param list<array{event: string, listener: callable, priority: int, key: string, path: string}> $plan
+     */
+    private function refuseRepeats(array $plan): void
+    {
+        $seen = [];
+
+        foreach ($plan as $entry) {
+            if (isset($seen[$entry['key']]) || $this->ledger->has($entry['key'])) {
+                throw ProviderException::bindingRepeated($entry['path']);
+            }
+
+            $seen[$entry['key']] = true;
+        }
+    }
+
+    /**
+     * Registers the plan; if the provider fails midway, the listeners it took are removed again.
+     *
+     * @param list<array{event: string, listener: callable, priority: int, key: string, path: string}> $plan
+     */
+    private function commit(array $plan): void
+    {
+        $done = [];
+
+        try {
+            foreach ($plan as $entry) {
+                $this->provider->listen(eventName: $entry['event'], listener: $entry['listener'], priority: $entry['priority']);
+                $done[] = $entry;
+            }
+        } catch (\Throwable $failure) {
+            foreach (array_reverse($done) as $entry) {
+                $this->provider->remove($entry['event'], $entry['listener']);
+            }
+
+            throw $failure;
+        }
+
+        foreach ($plan as $entry) {
+            $this->ledger->add($entry['key']);
+        }
     }
 
     private function listener(string $serviceId, string $method): callable

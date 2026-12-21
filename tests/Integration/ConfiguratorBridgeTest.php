@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\EventDispatcher\Contract\ListenerProvider as ListenerProviderContract;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
@@ -63,7 +64,7 @@ final class ConfiguratorBridgeTest extends TestCase
 
         $registered = $bridge->registerFromConfig([
             'listeners' => [
-                UserCreated::class => [['service' => SendWelcomeEmail::class], ['service' => SendWelcomeEmail::class]],
+                UserCreated::class => [['service' => SendWelcomeEmail::class], ['service' => UserLifecycleHandler::class, 'method' => 'onCreated']],
                 OrderPlaced::class => [['service' => SendWelcomeEmail::class]],
             ],
         ]);
@@ -301,9 +302,104 @@ final class ConfiguratorBridgeTest extends TestCase
     public function countsBindingsOfEverySubscriber(): void
     {
         $registered = (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig([
-            'subscribers' => [OrderSubscriber::class, OrderSubscriber::class],
+            'subscribers' => [OrderSubscriber::class],
         ]);
 
-        self::assertSame(4, $registered);
+        self::assertSame(2, $registered);
+    }
+
+    #[Test]
+    public function aMalformedEntryRegistersNothing(): void
+    {
+        $provider = new ListenerProvider();
+
+        try {
+            (new ConfiguratorBridge($provider))->registerFromConfig([
+                'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class], ['service' => 42]]],
+            ]);
+            self::fail('A malformed entry was accepted.');
+        } catch (ProviderException $invalid) {
+            self::assertSame('listeners.' . UserCreated::class . '.1', $invalid->path);
+        }
+
+        self::assertSame(0, $provider->listenerCount());
+    }
+
+    #[Test]
+    public function aRepeatedBindingIsRefusedBeforeAnythingIsRegistered(): void
+    {
+        $provider = new ListenerProvider();
+        $bridge = new ConfiguratorBridge($provider);
+        $bridge->registerFromConfig(['listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class]]]]);
+        $repeats = [
+            'listeners.' . UserCreated::class . '.1' => ['listeners' => [UserCreated::class => [
+                ['service' => UserLifecycleHandler::class, 'method' => 'onCreated'],
+                ['service' => SendWelcomeEmail::class],
+            ]]],
+            'subscribers.1' => ['subscribers' => [OrderSubscriber::class, OrderSubscriber::class]],
+        ];
+
+        foreach ($repeats as $path => $config) {
+            try {
+                $bridge->registerFromConfig($config);
+                self::fail("The repeat at {$path} was accepted.");
+            } catch (ProviderException $repeated) {
+                self::assertSame($path, $repeated->path);
+            }
+        }
+
+        self::assertSame(1, $provider->listenerCount());
+    }
+
+    #[Test]
+    public function aProviderThatFailsMidwayKeepsNothingFromTheCall(): void
+    {
+        $inner = new ListenerProvider();
+        $failing = new class ($inner) implements ListenerProviderContract {
+            private int $calls = 0;
+
+            public function __construct(private readonly ListenerProvider $inner) {}
+
+            public function listen(string $eventName, callable $listener, int $priority = 0): void
+            {
+                if (++$this->calls === 2) {
+                    throw new \RuntimeException('provider full');
+                }
+
+                $this->inner->listen(eventName: $eventName, listener: $listener, priority: $priority);
+            }
+
+            public function remove(string $eventName, callable $listener): bool
+            {
+                return $this->inner->remove($eventName, $listener);
+            }
+
+            public function listenerCount(?string $eventName = null): int
+            {
+                return $this->inner->listenerCount($eventName);
+            }
+
+            public function clear(?string $eventName = null): void
+            {
+                $this->inner->clear($eventName);
+            }
+
+            public function getListenersForEvent(object $event): iterable
+            {
+                return $this->inner->getListenersForEvent($event);
+            }
+        };
+
+        try {
+            (new ConfiguratorBridge($failing))->registerFromConfig(['listeners' => [UserCreated::class => [
+                ['service' => SendWelcomeEmail::class],
+                ['service' => UserLifecycleHandler::class, 'method' => 'onCreated'],
+            ]]]);
+            self::fail('The provider failure was swallowed.');
+        } catch (\RuntimeException $failure) {
+            self::assertSame('provider full', $failure->getMessage());
+        }
+
+        self::assertSame(0, $inner->listenerCount());
     }
 }
