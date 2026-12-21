@@ -358,9 +358,7 @@ final class ConfiguratorBridgeTest extends TestCase
         $failing = new class ($inner) implements ListenerProviderContract {
             private int $calls = 0;
 
-            public function __construct(private readonly ListenerProvider $inner)
-            {
-            }
+            public function __construct(private readonly ListenerProvider $inner) {}
 
             public function listen(string $eventName, callable $listener, int $priority = 0): void
             {
