@@ -215,7 +215,7 @@ contract defines tracing ports, and checks its collaborators (ADR-005).
 | `ObservabilityBridge(?object $tracer = null, ?object $metrics = null)` | `startSpan()` → span with `end()`; `increment()`, `histogram()` | — | 8153, 8154 |
 | `ProcessorPipelineBridge(Processor\Processor $pipeline, bool $preProcess = true)` | `process(mixed): mixed`, same instance or no object back | — | 8152 |
 | `ClassDiscoveryBridge(ListenerProvider, ?ContainerInterface)` | class names with `#[EventListener]` / `#[OnEvent]` or implementing `EventSubscriber` | — | 8114–8117 |
-| `ConfiguratorBridge(ListenerProvider, ?ContainerInterface)` | `['listeners' => ..., 'subscribers' => ...]` | — | 8114–8117, 8124 |
+| `ConfiguratorBridge(ListenerProvider, ?ContainerInterface, SubscriberBinder, bool $refuseRepeats = false)` | `['listeners' => ..., 'subscribers' => ...]` | — | 8114–8117, 8124 |
 
 Observability metrics: `event.listener.invocations`, `event.listener.duration`
 (ms) and `event.listener.errors`, labelled `event` and `listener`; span name

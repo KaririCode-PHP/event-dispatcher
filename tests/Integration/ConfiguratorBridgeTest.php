@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
-use KaririCode\EventDispatcher\Contract\ListenerProvider as ListenerProviderContract;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\LazyListener;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
@@ -15,6 +14,7 @@ use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
 use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
+use KaririCode\EventDispatcher\Tests\Fixture\ProviderThatFills;
 use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
@@ -329,7 +329,7 @@ final class ConfiguratorBridgeTest extends TestCase
     public function aRepeatedBindingIsRefusedBeforeAnythingIsRegistered(): void
     {
         $provider = new ListenerProvider();
-        $bridge = new ConfiguratorBridge($provider);
+        $bridge = new ConfiguratorBridge($provider, refuseRepeats: true);
         $bridge->registerFromConfig(['listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class]]]]);
         $repeats = [
             'listeners.' . UserCreated::class . '.1' => ['listeners' => [UserCreated::class => [
@@ -352,43 +352,24 @@ final class ConfiguratorBridgeTest extends TestCase
     }
 
     #[Test]
+    public function aRepeatedBindingRunsOncePerRegistrationByDefault(): void
+    {
+        $provider = new ListenerProvider();
+        $bridge = new ConfiguratorBridge($provider);
+        $config = [
+            'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class], ['service' => SendWelcomeEmail::class]]],
+            'subscribers' => [OrderSubscriber::class],
+        ];
+        $bindings = $bridge->registerFromConfig($config);
+
+        self::assertSame($bindings, $bridge->registerFromConfig($config), 'Within 5.x a repeat is accepted (§32.3).');
+        self::assertSame(2 * $bindings, $provider->listenerCount());
+    }
+
+    #[Test]
     public function aProviderThatFailsMidwayKeepsNothingFromTheCall(): void
     {
-        $inner = new ListenerProvider();
-        $failing = new class ($inner) implements ListenerProviderContract {
-            private int $calls = 0;
-
-            public function __construct(private readonly ListenerProvider $inner) {}
-
-            public function listen(string $eventName, callable $listener, int $priority = 0): void
-            {
-                if (++$this->calls === 2) {
-                    throw new \RuntimeException('provider full');
-                }
-
-                $this->inner->listen(eventName: $eventName, listener: $listener, priority: $priority);
-            }
-
-            public function remove(string $eventName, callable $listener): bool
-            {
-                return $this->inner->remove($eventName, $listener);
-            }
-
-            public function listenerCount(?string $eventName = null): int
-            {
-                return $this->inner->listenerCount($eventName);
-            }
-
-            public function clear(?string $eventName = null): void
-            {
-                $this->inner->clear($eventName);
-            }
-
-            public function getListenersForEvent(object $event): iterable
-            {
-                return $this->inner->getListenersForEvent($event);
-            }
-        };
+        $failing = new ProviderThatFills(room: 1);
 
         try {
             (new ConfiguratorBridge($failing))->registerFromConfig(['listeners' => [UserCreated::class => [
@@ -400,6 +381,28 @@ final class ConfiguratorBridgeTest extends TestCase
             self::assertSame('provider full', $failure->getMessage());
         }
 
-        self::assertSame(0, $inner->listenerCount());
+        self::assertSame(0, $failing->listenerCount());
+    }
+
+    #[Test]
+    public function aFailedRepeatKeepsWhatAnEarlierCallRegistered(): void
+    {
+        $subscriber = new OrderSubscriber();
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('has')->willReturn(true);
+        $container->method('get')->willReturn($subscriber);
+        $provider = new ProviderThatFills(room: 10);
+        $bridge = new ConfiguratorBridge($provider, $container);
+        $bindings = $bridge->registerFromConfig(['subscribers' => [OrderSubscriber::class]]);
+        $provider->room = 1;
+
+        try {
+            $bridge->registerFromConfig(['subscribers' => [OrderSubscriber::class]]);
+            self::fail('The provider failure was swallowed.');
+        } catch (\RuntimeException $failure) {
+            self::assertSame('provider full', $failure->getMessage());
+        }
+
+        self::assertSame($bindings, $provider->listenerCount());
     }
 }

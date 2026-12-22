@@ -7,14 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- `ConfiguratorBridge::registerFromConfig()` registers all or nothing. Every entry is checked and built before the first registration, and if the provider fails midway the listeners it took are removed. Before, a malformed fifth entry left the first four registered.
-- The bridge refuses a binding (event, service and method) listed twice in one call or registered by an earlier call, with `ProviderException::bindingRepeated()` (`ED_8124`). Before, that listener ran once per registration.
+## [5.2.0] - 2026-12-22
 
 ### Added
 
-- `SubscriberBinder::bindings()` lists the checked bindings of a subscriber without registering them; `bind()` now registers all of a subscriber's bindings or none.
+- `ConfiguratorBridge` takes `refuseRepeats: true` and then refuses a binding
+  (event, service and method) listed twice in one call or registered by an
+  earlier one, with `ProviderException::bindingRepeated()` (`ED_8124`), before
+  anything is registered. 6.0.0 will always refuse it, so pass it now. Without
+  it, a repeat registers its listener again, as in 5.1 (Specification §32.3).
+- `SubscriberBinder::bindings()` lists the checked bindings of a subscriber
+  without registering them.
+
+### Changed
+
+- `ConfiguratorBridge::registerFromConfig()` registers all or nothing. Every
+  entry is checked and built before the first registration, and if the
+  provider fails midway the listeners it took are removed; what an earlier
+  call registered stays. Before, a malformed fifth entry left the first four
+  registered.
+- `SubscriberBinder::bind()` registers all of a subscriber's bindings or none.
+
+## [5.1.1] - 2026-12-19
+
+### Changed
+
+- SECURITY.md says how to report a vulnerability and which versions are
+  supported. The code is that of 5.1.0.
 
 ## [5.1.0] - 2026-12-17
 
