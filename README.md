@@ -315,7 +315,18 @@ use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
 ```
 
 With a container, services are resolved on first dispatch (`LazyListener`).
-Malformed entries fail with the offending path in the message.
+Malformed entries fail with the offending path in the message, and a call
+registers all of its entries or none.
+
+A binding (event, service and method) listed twice, or applied by two calls,
+registers its listener twice. Pass `refuseRepeats: true` to have it refused
+with `ProviderException` instead; 6.0.0 refuses it always:
+
+```php
+// illustrative — $provider, $container and $config come from your application
+$bridge = new ConfiguratorBridge($provider, $container, refuseRepeats: true);
+$bridge->registerFromConfig($config);
+```
 
 ## Ecosystem bridges
 

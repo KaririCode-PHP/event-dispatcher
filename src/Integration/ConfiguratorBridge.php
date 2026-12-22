@@ -25,14 +25,16 @@ use Psr\Container\ContainerInterface;
  *
  * Preconditions: the provider supports registration.
  *
- * Thread-safety: keeps the bindings it registered, to refuse a repeat;
+ * Thread-safety: with $refuseRepeats, keeps the bindings it registered;
  * registration mutates the provider.
  *
  * Side effects: registers listeners; may build services. Every entry is
  * checked and built before the first registration, and a provider that fails
  * midway has the earlier ones removed, so a call registers all or nothing.
- * A malformed entry, or a binding this bridge already registered, throws
- * ProviderException (ED_8124) with its configuration path.
+ * A malformed entry throws ProviderException (ED_8124) with its
+ * configuration path. A binding (event, service and method) listed twice, or
+ * registered by an earlier call, runs its listener once per registration;
+ * with $refuseRepeats it is refused in the same way, as 6.0.0 always will.
  *
  * Example:
  *
@@ -57,6 +59,7 @@ final readonly class ConfiguratorBridge
         private ListenerProvider $provider,
         private ?ContainerInterface $container = null,
         private SubscriberBinder $binder = new SubscriberBinder(),
+        private bool $refuseRepeats = false,
     ) {
         $this->instances = new InstanceResolver($container);
         $this->ledger = new BindingLedger();
@@ -67,7 +70,7 @@ final readonly class ConfiguratorBridge
      *
      * @return int number of listeners registered
      *
-     * @throws ProviderException        on a malformed configuration entry or a binding already registered
+     * @throws ProviderException        on a malformed configuration entry or, with $refuseRepeats, a binding already registered
      * @throws InvalidListenerException on unknown classes or non-callable methods
      */
     public function registerFromConfig(array $config): int
@@ -84,7 +87,9 @@ final readonly class ConfiguratorBridge
 
         // Every entry is checked and built before the first registration, so a bad one registers nothing.
         $plan = [...$this->planListeners($listeners), ...$this->planSubscribers($subscribers)];
-        $this->refuseRepeats($plan);
+        if ($this->refuseRepeats) {
+            $this->guardAgainstRepeats($plan);
+        }
         $this->commit($plan);
 
         return count($plan);
@@ -171,7 +176,7 @@ final readonly class ConfiguratorBridge
      *
      * @param list<array{event: string, listener: callable, priority: int, key: string, path: string}> $plan
      */
-    private function refuseRepeats(array $plan): void
+    private function guardAgainstRepeats(array $plan): void
     {
         $seen = [];
 
@@ -195,6 +200,10 @@ final readonly class ConfiguratorBridge
 
         try {
             foreach ($plan as $entry) {
+                if (is_array($entry['listener']) && $this->ledger->has($entry['key'])) {
+                    // remove() drops every registration of a callable; as its own closure, this one leaves the earlier call's in place.
+                    $entry['listener'] = $entry['listener'](...);
+                }
                 $this->provider->listen(eventName: $entry['event'], listener: $entry['listener'], priority: $entry['priority']);
                 $done[] = $entry;
             }

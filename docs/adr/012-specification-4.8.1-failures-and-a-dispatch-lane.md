@@ -76,8 +76,10 @@ serves, had no lane.
    `PHP_INI_SCAN_DIR`: with its default of 2 seconds, Devkit 1.9.0 can count
    about 240,000 more instructions in the first lane of a run.
 5. **What waits for 6.0.0.** A class for each failure (`ExceptionShapeTest`
-   lists the five classes with several codes) and the removal of the
-   deprecated named constructors.
+   lists the five classes with several codes), the removal of the
+   deprecated named constructors and, since 5.2.0, the refusal of a repeated
+   binding by `ConfiguratorBridge` without asking for it: 5.x accepted one, so
+   §32.3 keeps it accepted, and `refuseRepeats: true` opts in.
 
 ## Consequences
 
