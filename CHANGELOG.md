@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adopt the signed, admitted DevKit 1.14.0 with first-party E-099
   cognitive complexity checks and unchanged analysis scope and ceilings.
   Remove the abandoned engineering dependency without runtime changes.
+- Recalibrate the existing instruction baseline from unchanged main
+  `fb8ac6861329097131c8539b6f6b43ab0d244e4c` using the original PHP 8.4.28
+  workload and Valgrind 3.24.0. Historical OPcache/JIT counts 16,395,092/
+  13,580,424 measured identically on main and the migration as
+  16,620,092/13,673,422; the 1% tolerance is unchanged.
 
 ## [5.2.0] - 2026-12-22
 
