@@ -8,7 +8,7 @@ when `composer check` passes.
 
 - PHP 8.4+ and Composer 2
 - [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-  1.3.1, checked against its published SHA-256; pcov or Xdebug for mutation
+  signed, admitted 1.14.0, checked against its published SHA-256; pcov or Xdebug for mutation
   testing
 
 ```bash

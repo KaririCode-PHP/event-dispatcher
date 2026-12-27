@@ -499,7 +499,7 @@ The 42 public types tagged `@api` are covered: within 5.x, a release does not re
 ## Development
 
 The toolchain comes from `devkit.php` through
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (ADR-009):
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) 1.14.0 (ADR-009):
 
 ```bash
 composer install          # the runtime, from composer.lock

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt the signed, admitted DevKit 1.14.0 with first-party E-099
+  cognitive complexity checks and unchanged analysis scope and ceilings.
+  Remove the abandoned engineering dependency without runtime changes.
+
 ## [5.2.0] - 2026-12-22
 
 ### Added

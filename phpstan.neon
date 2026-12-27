@@ -3,7 +3,7 @@ includes:
     # cognitive complexity <= 15 per method. kcode installs both with the
     # toolchain (devkit.php).
     - .kcode/vendor/phpstan/phpstan-strict-rules/rules.neon
-    - .kcode/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
+    - .kcode/cognitive/extension.neon
 
 parameters:
     level: max
