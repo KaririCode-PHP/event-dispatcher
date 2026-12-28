@@ -9,28 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Allow the released KaririCode Exception 3.x alongside 2.x without changing
-  the dispatcher's runtime or 5.x public API.
-- Make the stoppable-event README example self-contained and verify that
-  subsequent listeners do not run after propagation stops.
+- The package installs with `kariricode/exception` 3.x as well as 2.x. The
+  exception classes and codes are the same with either.
+- A subscriber whose `getSubscribedEvents()` returns a list instead of a map of
+  event names fails with `InvalidListenerException` (`ED_8117`), as any other
+  malformed binding does, and no longer with a `TypeError`.
 
 ### Changed
 
-- Adopt DevKit 1.14.0 with first-party E-099
-  cognitive complexity checks and unchanged analysis scope and ceilings.
-  Remove the abandoned engineering dependency without runtime changes.
-- Recalibrate the existing instruction baseline from unchanged main
-  `fb8ac6861329097131c8539b6f6b43ab0d244e4c` using the original PHP 8.4.28
-  workload and Valgrind 3.24.0. Historical OPcache/JIT counts 16,395,092/
-  13,580,424 measured identically on main and the migration as
-  16,620,092/13,673,422; the 1% tolerance is unchanged.
-- The tests that check a refusal form the group `fail-closed`, which
+- For contributors: DevKit 1.14.0 with its own cognitive complexity check, and
+  an instruction baseline measured again on unchanged code.
+- For contributors: the tests that check a refusal form the group `fail-closed`, which
   `composer security` runs.
 
 ### Documentation
 
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
+- Every public type is tagged `@api` and its docblock has an example that runs;
+  the stoppable-event example of the README runs by itself.
+- The circuit breaker example of the README uses names that the registry of
+  `kariricode/circuit-breaker` accepts; the old one failed on every call.
+- SECURITY.md says that a class or a method that is not there fails on the first
+  dispatch, and not at boot, for a `ConfiguratorBridge` listener that a container
+  builds.
 - SECURITY.md and SPEC-001 §9 say, as the README does, that
   `ObservabilityBridge` needs an adapter for `kariricode/observability`.
 
