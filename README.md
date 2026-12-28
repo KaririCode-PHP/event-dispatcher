@@ -66,7 +66,7 @@ observability hooks. **KaririCode Spec:** 4.8.1, measured by the gates in
 | PHP >= 8.4 | everything |
 | `psr/event-dispatcher` ^1.0 | everything |
 | `kariricode/contract` ^2.11 | the bridge roles (`CircuitBreaker`, `RateLimiter`, `Processor`) and the exception families |
-| `kariricode/exception` ^2.0.2 | the exception bases and `EdCode` |
+| `kariricode/exception` ^2.0.2 or ^3.0 | the exception bases and `EdCode` |
 | `psr/container` ^2.0 (optional) | `ContainerProvider`, `LazyListener`, container support in the discovery/configuration bridges |
 | `psr/log` ^3.0 (optional) | `LoggingMiddleware` |
 | `kariricode/circuit-breaker`, `kariricode/rate-limiter`, `kariricode/observability`, `kariricode/processor-pipeline` (optional) | the matching bridge |
@@ -108,6 +108,8 @@ Events that listeners may stop extend `StoppableEvent` (mutable flag, so not a
 
 ```php
 use KaririCode\EventDispatcher\Core\StoppableEvent;
+use KaririCode\EventDispatcher\Core\EventDispatcher;
+use KaririCode\EventDispatcher\Core\ListenerProvider;
 
 final class RouteRequested extends StoppableEvent
 {
@@ -119,10 +121,18 @@ final class RouteRequested extends StoppableEvent
     }
 }
 
+$dispatcher = new EventDispatcher(new ListenerProvider());
 $dispatcher->listen(RouteRequested::class, static function (RouteRequested $e): void {
     $e->handler = 'UserController::show';
     $e->stopPropagation();                  // later listeners are skipped
+}, priority: 100);
+$dispatcher->listen(RouteRequested::class, static function (RouteRequested $e): void {
+    $e->handler = 'FallbackController::show';
 });
+
+$event = new RouteRequested('/users');
+assert($dispatcher->dispatch($event) === $event);
+assert($event->handler === 'UserController::show');
 ```
 
 ## Priorities and type hierarchy
@@ -493,6 +503,11 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
+
+Exception 3.x is supported alongside the existing 2.x range. The dispatcher's
+own exception classes, failure codes and 5.x API remain unchanged. The
+exception-class split scheduled for 6.0 is a separate change. See the
+[dependency compatibility evidence](docs/quality/EXCEPTION-3-COMPATIBILITY.md).
 
 The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 

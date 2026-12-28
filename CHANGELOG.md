@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Allow the released KaririCode Exception 3.x alongside 2.x without changing
+  the dispatcher's runtime or 5.x public API.
+- Make the stoppable-event README example self-contained and verify that
+  subsequent listeners do not run after propagation stops.
+
 ### Changed
 
 - Adopt the signed, admitted DevKit 1.14.0 with first-party E-099
