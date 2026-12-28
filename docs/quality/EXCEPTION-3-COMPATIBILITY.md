@@ -1,5 +1,7 @@
 # Compatibility with kariricode/exception 3
 
+Historical record. From 5.3.0 on, the package requires `kariricode/exception` ^3.0 only.
+
 The dependency-compatibility increment starts from PR #13 revision
 `dad491193ebdebe17235565574267666b5993ae1`. No runtime source, DevKit lock,
 benchmarks, thresholds or declared Specification/ARFA/ASVS levels changed.
