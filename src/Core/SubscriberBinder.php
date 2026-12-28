@@ -108,9 +108,15 @@ final readonly class SubscriberBinder
 
     /**
      * @return list<array{string, int}>
+     *
+     * @throws InvalidListenerException for a spec of another shape, or a list in place of the map of event names
      */
-    private function normalize(EventSubscriber $subscriber, string $eventName, mixed $spec): array
+    private function normalize(EventSubscriber $subscriber, int|string $eventName, mixed $spec): array
     {
+        if (is_int($eventName)) {
+            throw InvalidListenerException::invalidSubscription($subscriber::class, (string) $eventName);
+        }
+
         if (is_string($spec)) {
             return [[$spec, 0]];
         }

@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 final class SubscriberBinderTest extends TestCase
 {
     /**
-     * @param array<string, mixed> $map
+     * @param array<array-key, mixed> $map
      */
     private function subscriber(array $map): EventSubscriber
     {
@@ -26,7 +26,7 @@ final class SubscriberBinderTest extends TestCase
             /** @var list<string> */
             public array $calls = [];
 
-            /** @param array<string, mixed> $map */
+            /** @param array<array-key, mixed> $map */
             public function __construct(private readonly array $map) {}
 
             public function getSubscribedEvents(): array
@@ -87,6 +87,23 @@ final class SubscriberBinderTest extends TestCase
         $this->expectExceptionCode(EdCode::InvalidSubscription->value);
 
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => $spec]), new ListenerProvider());
+    }
+
+    #[Group('fail-closed')]
+    #[Test]
+    public function aListInPlaceOfAMapFailsFastAndRegistersNothing(): void
+    {
+        $provider = new ListenerProvider();
+
+        try {
+            (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => 'first', 0 => 'second']), $provider);
+            self::fail('Expected InvalidListenerException');
+        } catch (InvalidListenerException $invalid) {
+            self::assertSame(EdCode::InvalidSubscription->value, $invalid->getCode());
+            self::assertSame('0', $invalid->eventName);
+        }
+
+        self::assertSame(0, $provider->listenerCount(GenericEvent::class));
     }
 
     #[Group('fail-closed')]
