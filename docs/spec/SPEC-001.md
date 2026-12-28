@@ -37,7 +37,7 @@ and event sourcing. The unused `EventStore` contract and `DispatchMode` enum
 ### 2.1 ARFA 1.3 — Level 1 (structural)
 
 Declared in `composer.json` as `extra.kariricode.arfa = {version: "1.3",
-level: 1}`, with `asvs` 5.0 level 2, `spec` 4.3.3 and the error-code range
+level: 1}`, with `asvs` 5.0 level 2, `spec` 4.11.0 and the error-code range
 ED 8100–8199.
 
 | Principle | Implementation |
