@@ -1,7 +1,7 @@
 # QD-V4110-COMPLIANCE: kariricode/event-dispatcher
 
-Quality record of version 5.2.1 against KaririCode Specification 4.11.0 (§29.4).
-The gates ran on 2026-12-28 on revision [`53ab9b867`](https://github.com/KaririCode-PHP/event-dispatcher/commit/53ab9b8676093bd926bee3ffc0ecc7ad69a13efd),
+Quality record of version 5.3.0 against KaririCode Specification 4.11.0 (§29.4).
+The gates ran on 2026-12-28 on revision [`ea0d3356a`](https://github.com/KaririCode-PHP/event-dispatcher/commit/ea0d3356a7a1656d61730b03510d7b99ddf86743),
 with PHP 8.4.29, the official KaririCode DevKit 1.15.0 (`kcode.phar`, SHA-256
 `27d68088e0d467b7c1f2a3349dab10608198415d88ef086192c7b56169a1bc9a`) and the tools locked in `devkit.lock`.
 The commits after it add these results and corrections of documents, and change nothing else.
@@ -33,23 +33,23 @@ in this file: the GitHub release carries its evidence.
 
 ## Reproduction
 
-[CI run 52353957295](https://github.com/KaririCode-PHP/event-dispatcher/actions/runs/52353957295) ran every check above except coverage and the instruction counts,
+[CI run 52392883320](https://github.com/KaririCode-PHP/event-dispatcher/actions/runs/52392883320) ran every check above except coverage and the instruction counts,
 which CI does not repeat. Coverage ran on the same revision in a container without network, with PCOV for lines and Xdebug for branches, PHP 8.4.27: `kcode test --coverage`, and PHPUnit with `--path-coverage`.
 The instruction counts ran in a container without network, with Valgrind 3.24.0 and PHP 8.4.28, the build of the baseline.
 
 ## Not automated
 
 An independent reviewer decided these gates on 2026-12-28, on revision
-`53ab9b8676093bd926bee3ffc0ecc7ad69a13efd`. The reviewer is an AI agent (Claude) that wrote
+`ea0d3356a7a1656d61730b03510d7b99ddf86743`. The reviewer is an AI agent (Claude) that wrote
 none of the changes. Another such agent had reviewed the library in depth before.
 
 | Gate | Decision | What it rests on |
 |---|---|---|
-| G2, the content: C1–C5 of §17.1, the README rules of §17.2, and whether each document serves its kind (§17.6) | Accepted | The earlier review checked the README, SECURITY.md, the CHANGELOG and the record on kariricode/exception 3 against the code and ran 47 examples. This review read every line changed since then, the 5.2.1 CHANGELOG section and the opening and limits of the README; one stale version number in SPEC-001 is corrected. |
-| G3: a manual review for P0 issues | Accepted, no P0 | No critical defect was found, and no source file changed since the earlier review. Its probes were run again and give the documented errors for malformed subscribers, missing classes and missing methods. |
-| G4: the declared levels have evidence | Accepted | The declared levels, ARFA 1.3 level 1 and ASVS 5.0 level 2, are the same in composer.json, the README and SECURITY.md. The ASVS map was accepted by the earlier review and has not changed; this review checked the remediation targets added for V15.1.1. |
+| G2, the content: C1–C5 of §17.1, the README rules of §17.2, and whether each document serves its kind (§17.6) | Accepted | An earlier review accepted the documentation of 5.2.1. This review read every line that changed since then, compared the version and the required kariricode/exception ^3.0 in all documents, and added one sentence: the changelog now says what an application does that still needs 2.x. |
+| G3: a manual review for P0 issues | Accepted, no P0 | An earlier manual review of 5.2.1 found no critical defect, and no file under src/ has changed since then. This review found no use of the exception classes that Exception 3.0 replaced, built the exceptions of all 26 named constructors of the package with kariricode/exception 2.2.2 and 3.0.1, and caused failures of a listener, an open circuit, a container and a wrong configuration: class, families, code and message are the same with both. |
+| G4: the declared levels have evidence | Accepted | ARFA 1.3 level 1 and ASVS 5.0 level 2 are the same in composer.json, the README and SECURITY.md. An earlier review accepted the evidence for 5.2.1, and it has not changed since: the only test that changed expects the new range of kariricode/exception. |
 
 The decision covers the commits after that revision as well: they add one correction of documents in the reviewer's own words and this record,
 and change nothing else.
 
-The review did not run the full test suite or the static analysis; the gates of this record cover them. ObservabilityBridge does not work directly with the tracer and metrics of kariricode/observability: the first listener call fails with a TypeError, and an adapter is needed, as the README says. That behaviour was confirmed by reading the code, not by running the two packages together.
+The review did not repeat the full test suite, the static analysis or the mutation testing; the gates of this record cover them. One limit of 5.2.1 remains: ObservabilityBridge does not work directly with the tracer and metrics of kariricode/observability. The first listener call fails with a TypeError, and an adapter is needed, as the README says; this review did not run the two packages together.
