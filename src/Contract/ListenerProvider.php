@@ -27,6 +27,8 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  * event types are matched through the PHP type system only.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 interface ListenerProvider extends ListenerProviderInterface
 {
