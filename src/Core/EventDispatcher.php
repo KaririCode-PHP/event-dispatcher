@@ -17,9 +17,9 @@ use Psr\EventDispatcher\ListenerProviderInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * PSR-14 dispatcher: runs the listeners of an event in provider order,
- * through the configured middleware, and adds subscribers and dispatch
- * results on top.
+ * Announces what happened to every listener registered for it, so the code that
+ * raises an event does not know who reacts. A PSR-14 dispatcher, with listener
+ * middleware, subscribers and dispatch results on top.
  *
  * dispatch() is strictly PSR-14: listeners run synchronously in provider
  * order, propagation is checked before each listener, and a listener's

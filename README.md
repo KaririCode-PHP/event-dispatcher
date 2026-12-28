@@ -404,7 +404,8 @@ registers all of its entries or none.
 
 A binding (event, service and method) listed twice, or applied by two calls,
 registers its listener twice. Pass `refuseRepeats: true` to have it refused
-with `ProviderException` instead; 6.0.0 refuses it always:
+with `ProviderException` instead. Version 6.0.0, not released yet, is planned to
+refuse it always ([CHANGELOG](CHANGELOG.md)):
 
 ```php
 // illustrative — $provider, $container and $config come from your application
@@ -593,7 +594,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 43 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 Both the 2.x and the 3.x releases of `kariricode/exception` are supported; the
 exception classes and codes of this package are the same with either

@@ -22,8 +22,10 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  * event.listener.invocations, event.listener.duration (ms) and
  * event.listener.errors, labelled `event` and `listener`.
  *
- * Preconditions: collaborators with those methods; others fail on
- * construction with MiddlewareException (ED_8153).
+ * Preconditions: collaborators with those methods and those parameters. Only the
+ * method names are checked, on construction (MiddlewareException ED_8153); other
+ * parameters fail with a TypeError on the first listener call. The tracer and the
+ * metrics of kariricode/observability 4.0 to 7.0 need an adapter for this reason.
  *
  * Thread-safety: holds no state; the collaborators keep their own.
  *
