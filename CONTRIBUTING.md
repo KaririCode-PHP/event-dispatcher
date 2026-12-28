@@ -39,7 +39,7 @@ in SPEC-001.
 
 ## Code Standards
 
-The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
+The package follows ARFA 1.3 and the KaririCode Specification V4.11.0;
 `ArfaConformanceTest` checks the rules below that a tool can check:
 
 1. `declare(strict_types=1)` in every file; one class, interface or enum per
@@ -64,10 +64,10 @@ The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
 
 ### Documentation
 
-- Each type docblock meets the comment criteria of Spec V4.3.3 §17: a
+- Each type docblock meets the comment criteria of Spec V4.11.0 §17: a
   summary of its domain role (C1), then `Preconditions:`, `Thread-safety:`,
   `Side effects:`, an `Example` and `References:` naming the ARFA 1.3
-  principles of level 1 (P1, P4, P5), the Spec V4.3.3 sections and an
+  principles of level 1 (P1, P4, P5), the Spec V4.11.0 sections and an
   external `@see` (C2–C5). No `@package`, `@author`, `@license` or `@since`
   tags.
 - No tautological docs ("Gets the…", "Executes the…", "Represents a…") and no
@@ -81,7 +81,7 @@ The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
   test that fails on the previous code.
 - Unit tests isolate one class; integration tests cover collaborations and
   bridges; the conformance suite covers PSR-14 (`Psr14ConformanceTest`), the
-  ARFA 1.3 and Spec V4.3.3 rules (`ArfaConformanceTest`) and the code block
+  ARFA 1.3 and Spec V4.11.0 rules (`ArfaConformanceTest`) and the code block
   (`CodeBlockRegistryTest`).
 
 ## Architecture Decisions

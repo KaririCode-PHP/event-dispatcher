@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-28
+
 ### Fixed
 
 - The package installs with `kariricode/exception` 3.x as well as 2.x. The
@@ -17,10 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- For contributors: DevKit 1.14.0 with its own cognitive complexity check, and
+- For contributors: DevKit 1.15.0 with its own cognitive complexity check, and
   an instruction baseline measured again on unchanged code.
 - For contributors: the tests that check a refusal form the group `fail-closed`, which
   `composer security` runs.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 

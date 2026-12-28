@@ -99,7 +99,7 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.8.1",
+            "spec": "4.11.0",
             "error-code-range": "ED 8100–8199"
         },
         "branch-alias": {
