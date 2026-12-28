@@ -14,6 +14,7 @@ use KaririCode\EventDispatcher\Provider\WildcardProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -162,6 +163,7 @@ final class Psr14ConformanceTest extends TestCase
         $this->dispatcher->dispatch($event);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function exceptionPreventsSubsequentListeners(): void
     {

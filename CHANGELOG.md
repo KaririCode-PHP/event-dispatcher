@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   workload and Valgrind 3.24.0. Historical OPcache/JIT counts 16,395,092/
   13,580,424 measured identically on main and the migration as
   16,620,092/13,673,422; the 1% tolerance is unchanged.
+- The tests that check a refusal form the group `fail-closed`, which
+  `composer security` runs.
 
 ### Documentation
 

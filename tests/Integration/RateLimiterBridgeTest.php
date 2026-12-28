@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\EventDispatcher\Tests\Integration;
 
+use KaririCode\Contract\Resilience\RateLimiter;
 use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\IntegrationException;
 use KaririCode\EventDispatcher\Exception\MiddlewareException;
@@ -11,6 +12,7 @@ use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\FakeRateLimiter;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +35,7 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertSame('evt_listener:' . rawurlencode('App\\Listener\\SendEmail::__invoke'), $limiter->attempts[0][0]);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function skipsSilentlyWhenLimitExceeded(): void
     {
@@ -71,6 +74,7 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertSame(5, $limiter->attempts[0][1]);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function deniedAndNotSilentThrowsWithTheRetryAfterOfTheDecision(): void
     {
@@ -110,6 +114,27 @@ final class RateLimiterBridgeTest extends TestCase
         self::assertNotSame($limiter->attempts[0][0], $limiter->attempts[1][0]);
     }
 
+    #[Group('fail-closed')]
+    #[Test]
+    public function aFailingLimiterStopsTheListener(): void
+    {
+        $limiter = $this->createStub(RateLimiter::class);
+        $limiter->method('attempt')->willThrowException(new \RuntimeException('limiter store is down'));
+        $called = false;
+
+        try {
+            (new RateLimiterBridge($limiter))->process(new GenericEvent(), 'L', static function () use (&$called): void {
+                $called = true;
+            });
+            self::fail('Expected the failure of the limiter');
+        } catch (\RuntimeException $e) {
+            self::assertSame('limiter store is down', $e->getMessage());
+        }
+
+        self::assertFalse($called, 'a limit that cannot be checked must not be taken as granted');
+    }
+
+    #[Group('fail-closed')]
     #[Test]
     public function rejectsNonPositiveCost(): void
     {

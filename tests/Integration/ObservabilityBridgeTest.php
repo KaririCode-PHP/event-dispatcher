@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -180,6 +181,7 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertTrue($span->ended);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function incompatibleTracerFailsFast(): void
     {
@@ -190,6 +192,7 @@ final class ObservabilityBridgeTest extends TestCase
         new ObservabilityBridge(tracer: new \stdClass());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function incompatibleMetricsCollectorFailsFast(): void
     {
@@ -202,6 +205,7 @@ final class ObservabilityBridgeTest extends TestCase
         });
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function spanWithoutEndIsReported(): void
     {

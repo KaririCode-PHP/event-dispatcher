@@ -21,6 +21,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\SharedStateListener;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserDeleted;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -80,6 +81,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertTrue($handler->invoked);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownClassFailsFast(): void
     {
@@ -131,6 +133,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertCount(1, array_unique($instances));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function classLevelAttributeWithoutInvokeFailsFast(): void
     {
@@ -180,6 +183,7 @@ final class ClassDiscoveryBridgeTest extends TestCase
         self::assertSame(0, $provider->listenerCount());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function containerReturningANonSubscriberIsRejected(): void
     {

@@ -6,6 +6,7 @@ namespace KaririCode\EventDispatcher\Tests\Unit\Core\Middleware;
 
 use KaririCode\EventDispatcher\Core\Middleware\LoggingMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -106,6 +107,30 @@ final class LoggingMiddlewareTest extends TestCase
         self::assertIsFloat($context['duration_ms']);
         self::assertGreaterThanOrEqual(0.0, $context['duration_ms']);
         self::assertLessThan(60_000.0, $context['duration_ms']);
+    }
+
+    #[Group('fail-closed')]
+    #[Test]
+    public function aFailureRecordNeverCarriesTheEvent(): void
+    {
+        $logger = $this->spyLogger();
+        $event = new class {
+            public string $cardNumber = 'canary-7f3a9c';
+        };
+
+        try {
+            (new LoggingMiddleware($logger))->process($event, 'App\L::h', static function (): never {
+                throw new \DomainException('boom');
+            });
+            self::fail('Expected the listener exception');
+        } catch (\DomainException) {
+        }
+
+        self::assertCount(2, $logger->records);
+
+        foreach ($logger->records as [, $message, $context]) {
+            self::assertStringNotContainsString('canary-7f3a9c', $message . print_r($context, true));
+        }
     }
 
     #[Test]

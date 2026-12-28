@@ -612,7 +612,7 @@ commands below.
 composer install          # the runtime, from composer.lock
 kcode init                # the pinned toolchain, into .kcode/
 composer check            # cs-check, phpstan, psalm, complexity, the three suites, mutation
-composer security         # validate, audit of both locks, secret scan
+composer security         # validate, audit of both locks, secret scan, fail-closed tests
 composer perf-cachegrind  # the instructions of a dispatch, where Valgrind is installed (ADR-012)
 ```
 
@@ -623,7 +623,7 @@ composer perf-cachegrind  # the instructions of a dispatch, where Valgrind is in
 | Coding standard | `composer cs-check` | PER-CS 3.0 |
 | Complexity | `composer complexity` | §13 budgets, empty baseline |
 | Mutation testing | `composer mutation` | MSI ≥ 80, covered MSI ≥ 95 |
-| Security | `composer security` | audit of the runtime and toolchain locks, secret scan |
+| Security | `composer security` | audit of the runtime and toolchain locks, secret scan, `fail-closed` tests |
 | Algorithmic cost | `composer perf-audit` | no finding outside the baseline (§13.3) |
 | Instruction counts | `composer perf-cachegrind` | the dispatch lane within 1% of its baseline (§13.4) |
 

@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\CallbackProcessor;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -70,6 +71,7 @@ final class ProcessorPipelineBridgeTest extends TestCase
         self::assertSame(['listener', 'pipeline'], $order);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function pipelineReturningDifferentEventIsRejected(): void
     {

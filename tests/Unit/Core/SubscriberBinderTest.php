@@ -11,6 +11,7 @@ use KaririCode\EventDispatcher\Exception\EdCode;
 use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -78,6 +79,7 @@ final class SubscriberBinderTest extends TestCase
      * Regression (4.0.x): malformed entries were skipped silently.
      */
     #[DataProvider('malformedSpecs')]
+    #[Group('fail-closed')]
     #[Test]
     public function malformedSpecFailsFast(mixed $spec): void
     {
@@ -87,6 +89,7 @@ final class SubscriberBinderTest extends TestCase
         (new SubscriberBinder())->bind($this->subscriber([GenericEvent::class => $spec]), new ListenerProvider());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownMethodFailsFast(): void
     {
