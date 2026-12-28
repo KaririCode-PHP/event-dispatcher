@@ -33,7 +33,32 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $metrics = new class {
+ *     public array $names = [];
+ *     public function increment(string $name, array $labels): void { $this->names[] = $name; }
+ *     public function histogram(string $name, float $value, array $labels): void
+ *     {
+ *         $this->names[] = $name;
+ *     }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new ObservabilityBridge(metrics: $metrics));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($metrics->names === ['event.listener.invocations', 'event.listener.duration']);
+ * ```
  *
  * References: ADR-005, ADR-011; Spec V4.3.3 §31. ARFA 1.3 P5: every listener
  * invocation is observable.

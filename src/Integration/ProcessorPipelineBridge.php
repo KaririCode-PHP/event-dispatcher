@@ -29,7 +29,30 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new ProcessorPipelineBridge($enrichment));
+ * ```php
+ * use KaririCode\Contract\Processor\Processor;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public string $currency = '';
+ * }
+ * $enrich = new class implements Processor {
+ *     public function process(mixed $input): mixed
+ *     {
+ *         $input->currency = 'BRL';
+ *         return $input;
+ *     }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new ProcessorPipelineBridge($enrich));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ *
+ * assert($dispatcher->dispatch(new OrderPlaced())->currency === 'BRL');
+ * ```
  *
  * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
  * `Processor\Processor`. ARFA 1.3 P1: the event keeps its identity

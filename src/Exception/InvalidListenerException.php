@@ -21,11 +21,21 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     try {
- *         $bridge->registerFromClasses([OrderListener::class]);
- *     } catch (InvalidListenerException $e) {
- *         $missing = $e->errorCode === EdCode::ListenerClassNotFound;
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ * use KaririCode\EventDispatcher\Exception\InvalidListenerException;
+ * use KaririCode\EventDispatcher\Integration\ClassDiscoveryBridge;
+ *
+ * $bridge = new ClassDiscoveryBridge(new ListenerProvider());
+ *
+ * try {
+ *     $bridge->registerFromClasses(['Shop\\MissingListener']);
+ * } catch (InvalidListenerException $refused) {
+ *     assert($refused->errorCode === EdCode::ListenerClassNotFound);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.

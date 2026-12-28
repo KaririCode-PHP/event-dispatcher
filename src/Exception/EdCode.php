@@ -31,11 +31,14 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     try {
- *         $wildcards->listen('App\Events\*\Created', $listener);
- *     } catch (ProviderException $e) {
- *         $badPattern = $e->errorCode === EdCode::InvalidPattern;
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ *
+ * $code = EdCode::from(8122);
+ *
+ * assert($code === EdCode::InvalidPattern);
+ * assert(EdCode::prefix() . '_' . $code->value === 'ED_8122');
+ * ```
  *
  * References: ADR-010; Specification 4.8.1 §8.4; the registry of record,
  * CODE-BLOCKS.md of kariricode/exception. ARFA 1.3 P5: stable,

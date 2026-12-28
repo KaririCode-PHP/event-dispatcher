@@ -32,7 +32,30 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new RetryMiddleware(maxAttempts: 3, baseDelayMs: 50));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $calls = 0;
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new RetryMiddleware(maxAttempts: 3, baseDelayMs: 1));
+ * $dispatcher->listen(OrderPlaced::class, static function () use (&$calls): void {
+ *     if (++$calls < 3) {
+ *         throw new RuntimeException('gateway timeout');
+ *     }
+ * });
+ *
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($calls === 3);
+ * ```
  *
  * References: ADR-002; Spec V4.3.3 §8, §28 (Fail Fast). ARFA 1.3 P1: the
  * same event instance is retried.

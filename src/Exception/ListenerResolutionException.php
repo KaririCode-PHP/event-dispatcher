@@ -19,11 +19,25 @@ use KaririCode\Exception\ContainerException;
  *
  * Example:
  *
- *     try {
- *         $dispatcher->dispatch(new OrderPlaced($id));
- *     } catch (ListenerResolutionException $e) {
- *         $cause = $e->getPrevious();
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Core\LazyListener;
+ * use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
+ * use Psr\Container\ContainerInterface;
+ *
+ * $container = new class implements ContainerInterface {
+ *     public function has(string $id): bool { return true; }
+ *     public function get(string $id): never { throw new RuntimeException('no SMTP host'); }
+ * };
+ * $listener = new LazyListener($container, 'mailer');
+ *
+ * try {
+ *     $listener(new stdClass());
+ * } catch (ListenerResolutionException $refused) {
+ *     assert($refused->serviceId === 'mailer');
+ *     assert($refused->getPrevious()?->getMessage() === 'no SMTP host');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * ContainerFailure of kariricode/contract; PSR-11. ARFA 1.3 P5: coded

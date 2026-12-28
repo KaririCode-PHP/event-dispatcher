@@ -20,11 +20,36 @@ use KaririCode\Exception\RuntimeException;
  *
  * Example:
  *
- *     try {
- *         $dispatcher->dispatch(new OrderPlaced($id));
- *     } catch (IntegrationException $e) {
- *         $later = $e->errorCode === EdCode::RateLimitExceeded;
- *     }
+ * ```php
+ * use KaririCode\Contract\Resilience\CircuitBreaker;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ * use KaririCode\EventDispatcher\Exception\IntegrationException;
+ * use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $open = new class implements CircuitBreaker {
+ *     public function execute(callable $operation): mixed { return $operation(); }
+ *     public function isOpen(): bool { return true; }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new CircuitBreakerBridge(static fn () => $open, silentOnOpen: false));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ *
+ * try {
+ *     $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ * } catch (IntegrationException $refused) {
+ *     assert($refused->errorCode === EdCode::CircuitOpen);
+ *     assert($refused->listener === 'spl_object_id');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-005, ADR-010, ADR-011, ADR-012; Specification 4.8.1 §8.4; family Runtime
  * of kariricode/contract. ARFA 1.3 P5: coded failures.

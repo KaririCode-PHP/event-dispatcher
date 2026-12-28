@@ -38,9 +38,25 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * Example:
  *
- *     $dispatcher = new EventDispatcher(new ListenerProvider());
- *     $dispatcher->listen(UserCreated::class, $sendWelcomeEmail);
- *     $dispatcher->dispatch(new UserCreated($id));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $sent = [];
+ * $dispatcher = new EventDispatcher(new ListenerProvider());
+ * $dispatcher->listen(OrderPlaced::class, static function (OrderPlaced $event) use (&$sent): void {
+ *     $sent[] = $event->orderId;
+ * });
+ *
+ * $event = $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($sent === [$event->orderId]);
+ * ```
  *
  * References: ADR-001, ADR-002; SPEC-001; Spec V4.3.3 §8, §28. ARFA 1.3
  * P1 and P5: the same instance reaches every listener; outcomes are

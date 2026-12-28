@@ -28,8 +28,18 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  *
  * Example:
  *
- *     $wildcards = new WildcardProvider();
- *     $wildcards->listen('App\Event\User\*', $auditUserChange);
+ * ```php
+ * use KaririCode\EventDispatcher\Provider\WildcardProvider;
+ *
+ * final class UserRenamed {}
+ * final class OrderPlaced {}
+ *
+ * $wildcards = new WildcardProvider();
+ * $wildcards->listen('User*', 'spl_object_id');
+ *
+ * assert(iterator_to_array($wildcards->getListenersForEvent(new UserRenamed())) !== []);
+ * assert(iterator_to_array($wildcards->getListenersForEvent(new OrderPlaced())) === []);
+ * ```
  *
  * References: ADR-003; Spec V4.3.3 §5.3. ARFA 1.3 P4: matching depends only
  * on type names.

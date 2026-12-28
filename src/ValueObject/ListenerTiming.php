@@ -15,7 +15,16 @@ namespace KaririCode\EventDispatcher\ValueObject;
  *
  * Example:
  *
- *     $total = array_sum(array_map(static fn(ListenerTiming $t): float => $t->durationMs, $timing->measurements));
+ * ```php
+ * use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
+ *
+ * $timings = [
+ *     new ListenerTiming('OrderPlaced', 'mailer::send', 42.0),
+ *     new ListenerTiming('OrderPlaced', 'audit::record', 1.5),
+ * ];
+ *
+ * assert(array_sum(array_column($timings, 'durationMs')) === 43.5);
+ * ```
  *
  * References: ADR-002; Spec V4.3.3 §5.2. ARFA 1.3 P1 and P5: an immutable,
  * observable record.

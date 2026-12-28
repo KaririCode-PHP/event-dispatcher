@@ -30,8 +30,33 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  *
  * Example:
  *
- *     $provider = new ContainerProvider($container);
- *     $provider->listen(UserCreated::class, 'mailer.welcome', 'send', priority: 10);
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Provider\ContainerProvider;
+ * use Psr\Container\ContainerInterface;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $container = new class implements ContainerInterface {
+ *     public function has(string $id): bool { return $id === 'mailer'; }
+ *     public function get(string $id): object
+ *     {
+ *         return new class {
+ *             public static array $sent = [];
+ *             public function send(object $event): void { self::$sent[] = $event->orderId; }
+ *         };
+ *     }
+ * };
+ * $provider = new ContainerProvider($container);
+ * $provider->listen(OrderPlaced::class, 'mailer', 'send', priority: 10);
+ *
+ * (new EventDispatcher($provider))->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($container->get('mailer')::$sent === ['A-1001']);
+ * ```
  *
  * References: ADR-003, ADR-005; Spec V4.3.3 §31; PSR-11. ARFA 1.3 P4: the
  * container is reached through PSR-11 only.

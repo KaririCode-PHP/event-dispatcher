@@ -25,10 +25,26 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * Example:
  *
- *     final class RouteRequested extends StoppableEvent
- *     {
- *         public function __construct(public readonly string $path) { parent::__construct(); }
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\StoppableEvent;
+ *
+ * final class RouteRequested extends StoppableEvent
+ * {
+ *     public ?string $handler = null;
+ * }
+ * $dispatcher = new EventDispatcher(new ListenerProvider());
+ * $dispatcher->listen(RouteRequested::class, static function (RouteRequested $event): void {
+ *     $event->handler = 'checkout';
+ *     $event->stopPropagation();
+ * });
+ * $dispatcher->listen(RouteRequested::class, static function (RouteRequested $event): void {
+ *     $event->handler = 'not found';
+ * });
+ *
+ * assert($dispatcher->dispatch(new RouteRequested())->handler === 'checkout');
+ * ```
  *
  * References: ADR-007; Spec V4.3.3 §5.3, §8.5. ARFA 1.3 P1: the data stays
  * immutable; only the control flag changes, through a method.

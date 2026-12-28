@@ -27,7 +27,33 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
  *
  * Example:
  *
- *     $count = (new SubscriberBinder())->bind(new OrderSubscriber(), $provider);
+ * ```php
+ * use KaririCode\EventDispatcher\Contract\EventSubscriber;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\SubscriberBinder;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * final class OrderSubscriber implements EventSubscriber
+ * {
+ *     public array $log = [];
+ *     public function getSubscribedEvents(): array
+ *     {
+ *         return [OrderPlaced::class => [['reserveStock', 100], ['sendReceipt']]];
+ *     }
+ *     public function reserveStock(OrderPlaced $event): void { $this->log[] = 'stock'; }
+ *     public function sendReceipt(OrderPlaced $event): void { $this->log[] = 'receipt'; }
+ * }
+ *
+ * $provider = new ListenerProvider();
+ *
+ * $count = (new SubscriberBinder())->bind(new OrderSubscriber(), $provider);
+ *
+ * assert($count === 2 && $provider->listenerCount(OrderPlaced::class) === 2);
+ * ```
  *
  * References: SPEC-001; Spec V4.3.3 §8.4, §28 (Fail Fast). ARFA 1.3 P4:
  * bindings independent of transport.

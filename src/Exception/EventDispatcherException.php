@@ -21,11 +21,18 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  *
  * Example:
  *
- *     try {
- *         $dispatcher->subscribe($subscriber);
- *     } catch (EventDispatcherException $e) {
- *         $logger->error($e->getMessage(), ['code' => $e->getCode()]);
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ * use KaririCode\EventDispatcher\Exception\EventDispatcherException;
+ * use KaririCode\EventDispatcher\Provider\WildcardProvider;
+ *
+ * try {
+ *     (new WildcardProvider())->listen('Shop\\*\\Created', 'spl_object_id');
+ * } catch (EventDispatcherException $refused) {
+ *     assert($refused->getCode() === EdCode::InvalidPattern->value);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-010; Specification 4.8.1 §8.4; kariricode/contract
  * `Exception\ExceptionInterface`. ARFA 1.3 P5: every failure is coded and

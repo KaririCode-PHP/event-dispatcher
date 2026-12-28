@@ -16,7 +16,17 @@ namespace KaririCode\EventDispatcher\Contract;
  *
  * Example:
  *
- *     $name = $listener instanceof NamedListener ? $listener->listenerName : $resolver->resolve($listener);
+ * ```php
+ * use KaririCode\EventDispatcher\Contract\NamedListener;
+ * use KaririCode\EventDispatcher\Core\ListenerNameResolver;
+ *
+ * $listener = new class implements NamedListener {
+ *     public string $listenerName = 'mailer.receipt';
+ *     public function __invoke(object $event): void {}
+ * };
+ *
+ * assert((new ListenerNameResolver())->resolve($listener) === 'mailer.receipt');
+ * ```
  *
  * References: ADR-008; Spec V4.3.3 §11 (an interface property instead of a
  * getter). ARFA 1.3 P5: stable identities keep metrics and traces

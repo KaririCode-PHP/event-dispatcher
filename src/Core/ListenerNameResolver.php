@@ -32,7 +32,18 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
  *
  * Example:
  *
- *     $name = (new ListenerNameResolver())->resolve([new AuditLog(), 'record']);
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerNameResolver;
+ *
+ * final class AuditLog
+ * {
+ *     public function record(object $event): void {}
+ * }
+ *
+ * $name = (new ListenerNameResolver())->resolve([new AuditLog(), 'record']);
+ *
+ * assert($name === 'AuditLog::record');
+ * ```
  *
  * References: ADR-008; Spec V4.3.3 §14. ARFA 1.3 P5: stable identities keep
  * metrics and traces attributable.

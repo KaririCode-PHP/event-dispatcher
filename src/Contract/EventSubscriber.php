@@ -22,10 +22,34 @@ namespace KaririCode\EventDispatcher\Contract;
  *
  * Example:
  *
- *     public static function getSubscribedEvents(): array
+ * ```php
+ * use KaririCode\EventDispatcher\Contract\EventSubscriber;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * final class OrderSubscriber implements EventSubscriber
+ * {
+ *     public array $log = [];
+ *     public function getSubscribedEvents(): array
  *     {
- *         return [UserCreated::class => 'onUserCreated', OrderPlaced::class => ['onOrderPlaced', 100]];
+ *         return [OrderPlaced::class => [['reserveStock', 100], ['sendReceipt']]];
  *     }
+ *     public function reserveStock(OrderPlaced $event): void { $this->log[] = 'stock'; }
+ *     public function sendReceipt(OrderPlaced $event): void { $this->log[] = 'receipt'; }
+ * }
+ *
+ * $subscriber = new OrderSubscriber();
+ * $dispatcher = new EventDispatcher(new ListenerProvider());
+ * $dispatcher->subscribe($subscriber);
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($subscriber->log === ['stock', 'receipt']);
+ * ```
  *
  * References: SPEC-001; Spec V4.3.3 §16.3, §18 (no Interface suffix).
  * ARFA 1.3 P4: bindings independent of transport.

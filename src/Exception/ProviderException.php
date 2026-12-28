@@ -20,11 +20,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     try {
- *         $bridge->registerFromConfig($config);
- *     } catch (ProviderException $e) {
- *         $badEntry = $e->errorCode === EdCode::InvalidConfiguration;
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Exception\ProviderException;
+ * use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
+ *
+ * $bridge = new ConfiguratorBridge(new ListenerProvider());
+ *
+ * try {
+ *     $bridge->registerFromConfig(['listeners' => ['order.placed' => [['method' => 'send']]]]);
+ * } catch (ProviderException $refused) {
+ *     assert($refused->path === 'listeners.order.placed.0');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-003, ADR-010, ADR-012; Specification 4.8.1 §8.4, errata E-047; family
  * Configuration of kariricode/contract. ARFA 1.3 P5: coded failures.

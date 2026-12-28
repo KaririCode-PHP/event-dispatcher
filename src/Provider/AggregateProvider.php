@@ -24,7 +24,26 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  *
  * Example:
  *
- *     $provider = new AggregateProvider($exact, $wildcards);
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Provider\AggregateProvider;
+ * use KaririCode\EventDispatcher\Provider\WildcardProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $exact = new ListenerProvider();
+ * $exact->listen(OrderPlaced::class, 'spl_object_id');
+ * $audit = new WildcardProvider();
+ * $audit->listen('Order*', 'spl_object_hash');
+ *
+ * $provider = new AggregateProvider($exact, $audit);
+ * $listeners = iterator_to_array($provider->getListenersForEvent(new OrderPlaced('A-1001')), false);
+ *
+ * assert($listeners === ['spl_object_id', 'spl_object_hash']);
+ * ```
  *
  * References: ADR-003; Spec V4.3.3 §5.3. ARFA 1.3 P4: any PSR-14 provider
  * composes.

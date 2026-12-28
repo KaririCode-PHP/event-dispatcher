@@ -27,9 +27,26 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  *
  * Example:
  *
- *     $cached = new CachedProvider($provider);
- *     $cached->warmUp([new UserCreated('warm-up')]);
- *     $cached->freeze();
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Provider\CachedProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $inner = new ListenerProvider();
+ * $inner->listen(OrderPlaced::class, 'spl_object_id');
+ *
+ * $cached = new CachedProvider($inner);
+ * $cached->warmUp([new OrderPlaced('warm-up')]);
+ * $cached->freeze();
+ * $inner->clear();
+ *
+ * $listeners = iterator_to_array($cached->getListenersForEvent(new OrderPlaced('A-1001')), false);
+ * assert($listeners === ['spl_object_id']);
+ * ```
  *
  * References: ADR-003; Spec V4.3.3 §12. ARFA 1.3 P4: any PSR-14 provider
  * can be decorated.

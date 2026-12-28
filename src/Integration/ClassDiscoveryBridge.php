@@ -35,7 +35,33 @@ use Psr\Container\ContainerInterface;
  *
  * Example:
  *
- *     $count = (new ClassDiscoveryBridge($provider, $container))->registerFromClasses($classNames);
+ * ```php
+ * use KaririCode\EventDispatcher\Contract\EventSubscriber;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ClassDiscoveryBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * final class OrderSubscriber implements EventSubscriber
+ * {
+ *     public array $log = [];
+ *     public function getSubscribedEvents(): array
+ *     {
+ *         return [OrderPlaced::class => [['reserveStock', 100], ['sendReceipt']]];
+ *     }
+ *     public function reserveStock(OrderPlaced $event): void { $this->log[] = 'stock'; }
+ *     public function sendReceipt(OrderPlaced $event): void { $this->log[] = 'receipt'; }
+ * }
+ *
+ * $provider = new ListenerProvider();
+ *
+ * $count = (new ClassDiscoveryBridge($provider))->registerFromClasses([OrderSubscriber::class]);
+ *
+ * assert($count === 2);
+ * ```
  *
  * References: ADR-005; Spec V4.3.3 §28 (Fail Fast), §31. ARFA 1.3 P4:
  * bindings are read from PHP attributes only.
