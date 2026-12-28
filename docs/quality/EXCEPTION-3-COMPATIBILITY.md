@@ -1,4 +1,4 @@
-# Exception 3 compatibility candidate
+# Compatibility with kariricode/exception 3
 
 The dependency-compatibility increment starts from PR #13 revision
 `dad491193ebdebe17235565574267666b5993ae1`. No runtime source, DevKit lock,
@@ -41,10 +41,8 @@ Both lanes reported zero GC runs. The 8.4.29 diagnostic also gave identical
 counts in both resolutions (15,422,083 and 12,808,414); it is not used for
 the baseline verdict. No recalibration is proposed.
 
-## Remaining admission work
+## What this record does not cover
 
-The compatibility increment does not resolve the existing multi-code
-exception classes scheduled for 6.0 in ADR-012. It does not assert new
-G1–G6 admission. Current mutation, coverage, full independent security
-and maintainer review remain required. Historical quality records remain
-unchanged.
+It covers the dependency range only. The exception classes with several codes,
+scheduled for 6.0 in ADR-012, stay as they are. The gate results of a release
+are in its quality record.
