@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Adopt the signed, admitted DevKit 1.14.0 with first-party E-099
+- Adopt DevKit 1.14.0 with first-party E-099
   cognitive complexity checks and unchanged analysis scope and ceilings.
   Remove the abandoned engineering dependency without runtime changes.
 - Recalibrate the existing instruction baseline from unchanged main
@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
+- SECURITY.md and SPEC-001 §9 say, as the README does, that
+  `ObservabilityBridge` needs an adapter for `kariricode/observability`.
 
 ## [5.2.0] - 2026-12-22
 

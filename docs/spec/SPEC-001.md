@@ -206,13 +206,16 @@ Circuit breaking and rate limiting are bridges (section 9);
 
 The circuit, limiter and processor bridges take the kariricode/contract types
 of their roles (ADR-011); `ObservabilityBridge` is duck-typed until the
-contract defines tracing ports, and checks its collaborators (ADR-005).
+contract defines tracing ports, and checks the method names of its
+collaborators (ADR-005). The tracer and the metrics of
+kariricode/observability 4.0 to 7.0 have the same names with other
+parameters: they need an adapter.
 
 | Bridge | Collaborator | On limit / open | Failure codes |
 |---|---|---|---|
 | `CircuitBreakerBridge(Closure $circuitResolver, bool $silentOnOpen = true)` | resolver `Closure(string): Resilience\CircuitBreaker`; `isOpen()`, `execute(callable)` | skip, or 8150 | 8153 (resolver returned another type) |
 | `RateLimiterBridge(Resilience\RateLimiter $rateLimiter, string $keyPrefix = 'evt_listener', int $cost = 1, bool $silentOnLimit = true)` | `attempt(string, int)` → `RateLimitDecision` (`$allowed`, `$retryAfter`) | skip, or 8151 | 8130 (`cost` < 1) |
-| `ObservabilityBridge(?object $tracer = null, ?object $metrics = null)` | `startSpan()` → span with `end()`; `increment()`, `histogram()` | — | 8153, 8154 |
+| `ObservabilityBridge(?object $tracer = null, ?object $metrics = null)` | `startSpan(string, array)` → span with `end()`; `increment(string, array)`, `histogram(string, float, array)` | — | 8153, 8154 |
 | `ProcessorPipelineBridge(Processor\Processor $pipeline, bool $preProcess = true)` | `process(mixed): mixed`, same instance or no object back | — | 8152 |
 | `ClassDiscoveryBridge(ListenerProvider, ?ContainerInterface)` | class names with `#[EventListener]` / `#[OnEvent]` or implementing `EventSubscriber` | — | 8114–8117 |
 | `ConfiguratorBridge(ListenerProvider, ?ContainerInterface, SubscriberBinder, bool $refuseRepeats = false)` | `['listeners' => ..., 'subscribers' => ...]` | — | 8114–8117, 8124 |
