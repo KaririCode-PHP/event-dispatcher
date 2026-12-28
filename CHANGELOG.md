@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   13,580,424 measured identically on main and the migration as
   16,620,092/13,673,422; the 1% tolerance is unchanged.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ## [5.2.0] - 2026-12-22
 
 ### Added

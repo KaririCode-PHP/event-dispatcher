@@ -1,15 +1,15 @@
 # Contributing to KaririCode EventDispatcher
 
 Part of the KaririCode Framework. Contributions follow **ARFA 1.3 (Level 1)**
-and the **KaririCode Specification V4.3.3**. A pull request is mergeable only
-when `composer check` passes.
+and the **KaririCode Specification** version declared in `composer.json`. A pull
+request is mergeable only when `composer check` passes.
 
 ## Requirements
 
 - PHP 8.4+ and Composer 2
-- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-  signed, admitted 1.14.0, checked against its published SHA-256; pcov or Xdebug for mutation
-  testing
+- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`):
+  install once the release that `.github/workflows/ci.yml` pins by version and
+  SHA-256; pcov or Xdebug for mutation testing
 
 ```bash
 git clone https://github.com/KaririCode-PHP/event-dispatcher.git

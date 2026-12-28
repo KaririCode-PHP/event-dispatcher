@@ -10,9 +10,22 @@
 
 PSR-14 event dispatcher with priorities, wildcard listeners, listener middleware and deferred dispatch.
 
+When one thing happens in an application, several others must follow: a
+registration sends an e-mail, writes an audit record and updates a report. If the
+code that registers the user calls them all, each new consequence changes that
+code. This library lets it announce an event, an object of your own, and runs the
+listeners registered for it, in the order you choose. Use it to keep side effects
+out of your domain code, to add an audit log over a whole namespace of events, to
+let a plugin answer or stop a request, or to announce an order only after its
+transaction commits.
+
+It implements PSR-14, needs no framework and no running service, and calls the
+listeners in the same process.
+
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -41,23 +54,69 @@ PSR-14 event dispatcher with priorities, wildcard listeners, listener middleware
 
 ## Overview
 
-PSR-14 event dispatcher for PHP 8.4+. It adds, on top of plain PSR-14 dispatch:
-priorities with type-hierarchy matching, namespace wildcards, PSR-11 lazy
-listeners, per-listener middleware, subscribers, attribute- and
-configuration-driven registration, after-commit (deferred) dispatch, a
-cooperative Fiber scheduler, and optional bridges to other KaririCode packages.
+An event is any object. Listeners are callables registered for a class, a parent
+class or an interface, and a provider finds the ones that match. `dispatch()`
+calls them one after the other and returns the same event object, so a listener
+answers by changing the event. If a listener throws, the exception reaches the
+caller and the listeners after it do not run.
 
-The runtime dependencies are interfaces and exception bases:
-`psr/event-dispatcher`, `kariricode/contract`, and `kariricode/exception`,
-which builds on the contract alone. It is not an event loop and not a message queue: for
-non-blocking I/O use `kariricode/async`, for out-of-process work use
-`kariricode/queue`.
+| You want to | Use | See |
+|---|---|---|
+| react to something that happened, in a fixed order | `listen()` with a priority | [Priorities and type hierarchy](#priorities-and-type-hierarchy) |
+| let the first listener that has an answer end the search | `StoppableEvent` | [Usage](#stop-an-event) |
+| audit every event of a namespace | `WildcardProvider` | [Wildcards and provider composition](#wildcards-and-provider-composition) |
+| announce an event only after the transaction commits | `DeferredDispatcher` | [Deferred dispatch](#deferred-after-commit-dispatch) |
+| build a listener only when its event arrives | `ContainerProvider` | [PSR-11 container listeners](#psr-11-container-listeners) |
+| log, time or retry every listener without changing it | listener middleware | [Per-listener middleware](#per-listener-middleware) |
+| send notifications that must not fail the caller | `dispatchWithResult()` | [Dispatch results](#dispatch-results) |
+| declare listeners next to their code or in a configuration file | attributes, subscribers or an array | [Attribute discovery](#attribute-discovery), [Configuration-driven registration](#configuration-driven-registration) |
 
-**ARFA 1.3:** Level 1 (structural) — P1 the dispatched instance reaches every
-listener unchanged, P4 any object is an event and providers match through the
-PHP type system, P5 stable listener identities, coded failures and
-observability hooks. **KaririCode Spec:** 4.8.1, measured by the gates in
-[Development](#development).
+**Boundaries.** The application defines the events and decides when to dispatch
+them. Everything happens in one process and in memory: this is not an event loop
+and not a message queue. For non-blocking I/O use
+[`kariricode/async`](https://github.com/KaririCode-PHP/async); for work done later
+or in another process use
+[`kariricode/queue`](https://github.com/KaririCode-PHP/queue).
+
+## Features
+
+- **Dispatch.** Three ways: `dispatch()` follows PSR-14, `dispatchUntil()` stops
+  when a condition on the event is true, and `dispatchWithResult()` records each
+  failure and goes on. [Dispatch results](#dispatch-results),
+  [SPEC-001](docs/spec/SPEC-001.md)
+- **Order and matching.** Higher priorities run first; equal ones keep the order
+  of registration. A listener of a parent class or interface receives every
+  subtype. [Priorities and type hierarchy](#priorities-and-type-hierarchy)
+- **Event base classes.** Optional: `Event` (immutable) and `StoppableEvent` add
+  an id, a UTC time and optional correlation and causation ids.
+  [ADR-007](docs/adr/007-event-base-classes.md)
+- **Registration.** Callables, subscribers that declare their own events,
+  `#[EventListener]` and `#[OnEvent]` attributes on a list of classes, or a
+  configuration array. [Subscribers](#subscribers),
+  [Attribute discovery](#attribute-discovery),
+  [Configuration-driven registration](#configuration-driven-registration)
+- **Providers.** Exact types, namespace prefixes such as `App\Event\User\*`,
+  services of a PSR-11 container, several providers joined, and a cache of the
+  listeners of each event class.
+  [Wildcards and provider composition](#wildcards-and-provider-composition),
+  [PSR-11 container listeners](#psr-11-container-listeners)
+- **Listener middleware.** Logging through PSR-3, durations, retry with backoff,
+  or your own, around each listener.
+  [Per-listener middleware](#per-listener-middleware)
+- **Stable listener names.** Logs, timings, circuits and limits identify a
+  listener by a name that does not change between requests; a wrapper can state the
+  name of the listener it wraps.
+  [ADR-008](docs/adr/008-listener-identity.md)
+- **Deferred dispatch.** Events wait in memory until you flush them, or are
+  discarded on rollback. [Deferred dispatch](#deferred-after-commit-dispatch)
+- **Cooperative fibers.** Listeners that suspend take turns.
+  [Cooperative Fiber dispatch](#cooperative-fiber-dispatch)
+- **Resilience and processing.** Optional bridges put a circuit breaker or a rate
+  limiter around each listener, or run a processor over the event. They accept any
+  implementation of the `kariricode/contract` interfaces.
+  [Ecosystem bridges](#ecosystem-bridges)
+- **Traces and metrics.** A bridge opens a span and counts each call, through
+  objects with the methods it expects. [Ecosystem bridges](#ecosystem-bridges)
 
 ## Requirements
 
@@ -69,7 +128,7 @@ observability hooks. **KaririCode Spec:** 4.8.1, measured by the gates in
 | `kariricode/exception` ^2.0.2 or ^3.0 | the exception bases and `EdCode` |
 | `psr/container` ^2.0 (optional) | `ContainerProvider`, `LazyListener`, container support in the discovery/configuration bridges |
 | `psr/log` ^3.0 (optional) | `LoggingMiddleware` |
-| `kariricode/circuit-breaker`, `kariricode/rate-limiter`, `kariricode/observability`, `kariricode/processor-pipeline` (optional) | the matching bridge |
+| `kariricode/circuit-breaker`, `kariricode/rate-limiter`, `kariricode/processor-pipeline` (optional) | the matching bridge |
 
 ## Installation
 
@@ -79,7 +138,16 @@ composer require kariricode/event-dispatcher
 
 ## Usage
 
+Save this as `demo.php` beside `composer.json` and run `php demo.php`. It prints
+`Welcome ana@example.com!`.
+
 ```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
 use KaririCode\EventDispatcher\Core\Event;
 use KaririCode\EventDispatcher\Core\EventDispatcher;
 use KaririCode\EventDispatcher\Core\ListenerProvider;
@@ -100,8 +168,12 @@ $dispatcher->listen(UserRegistered::class, static function (UserRegistered $even
     echo "Welcome {$event->email}!\n";
 }, priority: 100);
 
-$dispatcher->dispatch(new UserRegistered(42, 'walmir@kariricode.org'));
+$event = new UserRegistered(42, 'ana@example.com');
+
+assert($dispatcher->dispatch($event) === $event);
 ```
+
+### Stop an event
 
 Events that listeners may stop extend `StoppableEvent` (mutable flag, so not a
 `readonly` class):
@@ -282,7 +354,8 @@ foreach ($result->listenerResults as $r) {
 ```
 
 Failures are recorded and the remaining listeners still run — use it only for
-fire-and-forget notifications.
+fire-and-forget notifications. A provider that cannot supply its listeners, such as
+a `ContainerProvider` whose service fails to build, still throws.
 
 ## Cooperative Fiber dispatch
 
@@ -296,6 +369,7 @@ use KaririCode\EventDispatcher\Core\Async\AsyncDispatcher;
 Listeners that call `Fiber::suspend()` are interleaved round-robin. This is
 not an event loop and gives no I/O concurrency by itself; do not run fibers
 owned by Revolt/AMPHP/Swoole here. The first throwable propagates unchanged.
+Middleware added to an `EventDispatcher` does not apply here.
 
 ## PSR-11 container listeners
 
@@ -343,8 +417,8 @@ $bridge->registerFromConfig($config);
 The circuit breaker, rate limiter and processor bridges take the
 kariricode/contract interfaces of their role, so any implementation works,
 the sibling packages included (ADR-011). The contract has no tracer or
-metrics interface yet, so ObservabilityBridge checks its collaborators when
-constructed.
+metrics interface yet, so ObservabilityBridge checks the method names of its
+collaborators when constructed.
 
 ```php
 use KaririCode\CircuitBreaker\Core\CircuitBreakerRegistry;
@@ -374,6 +448,10 @@ use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 // metrics: increment(string, array) and histogram(string, float, array)
 $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
 ```
+
+The tracer and the metrics of `kariricode/observability` 4.0 to 7.0 have the same
+method names with other parameters, so they need a small adapter with the
+signatures above.
 
 The processor may enrich the event in place, never replace it (ED_8152).
 A kariricode/processor-pipeline `Pipeline` implements the port from
@@ -411,6 +489,10 @@ Open circuits and spent limits skip the listener by default; pass
 
 ## Limits
 
+- When a listener fails during `flush()`, the event it was handling leaves the buffer and is not dispatched again; only the events after it stay ([ADR-004](docs/adr/004-deferred-dispatch.md)).
+- An open circuit or a spent limit skips the listener without an error by default, so its work for that event is lost. Set `silentOnOpen` or `silentOnLimit` to `false` to be told ([Ecosystem bridges](#ecosystem-bridges)).
+- `ObservabilityBridge` does not accept the tracer or the metrics of `kariricode/observability` directly: the constructor takes them, and the first listener call fails with a `TypeError`. Write an adapter ([Ecosystem bridges](#ecosystem-bridges)).
+- `AsyncDispatcher` runs no middleware, and when a listener throws, those still suspended do not finish ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
 - Deferred dispatch keeps events in memory: a crash between the commit and the flush loses them. Use a transactional outbox when that matters ([ADR-004](docs/adr/004-deferred-dispatch.md)).
 - Fiber dispatch interleaves listeners; a stoppable event stopped after a suspension cannot prevent listeners that already started ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
 - A wildcard is a prefix with exactly one `*`, at the end: `App\Event\User\*` works, `App\*\Created` is refused. There are no regular expressions or mid-name globs ([ADR-003](docs/adr/003-wildcard-patterns.md)).
@@ -418,7 +500,7 @@ Open circuits and spent limits skip the listener by default; pass
 
 ## Architecture
 
-```
+```text
 Core/          EventDispatcher (PSR-14), ListenerProvider, Event, StoppableEvent,
                EventTypeResolver, ListenerNameResolver, SubscriberBinder,
                LazyListener, InstanceResolver
@@ -436,7 +518,7 @@ Exception/     EventDispatcherException → InvalidListenerException, ProviderEx
                MiddlewareException, IntegrationException
 ```
 
-```
+```text
 dispatch($event)
   └─ provider: listeners for class + parents + interfaces, priority desc
        └─ stopped? → return the event
@@ -479,7 +561,9 @@ Retired codes (never thrown, not reused): 8100, 8101, 8111–8113, 8120.
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+
+The records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -487,6 +571,11 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | ED 8100–8199 |
+
+The ARFA principles of level 1 apply so: P1, the dispatched instance reaches every
+listener unchanged; P4, any object is an event and providers match through the PHP
+type system; P5, stable listener identities, coded failures and observability
+hooks.
 
 ### PSR-14 conformance
 
@@ -504,17 +593,19 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-Exception 3.x is supported alongside the existing 2.x range. The dispatcher's
-own exception classes, failure codes and 5.x API remain unchanged. The
-exception-class split scheduled for 6.0 is a separate change. See the
-[dependency compatibility evidence](docs/quality/EXCEPTION-3-COMPATIBILITY.md).
-
 The 42 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+
+Both the 2.x and the 3.x releases of `kariricode/exception` are supported; the
+exception classes and codes of this package are the same with either
+([evidence](docs/quality/EXCEPTION-3-COMPATIBILITY.md)).
 
 ## Development
 
-The toolchain comes from `devkit.php` through
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) 1.14.0 (ADR-009):
+The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
+(`kcode`), which installs the toolchain pinned in `devkit.php`
+([ADR-009](docs/adr/009-toolchain-through-kcode.md)). Install once the release that
+[ci.yml](.github/workflows/ci.yml) pins by version and SHA-256, then run the
+commands below.
 
 ```bash
 composer install          # the runtime, from composer.lock
@@ -540,7 +631,7 @@ dependencies, with `kcode spec:check` and `kcode docs:examples:run`;
 `composer perf-cachegrind` needs Valgrind, which CI does not install. The
 surviving mutants are equivalent or precision-only (rounding of logged
 durations, jitter constants, re-indexing that is not observable); SPEC-001
-§13 lists them. The measured results of 5.1.0 are in
+§13 lists them. The measured results are in
 [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 ## Documentation
@@ -550,6 +641,7 @@ durations, jitter constants, re-indexing that is not observable); SPEC-001
 - [QD-V480-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433-COMPLIANCE: kariricode/event-dispatcher 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
+- [Compatibility with kariricode/exception 3](docs/quality/EXCEPTION-3-COMPATIBILITY.md)
 
 ## Security
 
