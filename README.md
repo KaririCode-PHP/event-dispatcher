@@ -426,10 +426,15 @@ use KaririCode\CircuitBreaker\Core\CircuitBreakerRegistry;
 use KaririCode\Contract\Resilience\CircuitBreaker;
 use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 
-/** @var CircuitBreakerRegistry $registry kariricode/circuit-breaker 4.0 */
+/** @var CircuitBreakerRegistry $registry kariricode/circuit-breaker 4.0 or later */
 $dispatcher->addMiddleware(new CircuitBreakerBridge(
-    static fn(string $listener): CircuitBreaker => $registry->get('listener:' . $listener),
+    // a circuit name has up to 64 letters, digits, ".", "_" and "-", and a listener name has "\" and ":"
+    static fn(string $listener): CircuitBreaker => $registry->get('listener.' . hash('xxh128', $listener)),
 ));
+
+final readonly class OrderPlaced {}
+$dispatcher->listen(OrderPlaced::class, static function (OrderPlaced $event): void { /* send the receipt */ });
+$dispatcher->dispatch(new OrderPlaced());
 ```
 
 ```php
@@ -659,8 +664,8 @@ Questions and bug reports go to
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). 4.1.0 contains breaking changes; the
-changelog lists how to upgrade from 4.0.x.
+See [CHANGELOG.md](CHANGELOG.md). 5.0.0 moves three namespaces under `Core`, and
+4.1.0 contains breaking changes too; the changelog lists how to upgrade.
 
 ## License
 
