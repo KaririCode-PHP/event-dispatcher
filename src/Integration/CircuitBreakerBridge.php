@@ -31,9 +31,32 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new CircuitBreakerBridge(
- *         static fn(string $listener): CircuitBreaker => $registry->get('listener:' . $listener),
- *     ));
+ * ```php
+ * use KaririCode\Contract\Resilience\CircuitBreaker;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $open = new class implements CircuitBreaker {
+ *     public function execute(callable $operation): mixed { return $operation(); }
+ *     public function isOpen(): bool { return true; }
+ * };
+ * $calls = 0;
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new CircuitBreakerBridge(static fn (string $listener) => $open));
+ * $dispatcher->listen(OrderPlaced::class, static function () use (&$calls): void {
+ *     $calls++;
+ * });
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($calls === 0);   // the open circuit skips the listener
+ * ```
  *
  * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
  * `Resilience\CircuitBreaker`. ARFA 1.3 P4: the dispatcher depends on the

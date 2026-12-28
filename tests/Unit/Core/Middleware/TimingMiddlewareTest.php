@@ -9,6 +9,7 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -91,6 +92,7 @@ final class TimingMiddlewareTest extends TestCase
         );
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function rejectsNonPositiveCapacity(): void
     {

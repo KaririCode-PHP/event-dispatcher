@@ -38,9 +38,36 @@ use Psr\Container\ContainerInterface;
  *
  * Example:
  *
- *     $count = (new ConfiguratorBridge($provider, $container))->registerFromConfig([
- *         'listeners' => [UserCreated::class => [['service' => SendWelcomeEmail::class]]],
- *     ]);
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ConfiguratorBridge;
+ * use Psr\Container\ContainerInterface;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $container = new class implements ContainerInterface {
+ *     public function has(string $id): bool { return $id === 'mailer'; }
+ *     public function get(string $id): object
+ *     {
+ *         return new class {
+ *             public static array $sent = [];
+ *             public function send(object $event): void { self::$sent[] = $event->orderId; }
+ *         };
+ *     }
+ * };
+ * $provider = new ListenerProvider();
+ *
+ * $count = (new ConfiguratorBridge($provider, $container))->registerFromConfig([
+ *     'listeners' => [OrderPlaced::class => [['service' => 'mailer', 'method' => 'send']]],
+ * ]);
+ * (new EventDispatcher($provider))->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($count === 1 && $container->get('mailer')::$sent === ['A-1001']);
+ * ```
  *
  * References: ADR-005; Spec V4.3.3 §28 (Fail Fast), §31; PSR-11. ARFA 1.3
  * P4: the configuration is plain data.

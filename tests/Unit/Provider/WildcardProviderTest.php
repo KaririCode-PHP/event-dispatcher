@@ -13,6 +13,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserDeleted;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -105,6 +106,7 @@ final class WildcardProviderTest extends TestCase
         self::assertSame(['high', 'low'], $order);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function invalidPatternThrows(): void
     {
@@ -154,6 +156,7 @@ final class WildcardProviderTest extends TestCase
     }
 
     #[DataProvider('invalidPatterns')]
+    #[Group('fail-closed')]
     #[Test]
     public function rejectsInvalidPatterns(string $pattern): void
     {

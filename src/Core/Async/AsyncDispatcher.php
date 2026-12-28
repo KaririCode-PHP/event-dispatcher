@@ -36,8 +36,31 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * Example:
  *
- *     $async = new AsyncDispatcher($provider);
- *     $async->dispatch(new ReportRequested($id));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\Async\AsyncDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $trace = new ArrayObject();
+ * $provider = new ListenerProvider();
+ * foreach (['invoice', 'receipt'] as $job) {
+ *     $provider->listen(OrderPlaced::class, static function () use ($trace, $job): void {
+ *         $trace[] = "{$job} start";
+ *         Fiber::suspend();   // waiting for I/O
+ *         $trace[] = "{$job} done";
+ *     });
+ * }
+ *
+ * (new AsyncDispatcher($provider))->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($trace->getArrayCopy() === [
+ *     'invoice start', 'receipt start', 'invoice done', 'receipt done',
+ * ]);
+ * ```
  *
  * References: ADR-006; SPEC-001; Spec V4.3.3 §12, §30. ARFA 1.3 P1: the
  * same event instance reaches every listener.

@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,6 +37,7 @@ final class LazyListenerTest extends TestCase
         self::assertSame('svc::handle', $listener->listenerName);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function containerFailureIsWrapped(): void
     {
@@ -48,6 +50,7 @@ final class LazyListenerTest extends TestCase
         (new LazyListener($container, 'svc'))(new GenericEvent());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function missingMethodIsReported(): void
     {

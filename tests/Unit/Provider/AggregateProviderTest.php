@@ -11,6 +11,7 @@ use KaririCode\EventDispatcher\Provider\AggregateProvider;
 use KaririCode\EventDispatcher\Provider\WildcardProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
@@ -92,6 +93,7 @@ final class AggregateProviderTest extends TestCase
         self::assertCount(2, $listeners);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function nonCallableFromInnerProviderFailsFast(): void
     {

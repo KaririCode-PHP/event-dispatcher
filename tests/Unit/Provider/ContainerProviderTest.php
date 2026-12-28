@@ -14,6 +14,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\DomainEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\PaymentReceived;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -117,6 +118,7 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['high', 'low'], $order);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function resolutionFailureThrowsProviderException(): void
     {
@@ -173,6 +175,7 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['iface', 'base'], $calls);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function nonCallableServiceFailsFast(): void
     {
@@ -211,6 +214,7 @@ final class ContainerProviderTest extends TestCase
         self::assertSame(['x', 'y', 'a', 'b', 'c'], $calls);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function invalidMethodIsNamedInTheMessage(): void
     {

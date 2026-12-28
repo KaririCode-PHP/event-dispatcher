@@ -25,9 +25,26 @@ use KaririCode\EventDispatcher\ValueObject\ListenerTiming;
  *
  * Example:
  *
- *     $timing = new TimingMiddleware(capacity: 100);
- *     $dispatcher->addMiddleware($timing);
- *     $slowest = max(array_map(static fn(ListenerTiming $t): float => $t->durationMs, $timing->measurements));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\Middleware\TimingMiddleware;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $timing = new TimingMiddleware(capacity: 100);
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware($timing);
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($timing->measurements[0]->listenerName === 'spl_object_id');
+ * assert($timing->totalDurationMs >= 0.0);
+ * ```
  *
  * References: ADR-002; Spec V4.3.3 §11 (virtual properties instead of
  * getters), §12. ARFA 1.3 P5: listener durations are observable.

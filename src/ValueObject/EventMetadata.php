@@ -19,7 +19,19 @@ namespace KaririCode\EventDispatcher\ValueObject;
  *
  * Example:
  *
- *     $metadata = EventMetadata::create($event, correlationId: $requestId);
+ * ```php
+ * use KaririCode\EventDispatcher\ValueObject\EventMetadata;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $metadata = EventMetadata::create(new OrderPlaced('A-1001'), correlationId: 'req-7f3a');
+ *
+ * assert($metadata->eventName === OrderPlaced::class);
+ * assert($metadata->correlationId === 'req-7f3a');
+ * ```
  *
  * References: ADR-007; Spec V4.3.3 §5.2. ARFA 1.3 P1 and P5: immutable
  * correlation data.

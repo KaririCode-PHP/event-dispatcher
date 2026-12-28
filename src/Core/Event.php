@@ -23,10 +23,22 @@ use KaririCode\EventDispatcher\ValueObject\EventMetadata;
  *
  * Example:
  *
- *     final readonly class UserCreated extends Event
+ * ```php
+ * use KaririCode\EventDispatcher\Core\Event;
+ *
+ * final readonly class CustomerRegistered extends Event
+ * {
+ *     public function __construct(public string $customerId)
  *     {
- *         public function __construct(public string $userId) { parent::__construct(); }
+ *         parent::__construct();
  *     }
+ * }
+ *
+ * $event = new CustomerRegistered('C-42');
+ *
+ * assert($event->metadata->eventName === CustomerRegistered::class);
+ * assert(strlen($event->metadata->eventId) === 32);
+ * ```
  *
  * References: ADR-007; Spec V4.3.3 §5.2, §11. ARFA 1.3 P1: event data
  * cannot change after construction.

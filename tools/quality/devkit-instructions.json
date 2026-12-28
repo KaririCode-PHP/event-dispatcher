@@ -3,11 +3,11 @@
     "php_version": "8.4.28",
     "lanes": {
         "event-dispatcher-dispatch/jit": {
-            "instructions": 13580424,
+            "instructions": 13673422,
             "ratio": null
         },
         "event-dispatcher-dispatch/opcache": {
-            "instructions": 16395092,
+            "instructions": 16620092,
             "ratio": null
         }
     }

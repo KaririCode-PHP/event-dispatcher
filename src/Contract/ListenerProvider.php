@@ -21,12 +21,32 @@ use Psr\EventDispatcher\ListenerProviderInterface;
  *
  * Example:
  *
- *     $provider->listen(UserCreated::class, $sendWelcomeEmail, priority: 10);
+ * ```php
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * use KaririCode\EventDispatcher\Contract\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider as Registry;
+ *
+ * $register = static function (ListenerProvider $provider): void {
+ *     $provider->listen(OrderPlaced::class, static fn (OrderPlaced $event) => null, priority: 10);
+ * };
+ * $provider = new Registry();
+ * $register($provider);
+ *
+ * assert($provider->listenerCount(OrderPlaced::class) === 1);
+ * $provider->clear(OrderPlaced::class);
+ * assert($provider->listenerCount() === 0);
+ * ```
  *
  * References: ADR-001; SPEC-001; Spec V4.3.3 §16.3, §18. ARFA 1.3 P4:
  * event types are matched through the PHP type system only.
  *
  * @see https://www.php-fig.org/psr/psr-14/#listener-provider
+ *
+ * @api
  */
 interface ListenerProvider extends ListenerProviderInterface
 {

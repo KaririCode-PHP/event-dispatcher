@@ -19,7 +19,17 @@ namespace KaririCode\EventDispatcher\Core;
  *
  * Example:
  *
- *     $types = (new EventTypeResolver())->resolve(new UserCreated($id));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventTypeResolver;
+ *
+ * interface DomainEvent {}
+ * class OrderEvent {}
+ * final class OrderPlaced extends OrderEvent implements DomainEvent {}
+ *
+ * $types = (new EventTypeResolver())->resolve(new OrderPlaced());
+ *
+ * assert(in_array(OrderEvent::class, $types, true) && in_array(DomainEvent::class, $types, true));
+ * ```
  *
  * References: ADR-001; Spec V4.3.3 §14. ARFA 1.3 P4: matching depends only
  * on the PHP type system.

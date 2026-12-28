@@ -1,15 +1,15 @@
 # Contributing to KaririCode EventDispatcher
 
 Part of the KaririCode Framework. Contributions follow **ARFA 1.3 (Level 1)**
-and the **KaririCode Specification V4.3.3**. A pull request is mergeable only
-when `composer check` passes.
+and the **KaririCode Specification** version declared in `composer.json`. A pull
+request is mergeable only when `composer check` passes.
 
 ## Requirements
 
 - PHP 8.4+ and Composer 2
-- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-  1.3.1, checked against its published SHA-256; pcov or Xdebug for mutation
-  testing
+- [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`):
+  install once the release that `.github/workflows/ci.yml` pins by version and
+  SHA-256; pcov or Xdebug for mutation testing
 
 ```bash
 git clone https://github.com/KaririCode-PHP/event-dispatcher.git
@@ -17,7 +17,7 @@ cd event-dispatcher
 composer install     # the runtime and psr/container, psr/log for the tests, from composer.lock
 kcode init           # the toolchain pinned in devkit.php, into .kcode/ (ADR-009)
 composer check       # cs-check, phpstan, psalm, complexity, the three suites, mutation
-composer security    # validate, audit of both locks, secret scan
+composer security    # validate, audit of both locks, secret scan, fail-closed tests
 ```
 
 ## Quality Gates
@@ -31,7 +31,7 @@ composer security    # validate, audit of both locks, secret scan
 | PER Coding Style | `composer cs-check` (`composer cs-fix` to apply) | 0 files to fix |
 | Complexity (§13) | `composer complexity` | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4; `tools/complexity-baseline.json` may only shrink |
 | Mutation testing | `composer mutation` | MSI ≥ 80 and covered MSI ≥ 95 |
-| Security | `composer security` | valid manifest and lock, no advisories in either lock, no secrets |
+| Security | `composer security` | valid manifest and lock, no advisories in either lock, no secrets, and the `fail-closed` tests pass (`kcode test --group=fail-closed`) |
 | SBOM | `composer sbom` | CycloneDX 1.5 written to `sbom.cdx.json` |
 
 A surviving mutant is either killed with a test or documented as equivalent
@@ -39,7 +39,7 @@ in SPEC-001.
 
 ## Code Standards
 
-The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
+The package follows ARFA 1.3 and the KaririCode Specification V4.11.0;
 `ArfaConformanceTest` checks the rules below that a tool can check:
 
 1. `declare(strict_types=1)` in every file; one class, interface or enum per
@@ -64,10 +64,10 @@ The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
 
 ### Documentation
 
-- Each type docblock meets the comment criteria of Spec V4.3.3 §17: a
+- Each type docblock meets the comment criteria of Spec V4.11.0 §17: a
   summary of its domain role (C1), then `Preconditions:`, `Thread-safety:`,
   `Side effects:`, an `Example` and `References:` naming the ARFA 1.3
-  principles of level 1 (P1, P4, P5), the Spec V4.3.3 sections and an
+  principles of level 1 (P1, P4, P5), the Spec V4.11.0 sections and an
   external `@see` (C2–C5). No `@package`, `@author`, `@license` or `@since`
   tags.
 - No tautological docs ("Gets the…", "Executes the…", "Represents a…") and no
@@ -81,7 +81,7 @@ The package follows ARFA 1.3 and the KaririCode Specification V4.3.3;
   test that fails on the previous code.
 - Unit tests isolate one class; integration tests cover collaborations and
   bridges; the conformance suite covers PSR-14 (`Psr14ConformanceTest`), the
-  ARFA 1.3 and Spec V4.3.3 rules (`ArfaConformanceTest`) and the code block
+  ARFA 1.3 and Spec V4.11.0 rules (`ArfaConformanceTest`) and the code block
   (`CodeBlockRegistryTest`).
 
 ## Architecture Decisions

@@ -19,11 +19,34 @@ use KaririCode\Exception\ProtocolException;
  *
  * Example:
  *
- *     try {
- *         $dispatcher->dispatch($event);
- *     } catch (UnexpectedResultException $e) {
- *         $replaced = $e->errorCode === EdCode::EventSubstituted;
- *     }
+ * ```php
+ * use KaririCode\Contract\Processor\Processor;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ * use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
+ * use KaririCode\EventDispatcher\Integration\ProcessorPipelineBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $replacing = new class implements Processor {
+ *     public function process(mixed $input): mixed { return new stdClass(); }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new ProcessorPipelineBridge($replacing));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ *
+ * try {
+ *     $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ * } catch (UnexpectedResultException $refused) {
+ *     assert($refused->errorCode === EdCode::EventSubstituted);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-005, ADR-010, ADR-012; Specification 4.8.1 §8.4; family Protocol of
  * kariricode/contract. ARFA 1.3 P1: the dispatched event keeps its

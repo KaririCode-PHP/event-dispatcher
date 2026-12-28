@@ -16,7 +16,14 @@ namespace KaririCode\EventDispatcher\ValueObject;
  *
  * Example:
  *
- *     $slow = array_filter($result->listenerResults, static fn(ListenerResult $r): bool => $r->durationMs > 50.0);
+ * ```php
+ * use KaririCode\EventDispatcher\ValueObject\ListenerResult;
+ *
+ * $result = new ListenerResult('mailer::send', 73.5, false, new RuntimeException('timeout'));
+ *
+ * assert(!$result->succeeded && $result->durationMs > 50.0);
+ * assert($result->error?->getMessage() === 'timeout');
+ * ```
  *
  * References: SPEC-001; Spec V4.3.3 §5.2, §8.2. ARFA 1.3 P1 and P5: an
  * immutable, observable record.

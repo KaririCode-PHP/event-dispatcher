@@ -22,8 +22,25 @@ use KaririCode\EventDispatcher\Contract\ListenerProvider as ListenerProviderCont
  *
  * Example:
  *
- *     $provider = new ListenerProvider();
- *     $provider->listen(UserCreated::class, $sendWelcomeEmail, ListenerPriority::High->weight());
+ * ```php
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Enum\ListenerPriority;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $notify = static fn (OrderPlaced $event) => null;
+ * $reserve = static fn (OrderPlaced $event) => null;
+ * $provider = new ListenerProvider();
+ * $provider->listen(OrderPlaced::class, $notify);
+ * $provider->listen(OrderPlaced::class, $reserve, ListenerPriority::High->weight());
+ *
+ * $ordered = iterator_to_array($provider->getListenersForEvent(new OrderPlaced('A-1001')), false);
+ *
+ * assert($ordered === [$reserve, $notify]);
+ * ```
  *
  * References: ADR-001; SPEC-001; Spec V4.3.3 §5.3, §12. ARFA 1.3 P4: event
  * types are matched through the PHP type system only.

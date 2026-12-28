@@ -29,9 +29,26 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  *
  * Example:
  *
- *     $deferred = new DeferredDispatcher($dispatcher);
- *     $deferred->defer(new OrderPlaced($id));
- *     $deferred->flush();
+ * ```php
+ * use KaririCode\EventDispatcher\Core\Deferred\DeferredDispatcher;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $deferred = new DeferredDispatcher($dispatcher);
+ *
+ * $deferred->defer(new OrderPlaced('A-1001'));
+ * assert($deferred->pendingCount() === 1);   // nothing dispatched before the commit
+ *
+ * $dispatched = $deferred->flush();
+ * assert($dispatched[0]->orderId === 'A-1001' && $deferred->pendingCount() === 0);
+ * ```
  *
  * References: ADR-004; Spec V4.3.3 §5.3, §12. ARFA 1.3 P1: events are
  * dispatched unchanged, in the order they were deferred.

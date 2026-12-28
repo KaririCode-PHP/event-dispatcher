@@ -25,7 +25,15 @@ use Psr\Container\ContainerInterface;
  *
  * Example:
  *
- *     $listener = (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
+ * ```php
+ * use KaririCode\EventDispatcher\Core\InstanceResolver;
+ *
+ * final class ReceiptPrinter {}
+ *
+ * $listener = (new InstanceResolver())->resolve(ReceiptPrinter::class);   // no container: new
+ *
+ * assert($listener::class === ReceiptPrinter::class);
+ * ```
  *
  * References: ADR-005; Spec V4.3.3 §8.4, §31; PSR-11. ARFA 1.3 P4: the
  * container is reached through PSR-11 only.

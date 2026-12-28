@@ -28,7 +28,32 @@ use Psr\Container\ContainerInterface;
  *
  * Example:
  *
- *     $provider->listen(UserCreated::class, new LazyListener($container, 'mailer.welcome', 'send'));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\LazyListener;
+ * use Psr\Container\ContainerInterface;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $container = new class implements ContainerInterface {
+ *     public function has(string $id): bool { return $id === 'mailer'; }
+ *     public function get(string $id): object
+ *     {
+ *         return new class {
+ *             public static array $sent = [];
+ *             public function send(object $event): void { self::$sent[] = $event->orderId; }
+ *         };
+ *     }
+ * };
+ *
+ * $listener = new LazyListener($container, 'mailer', 'send');   // nothing is built yet
+ *
+ * assert($listener->listenerName === 'mailer::send');
+ * $listener(new OrderPlaced('A-1001'));
+ * assert($container->get('mailer')::$sent === ['A-1001']);
+ * ```
  *
  * References: ADR-005, ADR-008; Spec V4.3.3 §5.2, §31; PSR-11. ARFA 1.3
  * P4: the container is reached through PSR-11 only.

@@ -9,6 +9,7 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -100,6 +101,7 @@ final class RetryMiddlewareTest extends TestCase
     }
 
     #[DataProvider('invalidOptions')]
+    #[Group('fail-closed')]
     #[Test]
     public function rejectsInvalidOptions(int $maxAttempts, int $baseDelayMs, float $multiplier, string $message): void
     {

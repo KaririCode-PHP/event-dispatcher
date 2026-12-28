@@ -11,6 +11,7 @@ use KaririCode\EventDispatcher\Integration\CircuitBreakerBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\FakeCircuit;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +34,7 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertTrue($circuit->lastCallSucceeded);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function skipsSilentlyWhenCircuitOpen(): void
     {
@@ -61,6 +63,7 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertFalse($called);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function openCircuitThrowsWhenNotSilent(): void
     {
@@ -111,6 +114,7 @@ final class CircuitBreakerBridgeTest extends TestCase
         self::assertSame(1, $circuits['ListenerB']->callCount);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function aResolverReturningSomethingElseIsReported(): void
     {

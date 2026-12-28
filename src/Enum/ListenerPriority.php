@@ -18,7 +18,12 @@ namespace KaririCode\EventDispatcher\Enum;
  *
  * Example:
  *
- *     $provider->listen(OrderPlaced::class, $reserveStock, ListenerPriority::Critical->weight());
+ * ```php
+ * use KaririCode\EventDispatcher\Enum\ListenerPriority;
+ *
+ * assert(ListenerPriority::Critical->weight() > ListenerPriority::High->weight());
+ * assert(ListenerPriority::Normal->weight() === 0);
+ * ```
  *
  * References: ADR-001; Spec V4.3.3 §10 (a pure enum: the weight is
  * behaviour, not a backing value). ARFA 1.3 P4: ordering independent of

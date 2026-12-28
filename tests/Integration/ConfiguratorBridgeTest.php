@@ -19,6 +19,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
 use KaririCode\EventDispatcher\Tests\Fixture\UserLifecycleHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -163,6 +164,7 @@ final class ConfiguratorBridgeTest extends TestCase
      * @param array<mixed> $config
      */
     #[DataProvider('malformedConfigs')]
+    #[Group('fail-closed')]
     #[Test]
     public function malformedConfigurationFailsFastWithPath(array $config, string $pathFragment): void
     {
@@ -175,6 +177,21 @@ final class ConfiguratorBridgeTest extends TestCase
         }
     }
 
+    #[Group('fail-closed')]
+    #[Test]
+    public function aRefusedConfigurationValueStaysOutOfTheMessage(): void
+    {
+        $config = ['listeners' => [GenericEvent::class => [['service' => 'svc', 'priority' => 'canary-7f3a9c']]]];
+
+        try {
+            (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig($config);
+            self::fail('Expected ProviderException');
+        } catch (ProviderException $e) {
+            self::assertStringNotContainsString('canary-7f3a9c', $e->getMessage());
+        }
+    }
+
+    #[Group('fail-closed')]
     #[Test]
     public function nonSubscriberClassFailsFast(): void
     {
@@ -184,6 +201,7 @@ final class ConfiguratorBridgeTest extends TestCase
         (new ConfiguratorBridge(new ListenerProvider()))->registerFromConfig(['subscribers' => [\stdClass::class]]);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownListenerClassFailsFastWithoutContainer(): void
     {
@@ -235,6 +253,7 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(1, $resolved);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function subscribersMustBeAList(): void
     {
@@ -267,6 +286,7 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame('onCreated', $listeners[1][1]);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownMethodWithoutContainerFailsFast(): void
     {
@@ -308,6 +328,7 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(2, $registered);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function aMalformedEntryRegistersNothing(): void
     {
@@ -325,6 +346,7 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(0, $provider->listenerCount());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function aRepeatedBindingIsRefusedBeforeAnythingIsRegistered(): void
     {
@@ -366,6 +388,7 @@ final class ConfiguratorBridgeTest extends TestCase
         self::assertSame(2 * $bindings, $provider->listenerCount());
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function aProviderThatFailsMidwayKeepsNothingFromTheCall(): void
     {

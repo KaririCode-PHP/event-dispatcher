@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Exception\ListenerResolutionException;
 use KaririCode\EventDispatcher\Exception\ProviderException;
 use KaririCode\EventDispatcher\Tests\Fixture\SendWelcomeEmail;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,6 +38,7 @@ final class InstanceResolverTest extends TestCase
         self::assertInstanceOf(SendWelcomeEmail::class, (new InstanceResolver($container))->resolve(SendWelcomeEmail::class));
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function unknownClassFailsFast(): void
     {
@@ -46,6 +48,7 @@ final class InstanceResolverTest extends TestCase
         (new InstanceResolver())->resolve('App\\Does\\Not\\Exist');
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function containerFailureIsWrapped(): void
     {
@@ -59,6 +62,7 @@ final class InstanceResolverTest extends TestCase
         (new InstanceResolver($container))->resolve(SendWelcomeEmail::class);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function containerReturningNonObjectIsRejected(): void
     {

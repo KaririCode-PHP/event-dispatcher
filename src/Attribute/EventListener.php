@@ -21,11 +21,30 @@ namespace KaririCode\EventDispatcher\Attribute;
  *
  * Example:
  *
- *     #[EventListener(OrderPlaced::class, priority: 100)]
- *     final class SendOrderConfirmation
- *     {
- *         public function __invoke(OrderPlaced $event): void {}
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Attribute\EventListener;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ClassDiscoveryBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * #[EventListener(OrderPlaced::class, priority: 100)]
+ * final class SendOrderConfirmation
+ * {
+ *     public static array $sent = [];
+ *     public function __invoke(OrderPlaced $event): void { self::$sent[] = $event->orderId; }
+ * }
+ *
+ * $provider = new ListenerProvider();
+ * (new ClassDiscoveryBridge($provider))->registerFromClasses([SendOrderConfirmation::class]);
+ * (new EventDispatcher($provider))->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert(SendOrderConfirmation::$sent === ['A-1001']);
+ * ```
  *
  * References: ADR-005; Spec V4.3.3 §5.2, §30. ARFA 1.3 P4: bindings are
  * plain PHP metadata, independent of transport.

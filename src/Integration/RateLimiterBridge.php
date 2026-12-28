@@ -27,7 +27,48 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new RateLimiterBridge($limiter, keyPrefix: 'mail', silentOnLimit: false));
+ * ```php
+ * use KaririCode\Contract\Resilience\RateLimitDecision;
+ * use KaririCode\Contract\Resilience\RateLimiter;
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Exception\IntegrationException;
+ * use KaririCode\EventDispatcher\Integration\RateLimiterBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $spent = new class implements RateLimiter {
+ *     public function attempt(string $key, int $cost = 1): RateLimitDecision
+ *     {
+ *         return $this->peek($key);
+ *     }
+ *     public function peek(string $key): RateLimitDecision
+ *     {
+ *         return new class implements RateLimitDecision {
+ *             public bool $allowed = false;
+ *             public int $limit = 10;
+ *             public int $remaining = 0;
+ *             public int $retryAfter = 30;
+ *             public int $resetAfter = 60;
+ *         };
+ *     }
+ *     public function reset(string $key): void {}
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new RateLimiterBridge($spent, 'mail', silentOnLimit: false));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ *
+ * try {
+ *     $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ * } catch (IntegrationException $refused) {
+ *     assert($refused->retryAfter === 30);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-005, ADR-011; Spec V4.3.3 §31; kariricode/contract
  * `Resilience\RateLimiter`. ARFA 1.3 P4: the dispatcher depends on the

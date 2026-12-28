@@ -22,8 +22,10 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  * event.listener.invocations, event.listener.duration (ms) and
  * event.listener.errors, labelled `event` and `listener`.
  *
- * Preconditions: collaborators with those methods; others fail on
- * construction with MiddlewareException (ED_8153).
+ * Preconditions: collaborators with those methods and those parameters. Only the
+ * method names are checked, on construction (MiddlewareException ED_8153); other
+ * parameters fail with a TypeError on the first listener call. The tracer and the
+ * metrics of kariricode/observability 4.0 to 7.0 need an adapter for this reason.
  *
  * Thread-safety: holds no state; the collaborators keep their own.
  *
@@ -33,7 +35,32 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $metrics = new class {
+ *     public array $names = [];
+ *     public function increment(string $name, array $labels): void { $this->names[] = $name; }
+ *     public function histogram(string $name, float $value, array $labels): void
+ *     {
+ *         $this->names[] = $name;
+ *     }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new ObservabilityBridge(metrics: $metrics));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($metrics->names === ['event.listener.invocations', 'event.listener.duration']);
+ * ```
  *
  * References: ADR-005, ADR-011; Spec V4.3.3 §31. ARFA 1.3 P5: every listener
  * invocation is observable.

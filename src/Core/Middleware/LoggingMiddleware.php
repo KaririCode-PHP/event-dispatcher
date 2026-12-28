@@ -24,7 +24,32 @@ use Psr\Log\LogLevel;
  *
  * Example:
  *
- *     $dispatcher->addMiddleware(new LoggingMiddleware($logger));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ * use KaririCode\EventDispatcher\Core\Middleware\LoggingMiddleware;
+ * use Psr\Log\AbstractLogger;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $logger = new class extends AbstractLogger {
+ *     public array $levels = [];
+ *     public function log($level, string|Stringable $message, array $context = []): void
+ *     {
+ *         $this->levels[] = $level;
+ *     }
+ * };
+ * $provider = new ListenerProvider();
+ * $dispatcher = new EventDispatcher($provider);
+ * $dispatcher->addMiddleware(new LoggingMiddleware($logger, successLevel: 'info'));
+ * $dispatcher->listen(OrderPlaced::class, 'spl_object_id');
+ * $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($logger->levels === ['info', 'info']);   // started and completed
+ * ```
  *
  * References: ADR-002; Spec V4.3.3 §23, §31; PSR-3. ARFA 1.3 P5: listener
  * outcomes are logged.

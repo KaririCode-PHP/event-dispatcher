@@ -20,11 +20,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     try {
- *         new RetryMiddleware(maxAttempts: 0);
- *     } catch (MiddlewareException $e) {
- *         $outOfRange = $e->errorCode === EdCode::InvalidMiddlewareArgument;
- *     }
+ * ```php
+ * use KaririCode\EventDispatcher\Core\Middleware\RetryMiddleware;
+ * use KaririCode\EventDispatcher\Exception\EdCode;
+ * use KaririCode\EventDispatcher\Exception\MiddlewareException;
+ *
+ * try {
+ *     new RetryMiddleware(maxAttempts: 0);
+ * } catch (MiddlewareException $refused) {
+ *     assert($refused->errorCode === EdCode::InvalidMiddlewareArgument);
+ *     assert($refused->argument === 'maxAttempts');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-002, ADR-010, ADR-011, ADR-012; Specification 4.8.1 §8.4, errata E-047;
  * family Configuration of kariricode/contract. ARFA 1.3 P5: coded

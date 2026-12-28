@@ -18,6 +18,7 @@ use KaririCode\EventDispatcher\Tests\Fixture\OrderPlaced;
 use KaririCode\EventDispatcher\Tests\Fixture\OrderSubscriber;
 use KaririCode\EventDispatcher\Tests\Fixture\StoppableGenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
@@ -324,6 +325,7 @@ final class EventDispatcherTest extends TestCase
         self::assertStringStartsWith('{closure:' . self::class . '::', $names[0]);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function nonCallableReturnedByProviderFailsFast(): void
     {

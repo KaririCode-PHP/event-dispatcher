@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-28
+
+### Fixed
+
+- The package installs with `kariricode/exception` 3.x as well as 2.x. The
+  exception classes and codes are the same with either.
+- A subscriber whose `getSubscribedEvents()` returns a list instead of a map of
+  event names fails with `InvalidListenerException` (`ED_8117`), as any other
+  malformed binding does, and no longer with a `TypeError`.
+
+### Changed
+
+- For contributors: DevKit 1.15.0 with its own cognitive complexity check, and
+  an instruction baseline measured again on unchanged code.
+- For contributors: the tests that check a refusal form the group `fail-closed`, which
+  `composer security` runs.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+- Every public type is tagged `@api` and its docblock has an example that runs;
+  the stoppable-event example of the README runs by itself.
+- The circuit breaker example of the README uses names that the registry of
+  `kariricode/circuit-breaker` accepts; the old one failed on every call.
+- SECURITY.md says that a class or a method that is not there fails on the first
+  dispatch, and not at boot, for a `ConfiguratorBridge` listener that a container
+  builds.
+- SECURITY.md and SPEC-001 §9 say, as the README does, that
+  `ObservabilityBridge` needs an adapter for `kariricode/observability`.
+
 ## [5.2.0] - 2026-12-22
 
 ### Added

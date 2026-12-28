@@ -10,6 +10,7 @@ use KaririCode\EventDispatcher\Exception\InvalidListenerException;
 use KaririCode\EventDispatcher\Provider\CachedProvider;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
 use KaririCode\EventDispatcher\Tests\Fixture\UserCreated;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
@@ -129,6 +130,7 @@ final class CachedProviderTest extends TestCase
         self::assertEmpty($listeners);
     }
 
+    #[Group('fail-closed')]
     #[Test]
     public function nonCallableFromInnerProviderFailsFast(): void
     {

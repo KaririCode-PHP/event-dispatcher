@@ -17,9 +17,9 @@ use Psr\EventDispatcher\ListenerProviderInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * PSR-14 dispatcher: runs the listeners of an event in provider order,
- * through the configured middleware, and adds subscribers and dispatch
- * results on top.
+ * Announces what happened to every listener registered for it, so the code that
+ * raises an event does not know who reacts. A PSR-14 dispatcher, with listener
+ * middleware, subscribers and dispatch results on top.
  *
  * dispatch() is strictly PSR-14: listeners run synchronously in provider
  * order, propagation is checked before each listener, and a listener's
@@ -38,9 +38,25 @@ use Psr\EventDispatcher\StoppableEventInterface;
  *
  * Example:
  *
- *     $dispatcher = new EventDispatcher(new ListenerProvider());
- *     $dispatcher->listen(UserCreated::class, $sendWelcomeEmail);
- *     $dispatcher->dispatch(new UserCreated($id));
+ * ```php
+ * use KaririCode\EventDispatcher\Core\EventDispatcher;
+ * use KaririCode\EventDispatcher\Core\ListenerProvider;
+ *
+ * final class OrderPlaced
+ * {
+ *     public function __construct(public string $orderId) {}
+ * }
+ *
+ * $sent = [];
+ * $dispatcher = new EventDispatcher(new ListenerProvider());
+ * $dispatcher->listen(OrderPlaced::class, static function (OrderPlaced $event) use (&$sent): void {
+ *     $sent[] = $event->orderId;
+ * });
+ *
+ * $event = $dispatcher->dispatch(new OrderPlaced('A-1001'));
+ *
+ * assert($sent === [$event->orderId]);
+ * ```
  *
  * References: ADR-001, ADR-002; SPEC-001; Spec V4.3.3 §8, §28. ARFA 1.3
  * P1 and P5: the same instance reaches every listener; outcomes are
