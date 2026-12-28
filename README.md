@@ -125,7 +125,7 @@ or in another process use
 | PHP >= 8.4 | everything |
 | `psr/event-dispatcher` ^1.0 | everything |
 | `kariricode/contract` ^2.11 | the bridge roles (`CircuitBreaker`, `RateLimiter`, `Processor`) and the exception families |
-| `kariricode/exception` ^2.0.2 or ^3.0 | the exception bases and `EdCode` |
+| `kariricode/exception` ^3.0 | the exception bases and `EdCode` |
 | `psr/container` ^2.0 (optional) | `ContainerProvider`, `LazyListener`, container support in the discovery/configuration bridges |
 | `psr/log` ^3.0 (optional) | `LoggingMiddleware` |
 | `kariricode/circuit-breaker`, `kariricode/rate-limiter`, `kariricode/processor-pipeline` (optional) | the matching bridge |
@@ -601,8 +601,8 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 The 43 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
-Both the 2.x and the 3.x releases of `kariricode/exception` are supported; the
-exception classes and codes of this package are the same with either
+From 5.3.0 on, `kariricode/exception` 3.x is required. The exception classes and
+codes of this package are the same as with 2.x
 ([evidence](docs/quality/EXCEPTION-3-COMPATIBILITY.md)).
 
 ## Development
@@ -647,7 +647,7 @@ durations, jitter constants, re-indexing that is not observable); SPEC-001
 - [QD-V480-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/event-dispatcher](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433-COMPLIANCE: kariricode/event-dispatcher 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
-- [Compatibility with kariricode/exception 3](docs/quality/EXCEPTION-3-COMPATIBILITY.md)
+- [Compatibility with kariricode/exception 3](docs/quality/EXCEPTION-3-COMPATIBILITY.md): historical: the checks with `kariricode/exception` 2.x and 3.x, before 5.3.0 required 3.x
 
 ## Security
 
