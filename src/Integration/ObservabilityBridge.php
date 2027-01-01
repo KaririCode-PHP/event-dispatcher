@@ -13,19 +13,24 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  * one span named "event.listener" and three metrics.
  *
  * kariricode/contract defines no tracer or metrics interface, so the
- * collaborators are duck-typed after the OpenTelemetry API (ADR-011):
- * `startSpan(string $name, array $attributes)` on the tracer, `end()` on the
- * span (`setStatus()` and `recordException()` when present), and
- * `increment(string, array)` and `histogram(string, float, array)` on the
- * metrics collector. The span carries the event class and the listener
- * name as attributes, keeping span names low-cardinality. Metrics:
- * event.listener.invocations, event.listener.duration (ms) and
- * event.listener.errors, labelled `event` and `listener`.
+ * collaborators are duck-typed after the OpenTelemetry API (ADR-011). Two
+ * shapes are accepted:
  *
- * Preconditions: collaborators with those methods and those parameters. Only the
- * method names are checked, on construction (MiddlewareException ED_8153); other
- * parameters fail with a TypeError on the first listener call. The tracer and the
- * metrics of kariricode/observability 4.0 to 7.0 need an adapter for this reason.
+ * - the tracer and the metrics of kariricode/observability 4.0 or later, as they are;
+ * - `startSpan(string $name, array $attributes)` on the tracer, `end()` on the
+ *   span (`setStatus()` and `recordException()` when present), and
+ *   `increment(string, array)` and `histogram(string, float, array)` on the
+ *   metrics collector.
+ *
+ * The span carries the event class and the listener name as attributes, keeping
+ * span names low-cardinality. Metrics: event.listener.invocations,
+ * event.listener.duration (ms) and event.listener.errors, labelled `event` and
+ * `listener`.
+ *
+ * Preconditions: collaborators with those methods, checked by name on
+ * construction (MiddlewareException ED_8153). The declared parameters of
+ * startSpan(), increment() and setStatus() tell the two shapes apart; a third
+ * shape fails with a TypeError on the first listener call.
  *
  * Thread-safety: holds no state; the collaborators keep their own.
  *
@@ -71,6 +76,12 @@ use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
  */
 final readonly class ObservabilityBridge implements ListenerMiddleware
 {
+    /** Whether startSpan() takes the attributes; the span of kariricode/observability takes them later */
+    private bool $attributesAtStart;
+
+    /** Whether increment() takes the labels second; kariricode/observability takes the value before them */
+    private bool $labelsSecond;
+
     public function __construct(
         private ?object $tracer = null,
         private ?object $metrics = null,
@@ -81,6 +92,9 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         if ($metrics !== null && (!method_exists($metrics, 'increment') || !method_exists($metrics, 'histogram'))) {
             throw MiddlewareException::metricsWithoutIncrementAndHistogram(self::class);
         }
+
+        $this->attributesAtStart = $tracer === null || self::takesArray(target: $tracer, method: 'startSpan', position: 1);
+        $this->labelsSecond = $metrics === null || self::takesArray(target: $metrics, method: 'increment', position: 1);
     }
 
     public function process(object $event, string $listener, \Closure $next): void
@@ -116,13 +130,17 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         }
         assert(method_exists($tracer, 'startSpan'), 'validated in the constructor');
 
-        $span = $tracer->startSpan('event.listener', [
-            'event.class' => $labels['event'],
-            'listener.name' => $labels['listener'],
-        ]);
+        $attributes = ['event.class' => $labels['event'], 'listener.name' => $labels['listener']];
+        $span = $this->attributesAtStart ? $tracer->startSpan('event.listener', $attributes) : $tracer->startSpan('event.listener');
 
         if (!is_object($span) || !method_exists($span, 'end')) {
             throw UnexpectedResultException::spanWithoutEnd(self::class);
+        }
+
+        if (!$this->attributesAtStart && method_exists($span, 'setAttribute')) {
+            foreach ($attributes as $name => $value) {
+                $span->setAttribute($name, $value);
+            }
         }
 
         return $span;
@@ -135,7 +153,7 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
         }
 
         if (method_exists($span, 'setStatus')) {
-            $error === null ? $span->setStatus('ok') : $span->setStatus('error', $error->getMessage());
+            $error === null ? $span->setStatus(self::status($span, 'Ok')) : $span->setStatus(self::status($span, 'Error'), $error->getMessage());
         }
 
         assert(method_exists($span, 'end'), 'validated in startSpan()');
@@ -157,11 +175,40 @@ final readonly class ObservabilityBridge implements ListenerMiddleware
             'validated in the constructor',
         );
 
-        $metrics->increment('event.listener.invocations', $labels);
+        $this->count(metrics: $metrics, name: 'event.listener.invocations', labels: $labels);
         $metrics->histogram('event.listener.duration', $durationMs, $labels);
 
         if ($failed) {
-            $metrics->increment('event.listener.errors', $labels);
+            $this->count(metrics: $metrics, name: 'event.listener.errors', labels: $labels);
         }
+    }
+
+    /**
+     * @param array{event: string, listener: string} $labels
+     */
+    private function count(object $metrics, string $name, array $labels): void
+    {
+        assert(method_exists($metrics, 'increment'), 'validated in the constructor');
+
+        $this->labelsSecond ? $metrics->increment($name, $labels) : $metrics->increment($name, 1.0, $labels);
+    }
+
+    /** The status in the type that the span takes: a case of its own enum, or text. */
+    private static function status(object $span, string $case): string|\UnitEnum
+    {
+        $type = ((new \ReflectionMethod($span, 'setStatus'))->getParameters()[0] ?? null)?->getType();
+        $enum = $type instanceof \ReflectionNamedType ? $type->getName() : '';
+
+        return enum_exists($enum) && (new \ReflectionEnum($enum))->hasCase($case)
+            ? (new \ReflectionEnum($enum))->getCase($case)->getValue()
+            : strtolower($case);
+    }
+
+    /** Whether the parameter at the position can hold an array; one that is missing or has no type can. */
+    private static function takesArray(object $target, string $method, int $position): bool
+    {
+        $type = ((new \ReflectionMethod($target, $method))->getParameters()[$position] ?? null)?->getType();
+
+        return $type === null || preg_match('/(?<![\\\\\\w])(?:array|iterable|mixed)(?!\\w)/', (string) $type) === 1;
     }
 }

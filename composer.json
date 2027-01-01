@@ -38,7 +38,7 @@
         "kariricode/configurator": "Loads the listener configuration consumed by ConfiguratorBridge",
         "kariricode/circuit-breaker": "Per-listener circuit breaking through CircuitBreakerBridge (any kariricode/contract CircuitBreaker)",
         "kariricode/rate-limiter": "Per-listener rate limiting through RateLimiterBridge (any kariricode/contract RateLimiter)",
-        "kariricode/observability": "Listener spans and metrics through ObservabilityBridge, with an adapter of your own (the method parameters differ)",
+        "kariricode/observability": "Listener spans and metrics through ObservabilityBridge, which takes its tracer and metrics (4.0 or later) as they are",
         "kariricode/processor-pipeline": "In-place event enrichment or validation through ProcessorPipelineBridge (any kariricode/contract Processor)"
     },
     "autoload": {

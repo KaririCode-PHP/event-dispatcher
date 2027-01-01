@@ -419,7 +419,8 @@ The circuit breaker, rate limiter and processor bridges take the
 kariricode/contract interfaces of their role, so any implementation works,
 the sibling packages included (ADR-011). The contract has no tracer or
 metrics interface yet, so ObservabilityBridge checks the method names of its
-collaborators when constructed.
+collaborators when constructed, and takes those of kariricode/observability
+as they are.
 
 ```php
 use KaririCode\CircuitBreaker\Core\CircuitBreakerRegistry;
@@ -450,14 +451,11 @@ $dispatcher->addMiddleware(new RateLimiterBridge($limiter, keyPrefix: 'listeners
 // illustrative — $tracer comes from your application or an earlier example
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 
+// the Tracer and the MetricCollector of kariricode/observability 4.0 or later, or
 // tracer: startSpan(string, array) returning a span with end()
 // metrics: increment(string, array) and histogram(string, float, array)
 $dispatcher->addMiddleware(new ObservabilityBridge(tracer: $tracer, metrics: $metrics));
 ```
-
-The tracer and the metrics of `kariricode/observability` 4.0 to 7.0 have the same
-method names with other parameters, so they need a small adapter with the
-signatures above.
 
 The processor may enrich the event in place, never replace it (ED_8152).
 A kariricode/processor-pipeline `Pipeline` implements the port from
@@ -497,7 +495,7 @@ Open circuits and spent limits skip the listener by default; pass
 
 - When a listener fails during `flush()`, the event it was handling leaves the buffer and is not dispatched again; only the events after it stay ([ADR-004](docs/adr/004-deferred-dispatch.md)).
 - An open circuit or a spent limit skips the listener without an error by default, so its work for that event is lost. Set `silentOnOpen` or `silentOnLimit` to `false` to be told ([Ecosystem bridges](#ecosystem-bridges)).
-- `ObservabilityBridge` does not accept the tracer or the metrics of `kariricode/observability` directly: the constructor takes them, and the first listener call fails with a `TypeError`. Write an adapter ([Ecosystem bridges](#ecosystem-bridges)).
+- `ObservabilityBridge` checks the method names of a tracer or a metrics collector of your own, not their parameters: with other parameters than those of [Ecosystem bridges](#ecosystem-bridges), the first listener call fails with a `TypeError`.
 - `AsyncDispatcher` runs no middleware, and when a listener throws, those still suspended do not finish ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
 - Deferred dispatch keeps events in memory: a crash between the commit and the flush loses them. Use a transactional outbox when that matters ([ADR-004](docs/adr/004-deferred-dispatch.md)).
 - Fiber dispatch interleaves listeners; a stoppable event stopped after a suspension cannot prevent listeners that already started ([ADR-006](docs/adr/006-fiber-async-dispatch.md)).
