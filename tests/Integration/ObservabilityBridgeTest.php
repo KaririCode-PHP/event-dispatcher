@@ -10,6 +10,8 @@ use KaririCode\EventDispatcher\Exception\MiddlewareException;
 use KaririCode\EventDispatcher\Exception\UnexpectedResultException;
 use KaririCode\EventDispatcher\Integration\ObservabilityBridge;
 use KaririCode\EventDispatcher\Tests\Fixture\GenericEvent;
+use KaririCode\EventDispatcher\Tests\Fixture\RecordingTelemetry;
+use KaririCode\EventDispatcher\Tests\Fixture\SpanStatus;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -133,6 +135,69 @@ final class ObservabilityBridgeTest extends TestCase
         self::assertSame('fail', $span->statusMessage);
         self::assertSame($failure, $span->recorded);
         self::assertContains('event.listener.errors', array_column($metrics->increments, 0));
+    }
+
+    #[Test]
+    public function theTracerAndMetricsOfKaririCodeObservabilityAreAcceptedAsTheyAre(): void
+    {
+        $telemetry = new RecordingTelemetry();
+        $bridge = new ObservabilityBridge(tracer: $telemetry, metrics: $telemetry);
+        $failure = new \RuntimeException('mail server down');
+
+        $bridge->process(new GenericEvent(), 'Sends', static function (): void {});
+
+        try {
+            $bridge->process(new GenericEvent(), 'Fails', static fn(): never => throw $failure);
+            self::fail('the failure of the listener is not hidden');
+        } catch (\RuntimeException $thrown) {
+            self::assertSame($failure, $thrown);
+        }
+
+        [$sent, $failed] = $telemetry->spans;
+        self::assertSame(['event.class' => GenericEvent::class, 'listener.name' => 'Sends'], $sent->attributes);
+        self::assertSame(['event.listener', SpanStatus::Ok, '', null, true], [$sent->name, $sent->status, $sent->description, $sent->recorded, $sent->ended]);
+        self::assertSame([SpanStatus::Error, 'mail server down', $failure, true], [$failed->status, $failed->description, $failed->recorded, $failed->ended]);
+
+        $sends = ['event' => GenericEvent::class, 'listener' => 'Sends'];
+        $fails = ['event' => GenericEvent::class, 'listener' => 'Fails'];
+        self::assertSame([
+            ['event.listener.invocations', 1.0, $sends],
+            ['event.listener.invocations', 1.0, $fails],
+            ['event.listener.errors', 1.0, $fails],
+        ], $telemetry->counted);
+        self::assertSame([['event.listener.duration', $sends], ['event.listener.duration', $fails]], $telemetry->measured);
+    }
+
+    #[Test]
+    public function collaboratorsWithoutDeclaredTypesTakeTheAttributesAndLabelsSecond(): void
+    {
+        $collaborator = new class {
+            /** @var list<mixed> */
+            public array $calls = [];
+
+            /** @return object */
+            public function startSpan($name, $attributes)
+            {
+                $this->calls[] = [$name, $attributes['listener.name'] ?? null];
+
+                return new class {
+                    public function setStatus(\Stringable|string $status): void {}
+
+                    public function end(): void {}
+                };
+            }
+
+            public function increment($name, $labels): void
+            {
+                $this->calls[] = [$name, $labels['listener'] ?? null];
+            }
+
+            public function histogram($name, $value, $labels): void {}
+        };
+
+        (new ObservabilityBridge(tracer: $collaborator, metrics: $collaborator))->process(new GenericEvent(), 'L', static function (): void {});
+
+        self::assertSame([['event.listener', 'L'], ['event.listener.invocations', 'L']], $collaborator->calls);
     }
 
     #[Test]

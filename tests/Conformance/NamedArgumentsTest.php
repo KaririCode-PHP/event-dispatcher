@@ -32,7 +32,7 @@ final class NamedArgumentsTest extends TestCase
      * has no metrics interface), so no interface fixes the names of its
      * parameters and a positional call is the one every collector accepts.
      */
-    private const array POSITIONAL = ['Integration/ObservabilityBridge.php' => ['histogram']];
+    private const array POSITIONAL = ['Integration/ObservabilityBridge.php' => ['histogram', 'increment']];
 
     /** The calls §30 reaches; a function call is left to the style of the function. */
     private const array CALLS = [Node\Expr\MethodCall::class, Node\Expr\NullsafeMethodCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class];

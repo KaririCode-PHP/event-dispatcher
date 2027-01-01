@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ObservabilityBridge` accepts the tracer and the metrics of
+  `kariricode/observability` 4.0 or later as they are. Before, the constructor took
+  them and the first listener call failed with a `TypeError`, so each application
+  wrote an adapter. An adapter with the documented signatures still works.
+
 ## [5.3.0] - 2026-12-28
 
 ### Changed
